@@ -1,0 +1,103 @@
+.oven-scene {
+  position: absolute;
+  inset: 0;
+  background: center / 100% 100% no-repeat url("../art/oven.png");
+  color: #61204d;
+  pointer-events: none;
+  overflow: hidden;
+  font-family: inherit;
+}
+.oven-window {
+  position: absolute;
+  left: 22.4%;
+  top: 37.8%;
+  width: 54.7%;
+  height: 46.9%;
+  border-radius: 7% / 13%;
+  overflow: hidden;
+  background: #552b19;
+  box-shadow: inset 0 0 1cqw #351c13;
+}
+.oven-window canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.oven-heat,
+.oven-stage,
+.oven-takeout {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  font-family: inherit;
+  font-weight: 900;
+  text-align: center;
+}
+.oven-heat {
+  left: 0.65%;
+  top: 1.2%;
+  width: 8.3%;
+  height: 11.9%;
+  border-radius: 45%;
+  border: 0.22cqw solid #9c4771;
+  background: linear-gradient(#fff7de, #ffdcaa);
+  color: #792657;
+  font-size: 1.12cqw;
+  box-shadow:
+    inset 0 0 0 0.16cqw #ffb954,
+    0 0.2cqw #a74265;
+  gap: 0.28cqw;
+}
+.oven-heat i {
+  width: 0.65cqw;
+  height: 0.65cqw;
+  border-radius: 50%;
+  background: #ffad37;
+  box-shadow: 0 0 0.6cqw #ff8b29;
+}
+.oven-stage {
+  left: 25%;
+  top: 87.1%;
+  width: 27%;
+  height: 5.8%;
+  border-radius: 2cqw;
+  border: 0.15cqw solid #046e72;
+  background: linear-gradient(#e6fff3, #a2eee1);
+  color: #15565d;
+  font-size: 1.18cqw;
+  box-shadow: 0 0.17cqw #077d7c;
+}
+.oven-takeout {
+  left: 71.9%;
+  top: 79%;
+  width: 27.6%;
+  height: 16.3%;
+  pointer-events: auto;
+  cursor: pointer;
+  border: 0.28cqw solid #833944;
+  border-radius: 5cqw;
+  background: linear-gradient(#fff9e5, #ffe1af);
+  box-shadow:
+    inset 0 0 0 0.22cqw #ffbf43,
+    0 0.25cqw #923e4d;
+  color: #692056;
+  font-size: 2.3cqw;
+  gap: 0.7cqw;
+}
+.oven-takeout svg {
+  width: 3.8cqw;
+  height: 3.8cqw;
+  flex: none;
+}
+.oven-takeout:hover {
+  background: linear-gradient(#fffdf0, #ffecbc);
+}
+.oven-takeout:focus-visible {
+  outline: 0.3cqw solid #751ca1;
+  outline-offset: 0.2cqw;
+}
+.oven-takeout:active {
+  transform: scale(0.98);
+}
