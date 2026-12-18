@@ -89,7 +89,7 @@
 .wardrobe-swatch[aria-pressed='true']::after { display: none; }
 .swatch-shine { position: absolute; left: 17%; top: 15%; width: 34%; height: 17%; border-radius: 50%; background: #fff9e8aa; transform: rotate(-35deg); }
 .wardrobe-preview { min-width: 0; min-height: 0; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
-.wardrobe-preview .baker-avatar { width: 100%; height: 100%; }
+.wardrobe-preview .baker-avatar { width: 100%; height: 110%; flex: 0 0 100%; align-self: flex-start; }
 .wardrobe-footer { position: absolute; inset: auto 3.2% 1.2%; height: 9%; display: flex; align-items: center; justify-content: flex-end; }
 .wardrobe-hint { position: absolute; left: 0; color: #743b55; background: #fff1d8e8; border: .12cqw solid #ba7481; border-radius: 1.5cqw; font-size: clamp(10px, 1.15cqw, 23px); padding: .3cqw 1cqw; }
 .wardrobe-done { height: 100%; min-width: 14%; }
