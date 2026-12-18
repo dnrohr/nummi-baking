@@ -69,11 +69,11 @@ const styles = `
 .mix-station .ms-bowl { position:absolute; left:35.5%; top:29.5%; width:29%; height:24%; border:0; background:transparent; border-radius:50%; touch-action:none; cursor:grab; }
 .mix-station .ms-bowl:active { cursor:grabbing; }
 .mix-station .ms-canvas { position:absolute; left:32%; top:18%; width:35%; height:38%; pointer-events:none; }
-.mix-station .ms-status { position:absolute; left:34%; top:58%; width:32%; text-align:center; align-items:center; }
+.mix-station .ms-status { position:absolute; left:34%; top:71%; width:32%; text-align:center; align-items:center; }
 .mix-station .ms-progress { background:#e4bddb; border:.12cqw solid #99476b; border-radius:2cqw; width:94%; height:.9cqw; overflow:hidden; }
 .mix-station .ms-progress > i { display:block; width:0; height:100%; background:linear-gradient(90deg,#ff69a9,#ffd355,#4fe0b8); border-radius:inherit; }
-.mix-station .ms-next { position:absolute; left:37%; top:86%; width:26%; font-size:1.45cqw; background:linear-gradient(#ff83bc,#e73880); color:white; padding:.7cqw; }
-.mix-station .ms-tool { position:absolute; left:37%; top:75%; width:26%; }
+.mix-station .ms-next { position:absolute; left:37%; top:91%; width:26%; font-size:1.45cqw; background:linear-gradient(#ff83bc,#e73880); color:white; padding:.7cqw; }
+.mix-station .ms-tool { position:absolute; left:37%; top:83.5%; width:26%; }
 .mix-station .ms-popover { position:absolute; left:35%; top:59%; width:30%; z-index:5; }
 .mix-station .ms-back { position:absolute; left:1%; top:1%; width:7%; height:11%; opacity:0; }
 .mix-station .ms-back:focus-visible { opacity:1; }
