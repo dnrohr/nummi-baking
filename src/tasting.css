@@ -36,7 +36,7 @@
 }
 .guest-art b {
   position: absolute;
-  bottom: 12%;
+  bottom: 23%;
   left: 54%;
   font-size: 1.45cqw;
   color: #782149;
@@ -48,7 +48,7 @@
 }
 .guest-2 b {
   left: 40%;
-  bottom: 16%;
+  bottom: 21%;
   background: #ffe280;
   border-color: #b66124;
 }

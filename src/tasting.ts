@@ -5,7 +5,9 @@ import "./tasting.css";
 export function record(bake: Creation): Recipe {
   return {
     ...structuredClone(bake),
-    id: crypto.randomUUID(),
+    id:
+      crypto.randomUUID?.() ??
+      crypto.getRandomValues(new Uint32Array(4)).join("-"),
     ...judge(bake.mix, bake.pan, bake.stage, bake.marks.length > 0),
   };
 }
