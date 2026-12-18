@@ -1,0 +1,117 @@
+import { test, expect } from "@playwright/test";
+const btn = (p, name) => p.getByRole("button", { name, exact: true });
+const tap = (p, name) => btn(p, name).tap();
+test.beforeEach(async ({ page: p }) => {
+  await p.goto("/");
+  await expect(btn(p, "Bake!")).toBeVisible();
+});
+test("wardrobe and sound settings survive an offline restart", async ({
+  page: p,
+  context,
+}) => {
+  await p.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+  });
+  await tap(p, "Dress Up");
+  for (const outfit of ["Cupcake", "Cloud", "Star", "Strawberry"]) {
+    await tap(p, "Dresses: " + outfit);
+    await expect(p.locator(".baker-avatar")).toHaveAttribute(
+      "aria-label",
+      new RegExp(outfit),
+    );
+  }
+  await tap(p, "Hairstyle: Braids");
+  await tap(p, "Done");
+  await tap(p, "Bake!");
+  await tap(p, "Pause");
+  await tap(p, "Music · On");
+  await tap(p, "Sound effects · On");
+  await tap(p, "Resume");
+  await context.setOffline(true);
+  await p.reload();
+  await tap(p, "Bake!");
+  await expect(p.locator(".chef svg").first()).toHaveAttribute(
+    "aria-label",
+    /Strawberry.*braids/,
+  );
+  await tap(p, "Pause");
+  await expect(btn(p, "Music · Off")).toBeVisible();
+  await expect(btn(p, "Sound effects · Off")).toBeVisible();
+});
+test("a touch-only round awards Pixie Dust once and keeps a replayable recipe", async ({
+  page: p,
+}) => {
+  await tap(p, "Bake!");
+  await tap(p, "Recipe hints");
+  await p.locator(".guide").filter({ hasText: "Cookies" }).tap();
+  for (const [name, count] of [
+    ["Flour", 3],
+    ["Sugar", 1],
+    ["Butter", 2],
+    ["Salt", 1],
+  ]) {
+    for (let i = 0; i < count; i++) await tap(p, "Add " + name);
+  }
+  await tap(p, "Undo");
+  await tap(p, "Add Salt");
+  for (let i = 0; i < 4; i++) await tap(p, "Tap to stir");
+  await tap(p, "Pick a pan");
+  await tap(p, "Cookie Sheet");
+  await tap(p, "Pour batter");
+  await tap(p, "Bake!");
+  await tap(p, "Pause");
+  await tap(p, "Resume");
+  await expect(p.getByText("Golden and ready")).toBeVisible({ timeout: 22000 });
+  await tap(p, "Take Out");
+  await tap(p, "Done");
+  const servings = await p
+    .locator(".guest canvas")
+    .evaluateAll((cs) => cs.map((c) => c.toDataURL()));
+  expect(servings.length).toEqual(3);
+  expect(new Set(servings).size).toBe(1);
+  await tap(p, "Skip tasting");
+  await expect(p.locator(".show-results")).toContainText("30/30");
+  await p.locator(".show-results").tap();
+  await p.locator(".prize button").tap();
+  await p.getByLabel("Recipe name").fill("Galaxy cookies");
+  await tap(p, "Save name");
+  await expect(btn(p, "Saved!")).toBeVisible();
+  await p.reload();
+  await tap(p, "Bake!");
+  await tap(p, "Pantry");
+  await expect(btn(p, "Pixie Dust")).toBeVisible();
+  await tap(p, "Kitchen");
+  await tap(p, "Recipe book");
+  await expect(p.getByLabel("Recipe name")).toHaveValue("Galaxy cookies");
+  await tap(p, "Bake Again");
+  await expect(btn(p, "Tap to stir")).toBeDisabled();
+  await expect(btn(p, "Add Flour")).toContainText("0 / 3");
+});
+test("empty counter, one measure and a disaster on a landscape phone", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 844, height: 390 });
+  await tap(p, "Bake!");
+  await tap(p, "Mixing bowl");
+  await expect(p.locator(".ms-tile")).toHaveCount(0);
+  await tap(p, "Fridge");
+  await tap(p, "Milk");
+  await tap(p, "To counter · 1");
+  await expect(btn(p, "Tap to stir")).toBeDisabled();
+  await tap(p, "Add Milk");
+  await p.locator(".ms-tool").tap();
+  await tap(p, "Blender");
+  await tap(p, "Tap to stir");
+  await tap(p, "Pick a pan");
+  await tap(p, "Loaf Pan");
+  await tap(p, "Pour batter");
+  await tap(p, "Bake!");
+  await tap(p, "Take Out");
+  await tap(p, "Done");
+  await tap(p, "Skip tasting");
+  await expect(p.getByText("Really gross!")).toBeVisible();
+  await expect(p.getByText("WOOF!")).toBeVisible();
+  await expect(p.locator(".guest-2 .paddle")).toHaveText("10/10");
+  await p.locator(".show-results").tap();
+  await expect(p.getByLabel("Recipe name")).toHaveValue("Balloon Bread");
+});

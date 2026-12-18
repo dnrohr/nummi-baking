@@ -6,7 +6,9 @@
     "dev": "vite --host 127.0.0.1 --port 8743",
     "test": "vitest run",
     "build": "tsc --noEmit && vite build",
-    "verify": "npm test && npm run build"
+    "verify": "npm test && npm run build",
+    "preview": "vite preview --host 127.0.0.1 --port 4193 --strictPort",
+    "test:browser": "npm run build && playwright test"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
