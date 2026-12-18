@@ -1,0 +1,88 @@
+// @vitest-environment jsdom
+import { describe, expect, it, vi } from 'vitest';
+import { avatar, defaultLook, normalizeLook, wardrobe, hairStyles, hairColors, hats, glasses, necklaces, earrings, bracelets, shoes } from './avatar';
+
+describe('baker illustration', () => {
+  it('starts with the copper-haired star baker and returns independent looks', () => {
+    const a = normalizeLook(null), b = normalizeLook(null);
+    expect(a).toEqual(defaultLook);
+    a.d = 0;
+    expect(b.d).toBe(3);
+  });
+  it('migrates original saved selections and tolerates invalid data', () => {
+    expect(normalizeLook({d: 2, hair: 'Braids', color: 'Rainbow', hat: '🎀', eyes: '💗', neck: '💖', ears: '⭐', wrist: '💜'})).toEqual({ ...defaultLook, d: 2, hair: 'Braids', color: 'Rainbow', hat: 'Bow', eyes: 'Heart', neck: 'Heart', ears: 'Star', wrist: 'Purple' });
+    expect(normalizeLook({d: 99, hair: 'bad', color: '<svg>', hat: '', eyes: ''})).toEqual({ ...defaultLook, hat: 'None', eyes: 'None' });
+  });
+  it('renders transparent scalable accessible SVGs with independent definitions', () => {
+    const a = avatar(defaultLook), b = avatar(defaultLook);
+    expect(a.getAttribute('viewBox')).toBe('0 0 360 610');
+    expect(a.getAttribute('role')).toBe('img');
+    expect(a.getAttribute('aria-label')).toContain('Star baker');
+    const ids = [...a.querySelectorAll('[id]')].map(n => n.id);
+    expect(ids.length).toBeGreaterThan(4);
+    expect([...b.querySelectorAll('[id]')].some(n => ids.includes(n.id))).toBe(false);
+    expect(a.querySelector('.baker-eyes')).toBeTruthy();
+    expect(a.querySelector('.baker-smile')).toBeTruthy();
+  });
+  it('renders every dress, hairstyle, color and accessory without invalid SVG', () => {
+    const looks = [
+      ...([0,1,2,3] as const).map(d => ({ ...defaultLook, d })),
+      ...hairStyles.map(hair => ({ ...defaultLook, hair })), ...hairColors.map(color => ({ ...defaultLook, color })),
+      ...hats.map(hat => ({ ...defaultLook, hat })), ...glasses.map(eyes => ({ ...defaultLook, eyes })),
+      ...necklaces.map(neck => ({ ...defaultLook, neck })), ...earrings.map(ears => ({ ...defaultLook, ears })),
+      ...bracelets.map(wrist => ({ ...defaultLook, wrist })), ...shoes.map(shoes => ({ ...defaultLook, shoes })),
+    ];
+    for (const look of looks) {
+      const svg = avatar(look);
+      expect(svg.querySelector('parsererror')).toBeNull();
+      expect(svg.innerHTML).not.toMatch(/undefined|NaN/);
+    }
+  });
+});
+
+describe('wardrobe', () => {
+  const setup = () => {
+    const root = document.createElement('main'), done = vi.fn(), back = vi.fn();
+    wardrobe(root, defaultLook, done, back);
+    const pick = (key: string, value: string) => root.querySelector<HTMLButtonElement>(`[data-key="${key}"][data-value="${value}"]`)!;
+    return { root, done, back, pick };
+  };
+  it('shows all choices and identifies selected controls', () => {
+    const {root, pick} = setup();
+    expect(root.querySelectorAll('[data-key="d"]')).toHaveLength(4);
+    expect(root.querySelectorAll('[data-key="hair"]')).toHaveLength(4);
+    expect(root.querySelectorAll('[data-key="color"]')).toHaveLength(12);
+    expect(root.querySelectorAll('.wardrobe-group')).toHaveLength(9);
+    expect(pick('d','3').getAttribute('aria-pressed')).toBe('true');
+    expect(pick('color','Rainbow').getAttribute('aria-label')).toContain('Rainbow');
+  });
+  it('updates the preview and commits a copy only on Done', () => {
+    const {root, done, back, pick} = setup();
+    pick('d','0').click(); pick('hair','Buns').click(); pick('color','Rainbow').click();
+    pick('hat','Flowers').click(); pick('eyes','Heart').click(); pick('neck','Star').click();
+    pick('ears','Heart').click(); pick('wrist','Pink').click(); pick('shoes','Gold').click();
+    expect(done).not.toHaveBeenCalled();
+    expect(root.querySelector('.wardrobe-preview svg')?.getAttribute('aria-label')).toContain('rainbow buns');
+    expect(pick('d','3').getAttribute('aria-pressed')).toBe('false');
+    root.querySelector<HTMLButtonElement>('[data-action="done"]')!.click();
+    expect(done).toHaveBeenCalledWith({ d: 0, hair: 'Buns', color: 'Rainbow', hat: 'Flowers', eyes: 'Heart', neck: 'Star', ears: 'Heart', wrist: 'Pink', shoes: 'Gold' });
+    expect(back).not.toHaveBeenCalled();
+    expect(defaultLook.d).toBe(3);
+  });
+  it('toggles accessories and cancels without changing the original', () => {
+    const {root, done, back, pick} = setup();
+    pick('hat','Unicorn').click();
+    expect(pick('hat','None').getAttribute('aria-pressed')).toBe('true');
+    pick('d','1').click();
+    root.querySelector<HTMLButtonElement>('[data-action="back"]')!.click();
+    expect(back).toHaveBeenCalledOnce();
+    expect(done).not.toHaveBeenCalled();
+    expect(defaultLook.hat).toBe('Unicorn');
+    expect(defaultLook.d).toBe(3);
+  });
+  it('supports Escape to cancel', () => {
+    const {root, back} = setup();
+    root.querySelector('section')!.dispatchEvent(new KeyboardEvent('keydown', {key: 'Escape', bubbles: true}));
+    expect(back).toHaveBeenCalledOnce();
+  });
+});
