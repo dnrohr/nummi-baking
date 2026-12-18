@@ -190,7 +190,8 @@
     0 0.12cqw #fff9d6;
 }
 .jar > span {
-  max-height: calc(100% - 2cqw);
+  height: calc(100% - 2.1cqw);
+  max-width: 100%;
   width: auto !important;
   filter: drop-shadow(0 0.3cqw 0.2cqw #6c2e3e66);
 }

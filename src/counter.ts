@@ -44,7 +44,7 @@ const styles = `
   border-radius:.8cqw; font-weight:800; font-size:1.12cqw;
   box-shadow:0 .22cqw 0 #ad5574; padding:.35cqw .55cqw; cursor:pointer;
 }
-.mix-station .ms-action:hover, .mix-station .ms-tile:hover { background:#fff8cf; }
+.mix-station .ms-action:hover:not(.ms-next), .mix-station .ms-tile:hover { background:#fff8cf; }
 .mix-station .ms-action:focus-visible, .mix-station .ms-tile:focus-visible, .mix-station .ms-bowl:focus-visible {
   outline:.23cqw solid #7026b8; outline-offset:.12cqw;
 }
@@ -55,15 +55,15 @@ const styles = `
   display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); align-content:start;
   gap:.45cqw; overflow:auto; min-height:0; padding:.15cqw .2cqw .45cqw;
 }
-.mix-station .ms-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15cqw; padding:.3cqw .12cqw; font-size:.96cqw; line-height:1.12; min-height:4.5cqw; }
-.mix-station .ms-tile > :first-child, .mix-station .ms-row-icon > * { width:2.65cqw !important; height:2.65cqw !important; }
-.mix-station .ms-tile small { font-size:.76cqw; color:#843a67; font-weight:700; }
+.mix-station .ms-tile { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.15cqw; padding:.3cqw .12cqw; font-size:1.13cqw; line-height:1.12; min-height:4.5cqw; }
+.mix-station .ms-tile > :first-child, .mix-station .ms-row-icon > * { width:4.7cqw !important; height:4.7cqw !important; }
+.mix-station .ms-tile small { font-size:1.07cqw; color:#843a67; font-weight:700; }
 .mix-station .ms-rows { overflow:auto; min-height:0; display:flex; flex-direction:column; gap:.25cqw; flex:1; }
 .mix-station .ms-row { display:flex; gap:.35cqw; align-items:center; padding:.18cqw 0; border-bottom:.08cqw solid #e7af9d; font-size:1.03cqw; font-weight:700; }
 .mix-station .ms-row-icon { display:flex; }
 .mix-station .ms-row-icon > * { width:1.8cqw !important; height:1.8cqw !important; }
 .mix-station .ms-row-name { flex:1; min-width:0; overflow-wrap:anywhere; }
-.mix-station .ms-row button { flex:none; padding:.12cqw .4cqw; min-width:1.7cqw; }
+.mix-station .ms-row button { flex:none; padding:.12cqw .4cqw; min-width:2.3cqw; min-height:2.3cqw; }
 .mix-station .ms-tools { display:flex; gap:.4cqw; flex-wrap:wrap; justify-content:center; }
 .mix-station .ms-tools button[aria-pressed=true] { background:#ffd1eb; border-color:#7b2790; }
 .mix-station .ms-bowl { position:absolute; left:35.5%; top:29.5%; width:29%; height:24%; border:0; background:transparent; border-radius:50%; touch-action:none; cursor:grab; }
