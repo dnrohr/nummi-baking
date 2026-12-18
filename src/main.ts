@@ -1,12 +1,19 @@
 import "./game.css";
 import { loadGame } from "./storage";
-import { fresh, type Creation } from "./state";
+import {
+  fresh,
+  type Creation,
+  replay,
+  toPan,
+  addRecipe,
+  hasPixieDust,
+} from "./state";
 import { createAudio } from "./audio";
 import { wardrobe } from "./avatar";
 import { bookView } from "./book";
 import { cover, kitchen, shelf, cupboard, guide, button } from "./stations";
 import { counter } from "./counter";
-import { analyze } from "./engine";
+
 import { transfer } from "./transfer";
 import { oven } from "./oven";
 import { decorate } from "./decorate";
@@ -44,7 +51,7 @@ async function play() {
     returnTo = "home";
   let cleanup: (() => void) | undefined,
     pause: ((p: boolean) => void) | undefined;
-  const unlocked = () => profile.recipes.some((r) => r.total === 30);
+  const unlocked = () => hasPixieDust(profile.recipes);
   function go(next: string) {
     const previous = route;
     cleanup?.();
@@ -90,8 +97,7 @@ async function play() {
               !confirm("Start a new bowl with these recipe hints?")
             )
               return;
-            batch = fresh({ ...r.mix });
-            batch.pan = r.pan;
+            batch = replay(r);
             go("counter");
           },
           (r, name, committed) => {
@@ -115,17 +121,7 @@ async function play() {
         cleanup = counter(root, batch, go, sound);
         break;
       case "transfer": {
-        const { food, name, magic, disaster } = analyze(batch.mix, batch.pan);
-        creation = {
-          food,
-          name,
-          magic,
-          disaster,
-          stage: "raw",
-          pan: batch.pan,
-          mix: { ...batch.mix },
-          marks: [],
-        };
+        creation = toPan(batch);
         cleanup = transfer(
           root,
           creation,
@@ -146,8 +142,7 @@ async function play() {
         break;
       case "tasting": {
         const recipe = record(creation),
-          first = !unlocked() && recipe.total === 30;
-        profile.recipes.unshift(recipe);
+          first = addRecipe(profile.recipes, recipe);
         save();
         batch = fresh();
         cleanup = tasting(

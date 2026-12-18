@@ -1,4 +1,4 @@
-import type { Mix, Pan, Stage, Food } from "./engine";
+import { analyze, type Mix, type Pan, type Stage, type Food } from "./engine";
 export interface Batch {
   mix: Mix;
   selected: string[];
@@ -46,4 +46,29 @@ export function select(batch: Batch, id: string) {
     batch.selected = batch.selected.filter((v) => v !== id);
   else batch.selected.push(id);
   return true;
+}
+export function toPan(batch: Batch): Creation {
+  const { food, name, magic, disaster } = analyze(batch.mix, batch.pan);
+  return {
+    food,
+    name,
+    magic,
+    disaster,
+    stage: "raw",
+    pan: batch.pan,
+    mix: { ...batch.mix },
+    marks: [],
+  };
+}
+export function replay(recipe: Recipe): Batch {
+  return { ...fresh({ ...recipe.mix }), pan: recipe.pan };
+}
+export function hasPixieDust(recipes: Recipe[]) {
+  return recipes.some((r) => r.total === 30);
+}
+export function addRecipe(recipes: Recipe[], recipe: Recipe) {
+  if (recipes.some((r) => r.id === recipe.id)) return false;
+  const firstPerfect = recipe.total === 30 && !hasPixieDust(recipes);
+  recipes.unshift(recipe);
+  return firstPerfect;
 }
