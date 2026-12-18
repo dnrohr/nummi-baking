@@ -1,5 +1,5 @@
 # Unicorn Baking
-**Game design specification · Review draft 1**  
+**Game design specification · Version 1 · Design decisions approved**  
 A family baking game for touchscreens and computers. The player invents a recipe, watches what their choices do, and brings the result to three judges who know them well.
 
 ## What makes a round fun?
@@ -8,11 +8,11 @@ A child tries making cookies with three scoops of flour, two pats of butter and 
 
 A funny disaster is worth keeping. A perfect score is a treat. Neither is required to keep playing.
 
-## Decisions to review first
+## Approved design decisions
 
-The family’s choices below stay in place. These **proposed defaults** resolve the remaining questions for a first release. Each alternative describes a different game experience and the work it would change.
+The family approved all ten recommendations for the first release. The final column records alternatives for future consideration.
 
-| Decision | Recommended starting point | Alternative and trade-off |
+| Decision | Approved choice | Alternative and trade-off |
 |---|---|---|
 | 1. How much help? | **Free play with optional picture recipes.** Reveal quantities on request. Keep the result a surprise until the oven. | A guided first bake teaches every button but delays the first experiment. |
 | 2. How realistic? | **Count simple game measures.** Proportions determine the family of food. A double batch has the same identity. | Grams and conversions teach kitchen math but require a scale and more reading. Game recipes are for pretend play. |
@@ -58,7 +58,7 @@ Each station gets its own view. **Back** means “keep my work.” **Start over*
 
 ## How the recipe works
 
-**Proposed game rules.** These examples define reproducible outcomes, not real cooking instructions. One tap is a scoop, egg, pat, splash or pinch as shown on the item.
+**Game rules.** These examples define reproducible outcomes, not real cooking instructions. One tap is a scoop, egg, pat, splash or pinch as shown on the item.
 
 | Result | Flour | Milk | Eggs | Butter | Sugar | Extra pinches | Suggested pan |
 |---|---:|---:|---:|---:|---:|---|---|
@@ -80,7 +80,7 @@ Compare the relative amounts of flour, liquid, eggs, fat and sugar with these fa
 
 ![Reference for the three judges and individual servings](art/judges-rainbow-wishes.png)
 
-**Proposed scoring.** Annie gives one point for completing the bake, up to four for balance, three for timing and two for flavor. Mom gives 7–10 and reaches 10 on a perfect bake. Tucker gives 10. Add their three scores. Give a specific reason the player can act on, such as “It needed a little longer” or “Try less salt.” Comments describe the food, never the child.
+**Scoring.** Annie gives one point for completing the bake, up to four for balance, three for timing and two for flavor. Mom gives 7–10 and reaches 10 on a perfect bake. Tucker gives 10. Add their three scores. Give a specific reason the player can act on, such as “It needed a little longer” or “Try less salt.” Comments describe the food, never the child.
 
 | Judge’s score | Approximate amount eaten |
 |---|---|
@@ -115,4 +115,4 @@ The linked pictures establish the intended look. Treat each changing part as a s
 5. Complete a golden recipe without decoration. Verify 30/30, first-time unlock, subsequent stars and no duplicate rewards or recipes after skipping. Reload and check names, looks and scores.
 6. Run the four visual checks above at tablet and desktop sizes, then complete a touch-only round with sound off. Test offline after the first full load. Verify previous prototype recipes remain readable.
 
-**First release boundary.** One local baker, five food families, magical variants, five disasters, dress-up, decorating, judging and a personal book. Multiplayer, online galleries, paid items, daily streaks and real-world cooking lessons are outside this draft.
+**First release boundary.** One local baker, five food families, magical variants, five disasters, dress-up, decorating, judging and a personal book. Multiplayer, online galleries, paid items, daily streaks and real-world cooking lessons are outside this release.
