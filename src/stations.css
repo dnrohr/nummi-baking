@@ -1,0 +1,262 @@
+.spot {
+  position: absolute;
+  border: 0;
+  background: none;
+  border-radius: 3cqw;
+  cursor: pointer;
+}
+.spot:hover,
+.spot:focus-visible {
+  background: #fff3bd22;
+  box-shadow: inset 0 0 1.3cqw 0.2cqw #fff9c6;
+}
+.prize:after {
+  content: "✦";
+  position: absolute;
+  top: 35%;
+  left: 75%;
+  pointer-events: none;
+  font-size: 4cqw;
+  color: #fffbc9;
+  text-shadow:
+    0 0 1cqw #ffa600,
+    12cqw 10cqw #fff18e,
+    -18cqw 0 #fff18e,
+    -55cqw 4cqw #fffce1;
+  animation: shine 1s infinite alternate;
+}
+@keyframes shine {
+  to {
+    scale: 1.06;
+    opacity: 0.4;
+  }
+}
+.kitchen,
+.cupboard,
+.guides {
+  position: absolute;
+  inset: 0;
+  background: url("./art/bakery.png") center/100% 100%;
+}
+.chef {
+  position: absolute;
+  height: 104%;
+  width: 36%;
+  left: 4%;
+  top: 6%;
+}
+.worktop {
+  position: absolute;
+  inset: 67% 0 0;
+  background: url("./art/bakery.png") bottom/100% 303%;
+  border-top: 0.18cqw solid #923719;
+}
+.kitchen-links {
+  position: absolute;
+  display: flex;
+  gap: 2cqw;
+  left: 36%;
+  top: 26%;
+  width: 60%;
+  height: 46%;
+  align-items: end;
+}
+.station,
+.jar,
+.guide {
+  color: #792044;
+  border: 0.25cqw solid #922b47;
+  box-shadow:
+    inset 0 0 0 0.25cqw #fff9cf,
+    0 0.45cqw #b85034,
+    0 0.95cqw 0.65cqw #7823434a;
+  background: linear-gradient(#fffce4, #ffd380);
+  font-size: 2cqw;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  border-radius: 2.6cqw;
+  flex: 1;
+  padding: 0.5cqw;
+}
+.station {
+  background: linear-gradient(#fff9db, #ffc375);
+  height: 100%;
+  justify-content: space-around;
+  animation: pop 0.45s backwards;
+}
+.station > span {
+  max-width: 87%;
+  filter: drop-shadow(0 0.3cqw 0.2cqw #6b273455);
+}
+.station.fridge {
+  background: linear-gradient(#dcfff9, #76eadb);
+}
+.station.counter {
+  background: linear-gradient(#ffedfb, #ff96c5);
+  animation-delay: 0.15s;
+}
+.station.pantry {
+  animation-delay: 0.08s;
+}
+.sweet.back {
+  position: absolute;
+  left: 2%;
+  top: 3%;
+}
+.sweet.history {
+  position: absolute;
+  right: 9%;
+  top: 3%;
+}
+.sweet.hint,
+.sweet.apparatus,
+.sweet.closet {
+  position: absolute;
+  bottom: 11%;
+  width: 25%;
+}
+.sweet.hint {
+  right: 6%;
+}
+.sweet.apparatus {
+  right: 35%;
+}
+.sweet.closet {
+  left: 9.5%;
+}
+.cupboard h1,
+.guides h1 {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 1.8%;
+  margin: 0;
+  font-size: 3cqw;
+  line-height: 1;
+  background: #fff0b9;
+  padding: 0.65cqw 3cqw;
+  border: 0.24cqw solid #b44741;
+  border-radius: 5cqw;
+  box-shadow: 0 0.4cqw #f58f48;
+  color: #82224b;
+}
+.shelves {
+  position: absolute;
+  inset: 12.7% 9% 13%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  background: repeating-linear-gradient(
+    #9c4827,
+    #ffbc68 28%,
+    #ffe59a 29%,
+    #ff9640 32%,
+    #a44426 33.333%
+  );
+  padding: 0 2%;
+  border: 0.65cqw solid #f79d43;
+  box-shadow:
+    0 0 0 0.25cqw #8d3d2c,
+    inset 0 0 1.3cqw #882438a6,
+    0 0.8cqw 0.6cqw #7a291b88;
+  border-radius: 2.2cqw;
+}
+.cold .shelves {
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(2, 1fr);
+  background: repeating-linear-gradient(
+    #7acedf,
+    #e7fffe 43%,
+    #f9ffff 44%,
+    #5bd9dc 48%,
+    #248998 50%
+  );
+  border-color: #55ece3;
+}
+.jar {
+  justify-content: flex-end;
+  background: none;
+  box-shadow: none;
+  border-color: transparent;
+  min-height: 0;
+  padding: 0 0 0.1cqw;
+  line-height: 1.3;
+  font-size: 1.43cqw;
+  text-shadow:
+    0 0 0.25cqw #fff,
+    0 0.12cqw #fff9d6;
+}
+.jar > span {
+  max-height: calc(100% - 2cqw);
+  width: auto !important;
+  filter: drop-shadow(0 0.3cqw 0.2cqw #6c2e3e66);
+}
+.jar[aria-pressed="true"] {
+  border-color: #fff7aa;
+  background: #fff9b133;
+}
+.jar[aria-pressed="true"]:after {
+  content: "✓";
+  position: absolute;
+  right: 3%;
+  top: 3%;
+  font-size: 1.7cqw;
+  border-radius: 50%;
+  background: #10a973;
+  border: 0.2cqw solid white;
+  width: 2.4cqw;
+  height: 2.4cqw;
+  color: white;
+  text-shadow: none;
+}
+.jar:disabled {
+  cursor: default;
+}
+.locked {
+  align-self: center;
+  margin: 0.6cqw;
+  text-align: center;
+  background: #fff4ce;
+  color: #833652;
+  border-radius: 2cqw;
+  padding: 1cqw;
+  font-size: 1.4cqw;
+}
+.sweet.switch {
+  position: absolute;
+  left: 12%;
+  bottom: 2.5%;
+}
+.sweet.to-counter {
+  position: absolute;
+  right: 12%;
+  bottom: 2.5%;
+}
+.guides > div {
+  display: flex;
+  position: absolute;
+  inset: 17% 3% 16%;
+  gap: 1cqw;
+}
+.guide {
+  justify-content: flex-start;
+  min-width: 0;
+  gap: 0.25cqw;
+  border-radius: 1.7cqw;
+}
+.guide canvas {
+  width: 100%;
+}
+.guide > span {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  font-size: 1.15cqw;
+  gap: 0.25cqw;
+}
+.guide > span span {
+  width: 3.1cqw !important;
+}
