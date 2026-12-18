@@ -23,6 +23,10 @@ describe('baker illustration', () => {
     expect([...b.querySelectorAll('[id]')].some(n => ids.includes(n.id))).toBe(false);
     expect(a.querySelector('.baker-eyes')).toBeTruthy();
     expect(a.querySelector('.baker-smile')).toBeTruthy();
+    // CSS blink transforms must be nested inside the SVG position transforms.
+    const eyes = [...a.querySelectorAll('.baker-eyes')];
+    expect(eyes.map(n => n.parentElement?.getAttribute('transform'))).toEqual(['translate(148 0)', 'translate(212 0)']);
+    expect(eyes.every(n => !n.hasAttribute('transform'))).toBe(true);
   });
   it('renders every dress, hairstyle, color and accessory without invalid SVG', () => {
     const looks = [
