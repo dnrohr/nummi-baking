@@ -190,6 +190,11 @@ const palettes: Record<FoodSpec['stage'], Colors> = {
   overbaked:  { light: '#efad4c', mid: '#d67b24', edge: '#a84b17', side: '#cc7022', dark: '#763014', pore: '#914016' },
   burnt:      { light: '#92512c', mid: '#66301e', edge: '#3e2022', side: '#774020', dark: '#281821', pore: '#331c1a' },
 };
+const breadCrust: Partial<Record<FoodSpec['stage'], Colors>> = {
+  rising: { light: '#ffdb85', mid: '#efab42', edge: '#c57423', side: '#de8d30', dark: '#94501d', pore: '#ac6020' },
+  perfect: { light: '#ffca66', mid: '#df8628', edge: '#b4571b', side: '#c87424', dark: '#793415', pore: '#9f491b' },
+  overbaked: { light: '#efa645', mid: '#bf6021', edge: '#8b3717', side: '#a44b1c', dark: '#602414', pore: '#87391b' },
+};
 
 function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, a: number, b: number, color: string, angle = 0) {
   ctx.beginPath();
@@ -265,7 +270,7 @@ function shadow(ctx: CanvasRenderingContext2D, q: Piece) {
   ctx.restore();
 }
 
-function sideGrain(ctx: CanvasRenderingContext2D, q: Piece, c: Colors, clip: Path2D, stage: FoodSpec['stage']) {
+function sideGrain(ctx: CanvasRenderingContext2D, q: Piece, c: Colors, clip: Path2D, stage: FoodSpec['stage'], food: FoodSpec['food']) {
   if (q.depth < 15) return;
   const r = random(q.seed + 39);
   const dark = new Path2D(), light = new Path2D(), pits = new Path2D(), pitLight = new Path2D();
@@ -289,6 +294,25 @@ function sideGrain(ctx: CanvasRenderingContext2D, q: Piece, c: Colors, clip: Pat
   ctx.fillStyle = c.light; ctx.fill(light);
   ctx.fillStyle = c.dark; ctx.fill(pits);
   ctx.globalAlpha = .58; ctx.fillStyle = c.light; ctx.fill(pitLight);
+  if (stage !== 'raw' && q.depth > 35 && food !== 'bread') {
+    // Air pockets in the exposed crumb have a darker upper wall and a lit lip.
+    const lip = new Path2D(), core = new Path2D(), deep = new Path2D();
+    const count = Math.round(q.rx * q.depth / 100);
+    for (let i = 0; i < count; i++) {
+      const x = q.x + (r() * 2 - 1) * q.rx;
+      const y = q.y + r() * (q.ry + q.depth);
+      const a = 1.4 + r() * 3.3, b = a * (.38 + r() * .40), angle = (r() - .5) * .55;
+      lip.moveTo(x + a, y + b * .48); lip.ellipse(x, y + b * .48, a, b, angle, 0, tau);
+      core.moveTo(x + a * .85, y); core.ellipse(x, y, a * .85, b * .78, angle, 0, tau);
+      if (i % 3 === 0) {
+        deep.moveTo(x + a * .47, y - b * .18);
+        deep.ellipse(x, y - b * .18, a * .47, b * .35, angle, 0, tau);
+      }
+    }
+    ctx.globalAlpha = .61; ctx.fillStyle = c.light; ctx.fill(lip);
+    ctx.globalAlpha = .56; ctx.fillStyle = c.pore; ctx.fill(core);
+    ctx.globalAlpha = .32; ctx.fillStyle = c.dark; ctx.fill(deep);
+  }
   ctx.restore();
 }
 
@@ -323,7 +347,7 @@ function drawBody(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec, c: Color
   shade.addColorStop(1, 'rgba(89,35,32,.32)');
   ctx.fillStyle = shade; ctx.fillRect(q.x - q.rx * 1.1, q.y - q.ry * 1.2, q.rx * 2.2, q.ry * 2.4 + q.depth);
   ctx.restore();
-  sideGrain(ctx, q, c, vol, s.stage);
+  sideGrain(ctx, q, c, vol, s.stage, s.food);
 }
 
 function drawWrapper(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec) {
@@ -378,6 +402,68 @@ function topGrain(ctx: CanvasRenderingContext2D, q: Piece, path: Path2D, c: Colo
   const colors = [c.light, c.pore, c.edge, c.dark];
   ctx.globalAlpha = stage === 'raw' ? .15 : .43;
   for (let i = 0; i < groups.length; i++) { ctx.fillStyle = colors[i]; ctx.fill(groups[i]); }
+  ctx.restore();
+}
+
+function toastedSurface(ctx: CanvasRenderingContext2D, q: Piece, path: Path2D, s: FoodSpec, c: Colors) {
+  if (s.stage === 'raw' || s.stage === 'underbaked') return;
+  const r = random(q.seed + 249);
+  ctx.save(); ctx.clip(path);
+  // Broad, irregular patches of toasted color sit beneath the finer grain.
+  for (let i = 0; i < 22; i++) {
+    const x = q.x + (r() * 2 - 1) * q.rx, y = q.y + (r() * 2 - 1) * q.ry;
+    const a = q.rx * (.035 + r() * .10), b = a * (.30 + r() * .28);
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, b / a);
+    const g = ctx.createRadialGradient(0, 0, 0, 0, 0, a);
+    g.addColorStop(0, i % 3 ? 'rgba(171,76,19,.17)' : 'rgba(255,240,164,.30)');
+    g.addColorStop(1, i % 3 ? 'rgba(171,76,19,0)' : 'rgba(255,240,164,0)');
+    ctx.fillStyle = g; ctx.fillRect(-a, -a, a * 2, a * 2); ctx.restore();
+  }
+  const rim = surface(q);
+  stroke(ctx, rim, s.stage === 'burnt' ? 'rgba(34,20,24,.60)' : s.food === 'bread' ? 'rgba(140,63,20,.15)' : 'rgba(158,74,21,.38)', 3.5);
+  if (s.food === 'bread' && s.stage !== 'burnt') {
+    // Thin lacquered glints on the bread crust, scattered along its lit shoulder.
+    for (let i = 0; i < 24; i++) {
+      const x = q.x + (r() * 1.45 - .78) * q.rx;
+      const y = q.y - q.ry * (.37 + r() * .49);
+      ellipse(ctx, x, y, 1.5 + r() * 4.2, .7 + r() * 1.4, 'rgba(255,238,183,.64)', -.35);
+    }
+  } else if (s.stage !== 'burnt') {
+    const lights = new Path2D();
+    for (let i = 0; i < Math.round(q.rx * q.ry / 110); i++) {
+      const x = q.x + (r() * 2 - 1) * q.rx, y = q.y + (r() * 2 - 1) * q.ry;
+      const a = .65 + r() * 1.5;
+      lights.moveTo(x + a, y); lights.ellipse(x, y, a, a * .39, -.3, 0, tau);
+    }
+    ctx.fillStyle = 'rgba(255,239,169,.55)'; ctx.fill(lights);
+  }
+  ctx.restore();
+}
+
+function muffinCrust(ctx: CanvasRenderingContext2D, q: Piece, top: Path2D, c: Colors) {
+  const r = random(q.seed + 1081);
+  ctx.save(); ctx.clip(top);
+  // Broken, raised pieces of muffin crust catch light along their split edges.
+  for (let i = 0; i < 9; i++) {
+    const x = q.x + (r() * 1.6 - .8) * q.rx, y = q.y + (r() * 1.45 - .75) * q.ry;
+    const a = q.rx * (.075 + r() * .08), b = a * (.31 + r() * .28);
+    const p = new Path2D();
+    p.moveTo(x - a, y + b * .2);
+    p.quadraticCurveTo(x - a * .83, y - b * .55, x - a * .42, y - b * .62);
+    p.lineTo(x - a * .03, y - b); p.quadraticCurveTo(x + a * .60, y - b * .86, x + a, y - b * .10);
+    p.lineTo(x + a * .72, y + b * .25); p.lineTo(x + a * .20, y + b * .18);
+    p.quadraticCurveTo(x - a * .32, y + b * .81, x - a, y + b * .2); p.closePath();
+    const g = ctx.createLinearGradient(x, y - b, x, y + b);
+    g.addColorStop(0, c.light); g.addColorStop(.46, c.mid); g.addColorStop(1, c.edge);
+    ctx.fillStyle = g; ctx.fill(p);
+    const edge = new Path2D();
+    edge.moveTo(x - a, y + b * .2); edge.quadraticCurveTo(x - a * .32, y + b * .81, x + a * .2, y + b * .18);
+    edge.lineTo(x + a * .72, y + b * .25);
+    stroke(ctx, edge, 'rgba(148,67,24,.48)', 1.4);
+    const hi = new Path2D(); hi.moveTo(x - a * .7, y - b * .3);
+    hi.quadraticCurveTo(x - a * .1, y - b * 1.08, x + a * .47, y - b * .56);
+    stroke(ctx, hi, 'rgba(255,229,153,.67)', 1.4);
+  }
   ctx.restore();
 }
 
@@ -604,9 +690,9 @@ function magicGlaze(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec, top: P
       const y = q.y + (i - 1) * q.ry * .39, p = new Path2D();
       p.moveTo(q.x - q.rx * .88, y + q.ry * .20);
       p.bezierCurveTo(q.x - q.rx * .42, y - q.ry * .62, q.x + q.rx * .32, y + q.ry * .47, q.x + q.rx * .90, y - q.ry * .22);
-      stroke(ctx, p, 'rgba(152,44,119,.35)', Math.max(4, q.ry * .12));
-      stroke(ctx, p, 'rgba(255,123,197,.88)', Math.max(3, q.ry * .085));
-      stroke(ctx, p, 'rgba(255,218,238,.70)', Math.max(1, q.ry * .022));
+      stroke(ctx, p, 'rgba(152,44,119,.24)', Math.max(3, q.ry * .06));
+      stroke(ctx, p, 'rgba(255,123,197,.65)', Math.max(2, q.ry * .038));
+      stroke(ctx, p, 'rgba(255,218,238,.70)', Math.max(1, q.ry * .012));
     }
   }
   if (has(s, 'moonFlour') && s.food !== 'bread') {
@@ -727,7 +813,7 @@ function glitterBurst(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec) {
 
 /** Draw one food on a transparent canvas, in a 600 by 400 logical coordinate space. */
 export function drawFood(ctx: CanvasRenderingContext2D, spec: FoodSpec): void {
-  const c = palettes[spec.stage];
+  const c = (spec.food === 'bread' && breadCrust[spec.stage]) || palettes[spec.stage];
   const ps = pieces(spec);
   const craterCake = isDisaster(spec, 'cratercake') && spec.food === 'cake';
   const volcanoes = isDisaster(spec, 'cupcakevolcanoes') && spec.food === 'cupcakes';
@@ -738,6 +824,7 @@ export function drawFood(ctx: CanvasRenderingContext2D, spec: FoodSpec): void {
     if (spec.food === 'cupcakes' || spec.food === 'muffins') drawWrapper(ctx, q, spec);
     else drawBody(ctx, q, spec, c);
     drawTop(ctx, q, spec, c, craterCake || volcanoes);
+    toastedSurface(ctx, q, top, spec, c);
     if (spec.food === 'bread') {
       if (spec.pan === 'sheet' && !isDisaster(spec, 'balloonbread')) dimples(ctx, q, spec, top, c);
       else loafScores(ctx, q, spec, c, top);
@@ -748,7 +835,10 @@ export function drawFood(ctx: CanvasRenderingContext2D, spec: FoodSpec): void {
       }
     }
     if (spec.food === 'cookies' && !isDisaster(spec, 'cookiepuddle')) cookieBits(ctx, q, spec, top);
-    if (spec.food === 'muffins') muffinBits(ctx, q, spec, top);
+    if (spec.food === 'muffins') {
+      if (spec.stage === 'rising' || spec.stage === 'perfect' || spec.stage === 'overbaked') muffinCrust(ctx, q, top, c);
+      muffinBits(ctx, q, spec, top);
+    }
     if (spec.food === 'cake' || spec.food === 'cookies') dimples(ctx, q, spec, top, c);
     magicGlaze(ctx, q, spec, top);
     crackLines(ctx, q, top, c, spec.stage);
