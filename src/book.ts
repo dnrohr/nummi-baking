@@ -202,7 +202,15 @@ export function bookView(
         const item = el("li");
         item.append(
           ingredient(id),
-          el("span", "", `${amount} ${plural} ${title(id)}`),
+          el(
+            "span",
+            "",
+            unit === "egg"
+              ? id === "dragonEggs"
+                ? `${amount} dragon ${plural}`
+                : `${amount} ${plural}`
+              : `${amount} ${plural} of ${title(id)}`,
+          ),
         );
         list.append(item);
       }

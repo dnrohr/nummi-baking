@@ -44,7 +44,9 @@ describe("recipe book", () => {
     expect(paint).toHaveBeenCalledWith(expect.anything(), r);
     expect(root.textContent).toContain("Golden");
     expect(root.textContent).toContain("Heart pan");
-    expect(root.textContent).toContain("4 scoops Flour");
+    expect(root.textContent).toContain("4 scoops of Flour");
+    expect(root.textContent).toContain("2 eggs");
+    expect(root.textContent).not.toContain("eggs Eggs");
     for (const s of [
       "Mom · 10/10",
       "Annie · 10/10",
