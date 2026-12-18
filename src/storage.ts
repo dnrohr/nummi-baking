@@ -80,7 +80,7 @@ export function importOriginal(): Profile {
 export async function loadGame(onError: () => void) {
   let db: IDBDatabase | undefined;
   let profile = importOriginal();
-  function save() {
+  function save(committed?: () => void) {
     if (!db) {
       onError();
       return;
@@ -88,6 +88,7 @@ export async function loadGame(onError: () => void) {
     try {
       const tx = db.transaction("bakery", "readwrite");
       tx.onabort = onError;
+      if (committed) tx.oncomplete = committed;
       tx.objectStore("bakery").put(profile, "player");
     } catch {
       onError();

@@ -94,9 +94,9 @@ async function play() {
             batch.pan = r.pan;
             go("counter");
           },
-          (r, name) => {
+          (r, name, committed) => {
             r.name = name;
-            save();
+            save(committed);
           },
         );
         break;
