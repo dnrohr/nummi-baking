@@ -21,12 +21,10 @@ describe('baker illustration', () => {
     const ids = [...a.querySelectorAll('[id]')].map(n => n.id);
     expect(ids.length).toBeGreaterThan(4);
     expect([...b.querySelectorAll('[id]')].some(n => ids.includes(n.id))).toBe(false);
-    expect(a.querySelector('.baker-eyes')).toBeTruthy();
-    expect(a.querySelector('.baker-smile')).toBeTruthy();
-    // CSS blink transforms must be nested inside the SVG position transforms.
-    const eyes = [...a.querySelectorAll('.baker-eyes')];
-    expect(eyes.map(n => n.parentElement?.getAttribute('transform'))).toEqual(['translate(148 0)', 'translate(212 0)']);
-    expect(eyes.every(n => !n.hasAttribute('transform'))).toBe(true);
+    expect(a.querySelector('.baker-lids')).toBeTruthy();
+    expect(a.querySelectorAll('image').length).toBeGreaterThanOrEqual(3);
+    expect(a.querySelector('mask[id$="hair-mask"]')).toBeTruthy();
+    expect(a.querySelector('clipPath[id$="front"]')).toBeTruthy();
   });
   it('renders every dress, hairstyle, color and accessory without invalid SVG', () => {
     const looks = [
@@ -59,6 +57,14 @@ describe('wardrobe', () => {
     expect(root.querySelectorAll('.wardrobe-group')).toHaveLength(9);
     expect(pick('d','3').getAttribute('aria-pressed')).toBe('true');
     expect(pick('color','Rainbow').getAttribute('aria-label')).toContain('Rainbow');
+  });
+  it('crops each dress and hairstyle from the corresponding source sheet', () => {
+    const {root, pick} = setup();
+    const crops = [0, 1, 2, 3].map(n => pick('d', String(n)).querySelector('svg svg')?.getAttribute('viewBox'));
+    expect(crops).toEqual(['61 0 500 717', '567 0 500 717', '1079 0 500 717', '1601 0 500 717']);
+    expect(pick('d','0').querySelector('svg svg')?.getAttribute('overflow')).toBe('hidden');
+    expect(pick('hair','Ponytail').querySelector('svg')?.getAttribute('viewBox')).toBe('68 625 650 605');
+    expect(root.querySelector('.wardrobe-preview image')).toBeTruthy();
   });
   it('updates the preview and commits a copy only on Done', () => {
     const {root, done, back, pick} = setup();

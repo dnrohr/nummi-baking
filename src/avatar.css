@@ -1,10 +1,8 @@
 .baker-avatar { display: block; width: 100%; height: 100%; overflow: visible; }
 .baker-avatar .baker-float { animation: baker-breathe 4s ease-in-out infinite; transform-origin: 50% 92%; }
-.baker-avatar .baker-eyes { transform-box: fill-box; transform-origin: center; animation: baker-blink 5.6s ease-in-out infinite; }
-.baker-avatar .baker-smile { transform-box: fill-box; transform-origin: center; animation: baker-smile 4s ease-in-out infinite; }
+.baker-avatar .baker-lids { animation: baker-blink 5.6s ease-in-out infinite; }
 @keyframes baker-breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2px); } }
-@keyframes baker-blink { 0%, 43%, 47%, 78%, 82%, 100% { transform: scaleY(1); } 45%, 80% { transform: scaleY(.06); } }
-@keyframes baker-smile { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.045); } }
+@keyframes baker-blink { 0%, 43%, 47%, 78%, 82%, 100% { opacity: 0; } 44%, 46%, 79%, 81% { opacity: 1; } }
 
 .wardrobe-scene, .wardrobe-scene * { box-sizing: border-box; }
 .wardrobe-scene {
@@ -69,7 +67,7 @@
   box-shadow: 0 .14cqw 0 #a66c72; transition: background .12s, transform .12s;
 }
 .wardrobe-option svg { display: block; flex: 1 1 auto; width: 100%; min-height: 0; max-height: 4.2cqw; }
-.wardrobe-group-d .wardrobe-option svg { max-height: 5.3cqw; }
+.wardrobe-group-d .wardrobe-option svg { max-height: 6.1cqw; }
 .wardrobe-option .option-caption { font-size: clamp(8px, .82cqw, 16px); line-height: 1.1; white-space: nowrap; }
 .wardrobe-right .wardrobe-option { border-color: #76a69c; box-shadow: 0 .13cqw 0 #568d81; }
 .wardrobe-option[aria-pressed='true'] {
@@ -89,11 +87,11 @@
 .wardrobe-swatch[aria-pressed='true']::after { display: none; }
 .swatch-shine { position: absolute; left: 17%; top: 15%; width: 34%; height: 17%; border-radius: 50%; background: #fff9e8aa; transform: rotate(-35deg); }
 .wardrobe-preview { min-width: 0; min-height: 0; display: flex; align-items: flex-end; justify-content: center; pointer-events: none; }
-.wardrobe-preview .baker-avatar { width: 100%; height: 110%; flex: 0 0 100%; align-self: flex-start; }
+.wardrobe-preview .baker-avatar { width: 100%; height: 110%; flex: 0 0 100%; align-self: flex-start; position: relative; left: 3.15cqw; }
 .wardrobe-footer { position: absolute; inset: auto 3.2% 1.2%; height: 9%; display: flex; align-items: center; justify-content: flex-end; }
 .wardrobe-hint { position: absolute; left: 0; color: #743b55; background: #fff1d8e8; border: .12cqw solid #ba7481; border-radius: 1.5cqw; font-size: clamp(10px, 1.15cqw, 23px); padding: .3cqw 1cqw; }
 .wardrobe-done { height: 100%; min-width: 14%; }
 @media (prefers-reduced-motion: reduce) {
-  .baker-avatar .baker-float, .baker-avatar .baker-eyes, .baker-avatar .baker-smile { animation: none; }
+  .baker-avatar .baker-float, .baker-avatar .baker-lids { animation: none; }
   .wardrobe-option { transition: none; }
 }
