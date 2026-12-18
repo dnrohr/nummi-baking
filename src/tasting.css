@@ -1,0 +1,182 @@
+.tasting {
+  position: absolute;
+  inset: 0;
+  background: url("./art/bakery.png") center/100% 100%;
+  isolation: isolate;
+}
+.guest {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 32%;
+  left: 1%;
+}
+.guest-1 {
+  left: 34%;
+}
+.guest-2 {
+  left: 67%;
+}
+.guest-art {
+  position: absolute;
+  width: 100%;
+  bottom: 28%;
+  aspect-ratio: 1;
+  background: url("./art/judges.png") no-repeat 0 0/300% 100%;
+  left: -5%;
+  transform-origin: 50% 90%;
+}
+.guest-1 .guest-art {
+  background-position: 50% 0;
+  left: -1%;
+}
+.guest-2 .guest-art {
+  background-position: 100% 0;
+  left: 3%;
+}
+.guest-art b {
+  position: absolute;
+  bottom: 12%;
+  left: 54%;
+  font-size: 1.45cqw;
+  color: #782149;
+  transform: rotate(-5deg);
+  background: #fff9cf;
+  border: 0.2cqw solid #ec6598;
+  border-radius: 1cqw;
+  padding: 0.05cqw 1cqw;
+}
+.guest-2 b {
+  left: 40%;
+  bottom: 16%;
+  background: #ffe280;
+  border-color: #b66124;
+}
+.frown {
+  width: 100%;
+  opacity: 0;
+}
+.scored .frown {
+  opacity: 1;
+}
+.munch .guest-art {
+  animation: munch 0.38s ease-in-out 3;
+}
+@keyframes munch {
+  50% {
+    transform: translateY(1cqw) rotate(-3deg);
+  }
+}
+.guest .dish {
+  position: absolute;
+  left: 10%;
+  top: 69%;
+  width: 80%;
+  height: 16%;
+  background: linear-gradient(#fff, #fff4d4);
+  border-radius: 50%;
+  box-shadow:
+    0 0.5cqw #4db7be,
+    0 0.67cqw #713248,
+    0 1cqw 0.5cqw #83351a77,
+    inset 0 0 0 0.6cqw #68e2df,
+    inset 0 0 0 0.77cqw #fff,
+    inset 0 0 0 1cqw #deb493;
+  border: 0.18cqw solid #803d35;
+}
+.guest canvas {
+  position: absolute;
+  width: 81%;
+  bottom: 14.6%;
+  left: 9.5%;
+  pointer-events: none;
+}
+.guest .bubble {
+  position: absolute;
+  top: 2.3%;
+  left: 7%;
+  width: 86%;
+  min-height: 14%;
+  display: grid;
+  place-items: center;
+  background: #fffdf0;
+  border: 0.22cqw solid #883659;
+  border-radius: 2.4cqw;
+  color: #702448;
+  box-shadow: 0 0.34cqw #f7a0b8;
+  padding: 0.5cqw 1cqw;
+  text-align: center;
+  font-size: 1.6cqw;
+  line-height: 1.05;
+}
+.guest .bubble:after {
+  content: "";
+  position: absolute;
+  bottom: -0.88cqw;
+  left: 42%;
+  width: 1.4cqw;
+  height: 1.4cqw;
+  transform: rotate(45deg);
+  background: #fffdf0;
+  border: solid #883659;
+  border-width: 0 0.22cqw 0.22cqw 0;
+}
+.guest-2 .bubble {
+  width: 70%;
+}
+.guest .paddle {
+  position: absolute;
+  top: 45%;
+  left: 2%;
+  background: linear-gradient(#fff7ac, #ffb62f);
+  border: 0.28cqw solid #ab364b;
+  box-shadow:
+    inset 0 0 0 0.27cqw #fff7da,
+    0 0.3cqw #dc5598;
+  color: #862056;
+  font-size: 2.15cqw;
+  line-height: 6.6cqw;
+  text-align: center;
+  width: 8.5cqw;
+  border-radius: 50%;
+  rotate: -10deg;
+}
+.paddle:before {
+  content: "";
+  position: absolute;
+  top: 96%;
+  left: 40%;
+  width: 13%;
+  height: 55%;
+  background: #fd9dbe;
+  border: 0.16cqw solid #9a3552;
+  border-radius: 1cqw;
+}
+.guest .bubble,
+.guest .paddle,
+.verdict {
+  visibility: hidden;
+}
+.scored :is(.bubble, .paddle, .verdict) {
+  visibility: visible;
+  animation: pop 0.5s backwards;
+}
+.tasting .show-results {
+  position: absolute;
+  bottom: 2%;
+  right: 3%;
+  min-width: 25%;
+}
+.tasting .verdict {
+  position: absolute;
+  left: 3%;
+  bottom: 2%;
+  width: 60%;
+  padding: 0.8cqw 2cqw;
+  background: #fff3cf;
+  border: 0.23cqw solid #b75532;
+  border-radius: 4cqw;
+  text-align: center;
+  font-size: 1.6cqw;
+  color: #7e2549;
+}
