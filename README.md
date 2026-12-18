@@ -1,1 +1,51 @@
-# nummi-baking
+# Unicorn Baking
+
+A local, single-player baking game. Choose ingredients, experiment with their proportions, and share the result with Mom, Annie and Tucker. See the [approved design and illustrated screen references](GAME-SPEC.md).
+
+## Play locally
+
+Use Node.js 24 and npm. From this folder in PowerShell, run the following commands.
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open [the development game](http://127.0.0.1:8743/). Use a mouse, keyboard or touch in landscape. The original home picture is fixed. **Dress Up** opens the wardrobe. Choose **Done**, then **Bake!** to see your saved baker in the kitchen.
+
+1. Pick **Recipe hints** or explore the fridge and pantry. Selecting an ingredient brings it to the counter. Tap it there to add one measure. Undo or use the minus button to take it back.
+2. Stir in circles or tap to stir. Change tools at any time. Choose a pan, pour and bake. Look for **Golden and ready**. Use **Take Out** to stop baking. The oven pauses when the window loses focus.
+3. Add icing or toppers, or choose **Done** for a plain bake. The judges taste it. The first 30/30 unlocks Pixie Dust.
+4. Every judged bake goes into the recipe book. Rename one and wait for **Saved!**. **Bake Again** fills the hints and brings the ingredients to an empty bowl. The earlier recipe stays unchanged.
+
+For a first experiment, try three scoops of flour, two pats of butter, one scoop of sugar and one pinch of salt on a cookie sheet. Compare it with a double batch. All measures are for pretend baking.
+
+Use the pause button for music, effects, shorter animations or restarting. Going between stations keeps the bowl. Reloading clears an unfinished batch.
+
+## Offline play and saves
+
+```powershell
+npm.cmd run build
+npm.cmd run preview
+```
+
+Open [the production preview](http://127.0.0.1:4193/) while connected to the local server. Let the first page finish loading and caching before going offline. Install from the browser menu if supported. For deployment serve the contents of `dist/` over HTTPS. The service worker is enabled only in the production build.
+
+Saves stay in IndexedDB in the current browser profile and site. A different host or port has a separate book. Original localStorage saves are imported on first launch at their original address. Keep using that address to find old recipes. Clearing site data removes local saves. There is no account or cloud backup.
+
+## Local checks
+
+```powershell
+npm.cmd run verify
+npx.cmd playwright install chromium --only-shell
+npm.cmd run test:browser
+```
+
+The first command runs Vitest, TypeScript and a production build. Browser tests exercise the production preview, including offline reload, wardrobe persistence, measuring, pause, the first perfect score, saved names, replay and a phone-sized disaster. They run locally. No GitHub Actions workflow is configured.
+
+## Project guide
+
+- `art/` contains the original designs. `src/art/` contains independently layered assets. The title, equipment, pan shelf and prize use the approved illustrations directly.
+- `src/engine.ts` holds proportions, timing and judging. `src/state.ts` defines batches, creations and recipes. `src/storage.ts` handles saves.
+- `src/main.ts` connects stations. `src/avatar.ts` composes the baker. `src/counter.ts`, `src/transfer.ts` and `src/oven.ts` animate the bake.
+- `src/food.ts` and `src/decorate.ts` render the creation. `src/tasting.ts` removes bites only from copies of the serving. `src/book.ts` keeps the original intact.
