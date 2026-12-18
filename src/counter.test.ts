@@ -154,6 +154,58 @@ describe("mixing station", () => {
       expect(() => frames[1](performance.now() + 500)).not.toThrow();
   });
 
+  it("draws a distinct moving utensil for each selected tool", () => {
+    const signatures = new Set<string>();
+    const gradient = { addColorStop: vi.fn() };
+    vi.spyOn(performance, "now").mockReturnValue(1000);
+    for (const tool of [
+      "Whisk",
+      "Wooden Spoon",
+      "Mixer",
+      "Spatula",
+      "Blender",
+    ]) {
+      const calls: unknown[] = [];
+      const ctx = new Proxy(
+        {},
+        {
+          get: (target, key) => {
+            if (
+              key === "createRadialGradient" ||
+              key === "createLinearGradient"
+            )
+              return () => gradient;
+            return (
+              Reflect.get(target, key) ??
+              ((...args: unknown[]) => calls.push([key, ...args]))
+            );
+          },
+          set: (target, key, value) => Reflect.set(target, key, value),
+        },
+      ) as CanvasRenderingContext2D;
+      vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(ctx);
+      const batch = fresh();
+      batch.mix = { flour: 2, milk: 1 };
+      batch.tool = tool;
+      frames = [];
+      cleanup = counter(root, batch, go, sound);
+      click("Tap to stir");
+      frames.shift()!(1000);
+      const canvas = root.querySelector("canvas")!;
+      expect(canvas.dataset.stirringTool).toBe(tool);
+      signatures.add(JSON.stringify(calls));
+      calls.length = 0;
+      frames.shift()!(1200);
+      expect(canvas.dataset.stirringTool).toBe(tool);
+      expect(calls.length).toBeGreaterThan(0);
+      frames.shift()!(1800);
+      expect(canvas.dataset.stirringTool).toBeUndefined();
+      cleanup();
+      cleanup = undefined;
+    }
+    expect(signatures.size).toBe(5);
+  });
+
   it("wraps circular stir movement across the angle boundary", () => {
     expect(stirDelta(Math.PI - 0.1, -Math.PI + 0.1)).toBeCloseTo(0.2);
     expect(stirDelta(-Math.PI + 0.1, Math.PI - 0.1)).toBeCloseTo(0.2);

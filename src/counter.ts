@@ -378,11 +378,329 @@ function drawDrop(ctx: CanvasRenderingContext2D, id: string, age: number) {
     }
 }
 
+interface ToolMotion {
+  angle: number;
+  start: number;
+  duration: number;
+  dragging: boolean;
+}
+
+function toolPath(
+  ctx: CanvasRenderingContext2D,
+  path: () => void,
+  fill: string | CanvasGradient | null,
+  stroke: string,
+  width: number,
+) {
+  ctx.beginPath();
+  path();
+  if (fill) {
+    ctx.fillStyle = fill;
+    ctx.fill();
+  }
+  ctx.strokeStyle = stroke;
+  ctx.lineWidth = width;
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+}
+
+function toolHandle(
+  ctx: CanvasRenderingContext2D,
+  bottom: number,
+  top: number,
+  color: string,
+) {
+  toolPath(
+    ctx,
+    () => {
+      ctx.moveTo(-8, bottom);
+      ctx.lineTo(-10, top + 8);
+      ctx.quadraticCurveTo(-10, top, -2, top);
+      ctx.lineTo(3, top);
+      ctx.quadraticCurveTo(10, top, 10, top + 8);
+      ctx.lineTo(8, bottom);
+      ctx.closePath();
+    },
+    color,
+    "#71345d",
+    2.5,
+  );
+  toolPath(
+    ctx,
+    () => {
+      ctx.moveTo(-5, top + 9);
+      ctx.lineTo(-4, bottom - 6);
+    },
+    null,
+    "#fff3d7aa",
+    2.5,
+  );
+}
+
+/** Paint the selected utensil over the batter at the current stir position. */
+function drawMixingTool(
+  ctx: CanvasRenderingContext2D,
+  tool: string,
+  angle: number,
+  time: number,
+  opacity: number,
+) {
+  const x = cx + Math.cos(angle) * rx * 0.56;
+  const y = cy + Math.sin(angle) * ry * 0.56;
+  ctx.save();
+  ctx.globalAlpha = opacity;
+  // The ripples stay on the batter while the utensil moves around the bowl.
+  for (let i = 0; i < 2; i++) {
+    ctx.beginPath();
+    ctx.ellipse(x, y + 5, 18 + i * 12, 7 + i * 4, 0, 0, tau);
+    ctx.strokeStyle = i ? "#fff1b680" : "#fff6d6c0";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  }
+  ctx.translate(x, y);
+  ctx.rotate(0.39 + Math.sin(time / 120) * 0.045);
+  const steel = ctx.createLinearGradient(-18, 0, 18, 0);
+  steel.addColorStop(0, "#7978a5");
+  steel.addColorStop(0.27, "#e2f4ff");
+  steel.addColorStop(0.47, "#fff9e5");
+  steel.addColorStop(0.7, "#9bd9e6");
+  steel.addColorStop(1, "#7978a5");
+  if (tool === "Wooden Spoon") {
+    const wood = ctx.createLinearGradient(-15, 0, 15, 0);
+    wood.addColorStop(0, "#ad642d");
+    wood.addColorStop(0.32, "#ffcf79");
+    wood.addColorStop(0.72, "#dc9349");
+    wood.addColorStop(1, "#aa5929");
+    toolPath(
+      ctx,
+      () => {
+        ctx.moveTo(-6, -12);
+        ctx.lineTo(-8, -119);
+        ctx.quadraticCurveTo(0, -132, 8, -119);
+        ctx.lineTo(6, -12);
+        ctx.closePath();
+      },
+      wood,
+      "#8e502b",
+      2.5,
+    );
+    toolPath(
+      ctx,
+      () => {
+        ctx.ellipse(0, 0, 15, 22, 0, 0, tau);
+      },
+      wood,
+      "#8e502b",
+      2.5,
+    );
+    toolPath(
+      ctx,
+      () => {
+        ctx.moveTo(-6, -13);
+        ctx.quadraticCurveTo(-14, 1, -4, 12);
+        ctx.moveTo(1, -108);
+        ctx.quadraticCurveTo(5, -68, 1, -33);
+      },
+      null,
+      "#a85d3280",
+      1.5,
+    );
+  } else if (tool === "Spatula") {
+    toolHandle(ctx, -70, -128, "#ae70df");
+    toolPath(
+      ctx,
+      () => {
+        ctx.moveTo(-5, -73);
+        ctx.lineTo(-5, -31);
+        ctx.lineTo(5, -31);
+        ctx.lineTo(5, -73);
+        ctx.closePath();
+      },
+      steel,
+      "#725c88",
+      2,
+    );
+    toolPath(
+      ctx,
+      () => {
+        ctx.moveTo(-10, -36);
+        ctx.quadraticCurveTo(0, -40, 10, -36);
+        ctx.lineTo(19, 8);
+        ctx.quadraticCurveTo(0, 20, -19, 8);
+        ctx.closePath();
+      },
+      "#ff76a9",
+      "#9f3a70",
+      2.5,
+    );
+    toolPath(
+      ctx,
+      () => {
+        ctx.moveTo(-9, -28);
+        ctx.lineTo(-13, 5);
+      },
+      null,
+      "#ffc4d6",
+      3,
+    );
+  } else if (tool === "Mixer") {
+    for (const bx of [-15, 15]) {
+      toolPath(
+        ctx,
+        () => {
+          ctx.moveTo(bx, -67);
+          ctx.lineTo(bx, -29);
+        },
+        null,
+        "#73739a",
+        5,
+      );
+      toolPath(
+        ctx,
+        () => {
+          ctx.moveTo(bx, -32);
+          ctx.bezierCurveTo(bx - 14, -22, bx - 12, 10, bx, 12);
+          ctx.bezierCurveTo(bx + 12, 10, bx + 14, -22, bx, -32);
+          const spin = Math.sin(time / 45) * 7;
+          ctx.moveTo(bx, -32);
+          ctx.bezierCurveTo(bx + spin, -15, bx + spin, 5, bx, 12);
+        },
+        null,
+        "#cde9f1",
+        3,
+      );
+    }
+    toolPath(
+      ctx,
+      () => {
+        ctx.moveTo(-36, -61);
+        ctx.lineTo(-40, -96);
+        ctx.quadraticCurveTo(-36, -115, -20, -117);
+        ctx.lineTo(21, -117);
+        ctx.quadraticCurveTo(39, -113, 41, -94);
+        ctx.lineTo(38, -64);
+        ctx.quadraticCurveTo(0, -54, -36, -61);
+        ctx.closePath();
+      },
+      "#f26da5",
+      "#8a3268",
+      3,
+    );
+    toolPath(
+      ctx,
+      () => {
+        ctx.moveTo(-24, -94);
+        ctx.quadraticCurveTo(0, -109, 23, -95);
+        ctx.lineTo(19, -85);
+        ctx.quadraticCurveTo(0, -94, -20, -83);
+        ctx.closePath();
+      },
+      "#ffd2e1",
+      "#a54075",
+      2,
+    );
+    for (let i = 0; i < 3; i++)
+      toolPath(
+        ctx,
+        () => {
+          ctx.moveTo(23 + i * 4, -79);
+          ctx.lineTo(23 + i * 4, -70);
+        },
+        null,
+        "#a03e72",
+        1.5,
+      );
+  } else if (tool === "Blender") {
+    // An immersion blender has a motor housing and a spinning blade bell.
+    toolHandle(ctx, -64, -130, "#8b6fe1");
+    toolPath(
+      ctx,
+      () => {
+        ctx.moveTo(-5, -67);
+        ctx.lineTo(-6, -22);
+        ctx.lineTo(6, -22);
+        ctx.lineTo(5, -67);
+        ctx.closePath();
+      },
+      steel,
+      "#696486",
+      2,
+    );
+    toolPath(
+      ctx,
+      () => {
+        ctx.moveTo(-6, -29);
+        ctx.quadraticCurveTo(-10, -15, -20, -5);
+        ctx.quadraticCurveTo(0, 7, 20, -5);
+        ctx.quadraticCurveTo(10, -15, 6, -29);
+        ctx.closePath();
+      },
+      steel,
+      "#696486",
+      2.5,
+    );
+    const spin = Math.cos(time / 45) * 13;
+    toolPath(
+      ctx,
+      () => {
+        ctx.moveTo(-spin, -4);
+        ctx.lineTo(spin, 0);
+      },
+      null,
+      "#5d5988",
+      2,
+    );
+    ellipse(ctx, 0, -106, 4, 5, "#ffda69", "#705298");
+  } else {
+    // Whisk wires fan out from the ferrule and cross at the tip.
+    toolHandle(ctx, -69, -129, "#f265a0");
+    toolPath(
+      ctx,
+      () => {
+        ctx.moveTo(-6, -72);
+        ctx.lineTo(-6, -47);
+        ctx.lineTo(6, -47);
+        ctx.lineTo(6, -72);
+        ctx.closePath();
+      },
+      steel,
+      "#696486",
+      2,
+    );
+    for (const spread of [-16, -8, 8, 16]) {
+      toolPath(
+        ctx,
+        () => {
+          ctx.moveTo(0, -50);
+          ctx.bezierCurveTo(spread, -35, spread * 1.3, 4, 0, 15);
+          ctx.bezierCurveTo(-spread * 0.45, 3, -spread * 0.5, -34, 0, -50);
+        },
+        null,
+        "#70668b",
+        3,
+      );
+      toolPath(
+        ctx,
+        () => {
+          ctx.moveTo(0, -50);
+          ctx.bezierCurveTo(spread, -35, spread * 1.3, 4, 0, 15);
+        },
+        null,
+        "#e3f3f9",
+        1.4,
+      );
+    }
+  }
+  ctx.restore();
+}
+
 function drawBowl(
   ctx: CanvasRenderingContext2D,
   batch: Batch,
   now: number,
   drops: Drop[],
+  tool: { angle: number; opacity: number } | null,
 ) {
   ctx.clearRect(0, 0, 540, 320);
   const entries = Object.entries(batch.mix).filter(([, v]) => v > 0);
@@ -518,6 +836,7 @@ function drawBowl(
     ctx.restore();
   }
   for (const drop of drops) drawDrop(ctx, drop.id, now - drop.start);
+  if (tool) drawMixingTool(ctx, batch.tool, tool.angle, now, tool.opacity);
 }
 
 /** Render the mixing station. The returned cleanup cancels animation and removes its UI. */
@@ -593,6 +912,7 @@ export function counter(
   let raf = 0,
     disposed = false,
     drops: Drop[] = [];
+  let motion: ToolMotion | null = null;
   const history: string[] = [];
   const hasMix = () => Object.values(batch.mix).some((v) => v > 0);
   const announce = (message: string) => {
@@ -602,13 +922,28 @@ export function counter(
     raf = 0;
     if (disposed || !ctx) return;
     drops = drops.filter((d) => now - d.start < 1050);
-    drawBowl(ctx, batch, now, drops);
+    let tool: { angle: number; opacity: number } | null = null;
+    if (motion) {
+      const age = Math.max(0, now - motion.start);
+      if (!motion.dragging && age >= motion.duration) motion = null;
+      else {
+        const phase = motion.dragging ? 0 : age * 0.014;
+        const opacity = motion.dragging
+          ? 1
+          : Math.min(1, (motion.duration - age) / 170);
+        tool = { angle: motion.angle + phase, opacity };
+      }
+    }
+    if (tool) canvas.dataset.stirringTool = batch.tool;
+    else delete canvas.dataset.stirringTool;
+    drawBowl(ctx, batch, now, drops, tool);
     const lively =
       (batch.mix.gummyWorms > 0 && batch.progress < 80) ||
       Object.keys(batch.mix).some(
         (id) => enchanted.has(id) && batch.mix[id] > 0,
       );
-    if (drops.length || lively) raf = requestAnimationFrame(renderCanvas);
+    if (drops.length || lively || motion)
+      raf = requestAnimationFrame(renderCanvas);
   };
   const repaint = () => {
     if (!raf && !disposed) raf = requestAnimationFrame(renderCanvas);
@@ -630,8 +965,16 @@ export function counter(
     next.disabled = !hasMix();
     bowl.disabled = !hasMix();
   }
-  function stir(by: number) {
+  function stir(by: number, followingPointer = false) {
     if (!hasMix() || batch.progress >= 100) return;
+    if (!followingPointer) {
+      motion = {
+        angle: motion?.angle ?? 0,
+        start: performance.now(),
+        duration: 760,
+        dragging: false,
+      };
+    }
     const before = batch.progress;
     batch.progress = Math.min(100, batch.progress + by);
     if (batch.progress >= 100) {
@@ -649,6 +992,7 @@ export function counter(
     if (value) batch.mix[id] = value;
     else delete batch.mix[id];
     batch.progress = 0;
+    motion = null;
     if (remember) history.push((by > 0 ? "+" : "-") + id);
     if (by > 0) {
       drops.push({ id, start: performance.now() });
@@ -770,6 +1114,15 @@ export function counter(
     pointer = e.pointerId;
     lastAngle = angle(e);
     moved = false;
+    if (hasMix() && batch.progress < 100) {
+      motion = {
+        angle: lastAngle,
+        start: performance.now(),
+        duration: 0,
+        dragging: true,
+      };
+      repaint();
+    }
     bowl.setPointerCapture?.(e.pointerId);
   };
   bowl.onpointermove = (e) => {
@@ -777,18 +1130,32 @@ export function counter(
     const a = angle(e),
       d = stirDelta(lastAngle, a);
     lastAngle = a;
+    if (motion?.dragging) motion.angle = a;
     if (d > 0.015) {
       moved = true;
-      stir(d * 5);
+      stir(d * 5, true);
     }
   };
   bowl.onpointerup = (e) => {
     if (pointer !== e.pointerId) return;
     if (!moved) stir(tapAmount[batch.tool] || 25);
+    else if (motion?.dragging) {
+      motion = {
+        angle: lastAngle,
+        start: performance.now(),
+        duration: 220,
+        dragging: false,
+      };
+      repaint();
+    }
     pointer = null;
   };
   bowl.onpointercancel = () => {
     pointer = null;
+    if (motion?.dragging) {
+      motion = null;
+      repaint();
+    }
   };
   // Native keyboard and assistive-technology activation does not emit pointer events.
   bowl.onclick = (e) => {
