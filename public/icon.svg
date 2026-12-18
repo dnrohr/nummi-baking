@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#ffc7dc"/><stop offset="1" stop-color="#f182b4"/></linearGradient>
+    <linearGradient id="cake" x2="1" y2="1"><stop stop-color="#ba75ee"/><stop offset="1" stop-color="#8242b3"/></linearGradient>
+    <linearGradient id="frost" x2="0" y2="1"><stop stop-color="#fff9e3"/><stop offset="1" stop-color="#ffd39f"/></linearGradient>
+    <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#fff49d"/><stop offset="1" stop-color="#eda127"/></linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <circle cx="256" cy="256" r="184" fill="#ffe8c7" stroke="#df7198" stroke-width="8"/>
+  <g stroke="#713718" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 302 L174 405 Q256 431 338 405 L362 302Z" fill="url(#cake)"/>
+    <path d="M191 331 L206 403 M225 337 L232 412 M287 337 L280 412 M321 331 L306 403" stroke="#e1a7ff" stroke-width="7"/>
+    <path d="M148 314 Q123 296 146 267 Q132 241 165 223 Q166 194 204 187 Q228 163 258 180 Q286 165 307 191 Q344 200 343 222 Q380 238 367 267 Q390 298 360 316 Q339 334 319 316 Q297 337 276 319 Q255 338 235 319 Q212 336 193 317 Q170 331 148 314Z" fill="url(#frost)"/>
+    <path d="M191 204 Q167 199 160 161 Q188 158 209 190Z M305 193 Q327 159 354 162 Q348 200 321 208Z" fill="#fff1da"/>
+    <path d="M174 171 Q190 174 200 192 M337 171 Q321 176 312 194" fill="none" stroke="#f194a1" stroke-width="8"/>
+    <path d="M229 190 Q240 143 256 105 Q274 135 283 184 Q265 203 229 190Z" fill="url(#gold)"/>
+    <path d="M239 164 Q258 166 274 148 M246 140 Q258 142 267 130" fill="none" stroke="#b66a20" stroke-width="6"/>
+    <path d="M206 258 Q217 270 229 258 M282 258 Q294 270 305 258" fill="none"/>
+    <path d="M241 279 Q256 293 271 279" fill="none" stroke-width="7"/>
+    <path d="M256 344 L265 360 L285 362 L270 376 L274 394 L256 384 L238 394 L242 376 L227 362 L247 360Z" fill="url(#gold)" stroke-width="6"/>
+  </g>
+</svg>
