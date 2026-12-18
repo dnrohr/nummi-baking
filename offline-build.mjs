@@ -1,6 +1,6 @@
-import { createHash } from 'node:crypto';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join, relative, sep } from 'node:path';
+import { createHash } from "node:crypto";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join, relative, sep } from "node:path";
 
 /** Generate a self-contained worker. All URLs are relative to its registration scope. */
 export function workerSource(version, files) {
@@ -24,48 +24,56 @@ self.addEventListener('fetch', event => {
     return;
   }
   if (!urls.has(request.url)) return;
-  event.respondWith(caches.open(CACHE).then(cache => cache.match(request)).then(response => response || fetch(request)));
+  event.respondWith(caches.open(CACHE).then(cache => cache.match(request, {ignoreVary: true})).then(response => response || fetch(request)));
 });
 `;
 }
 
 /** Vite plugin that versions the cache using actual output and public file contents. */
 export function offlineSupport() {
-  let publicDir = '';
+  let publicDir = "";
   return {
-    name: 'bakery-offline',
-    apply: 'build',
-    enforce: 'post',
-    configResolved(config) { publicDir = config.publicDir; },
+    name: "bakery-offline",
+    apply: "build",
+    enforce: "post",
+    configResolved(config) {
+      publicDir = config.publicDir;
+    },
     generateBundle: {
-      order: 'post',
+      order: "post",
       handler(_options, bundle) {
         const entries = new Map();
         for (const [name, item] of Object.entries(bundle)) {
-          if (name !== 'sw.js') entries.set(name, item.type === 'chunk' ? item.code : item.source);
+          if (name !== "sw.js")
+            entries.set(name, item.type === "chunk" ? item.code : item.source);
         }
-        const collect = dir => {
+        const collect = (dir) => {
           for (const entry of readdirSync(dir, { withFileTypes: true })) {
             const path = join(dir, entry.name);
             if (entry.isDirectory()) collect(path);
             else if (entry.isFile()) {
-              const name = relative(publicDir, path).split(sep).join('/');
-              if (name !== 'sw.js') entries.set(name, readFileSync(path));
+              const name = relative(publicDir, path).split(sep).join("/");
+              if (name !== "sw.js") entries.set(name, readFileSync(path));
             }
           }
         };
         if (publicDir && existsSync(publicDir)) collect(publicDir);
         const files = [...entries.keys()].sort();
-        if (!files.includes('index.html')) files.push('index.html');
-        const hash = createHash('sha256');
-        hash.update(workerSource('version', []));
+        if (!files.includes("index.html")) files.push("index.html");
+        const hash = createHash("sha256");
+        hash.update(workerSource("version", []));
         for (const name of files) {
-          hash.update(name); hash.update('\0');
+          hash.update(name);
+          hash.update("\0");
           const content = entries.get(name);
           if (content !== undefined) hash.update(content);
-          hash.update('\0');
+          hash.update("\0");
         }
-        this.emitFile({ type: 'asset', fileName: 'sw.js', source: workerSource(hash.digest('hex').slice(0, 16), files) });
+        this.emitFile({
+          type: "asset",
+          fileName: "sw.js",
+          source: workerSource(hash.digest("hex").slice(0, 16), files),
+        });
       },
     },
   };
