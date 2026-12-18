@@ -71,6 +71,15 @@ describe('food illustrations', () => {
     }
   });
 
+  it('lifts cake as the oven progresses through underbaked and rising', () => {
+    const heights = ['raw', 'underbaked', 'rising', 'perfect'].map(stage => {
+      const p = topPath({ ...base, stage: stage as FoodSpec['stage'] }) as unknown as TestPath;
+      return p.ops.find(op => op[0] === 'ellipse')![2];
+    });
+    expect(heights).toEqual([...heights].sort((a, b) => b - a));
+    expect(new Set(heights).size).toBe(4);
+  });
+
   it('renders all foods, pans, stages, and disasters with finite coordinates and balanced state', () => {
     for (const food of foods) for (const pan of pans) for (const stage of stages) {
       const r = recordingContext();

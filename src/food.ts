@@ -123,10 +123,10 @@ function surface(q: Piece, dy = 0, hole = false): Path2D {
 
 function pieces(s: FoodSpec): Piece[] {
   const stage = s.stage;
-  const lift = { raw: 0, underbaked: .76, rising: .50, perfect: 1, overbaked: 1, burnt: .89 }[stage];
+  const lift = { raw: 0, underbaked: .50, rising: .76, perfect: 1, overbaked: 1, burnt: .89 }[stage];
   // A little growth during the rising stage makes the oven animation continuous.
   const growth = stage === 'rising' && s.progress != null
-    ? clamp((s.progress - .35) / .5, 0, 1) * .12 : 0;
+    ? clamp((s.progress - .52) / .24, 0, 1) * .12 : 0;
   const rise = clamp(lift + growth, 0, 1);
   if (s.food === 'cake') {
     const shape: Shape = isDisaster(s, 'cratercake') ? 'oval' : s.pan === 'heart' ? 'heart' : s.pan === 'sheet' || s.pan === 'loaf' ? 'rect' : 'oval';
