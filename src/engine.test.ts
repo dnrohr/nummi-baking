@@ -57,12 +57,13 @@ describe('recipe classification', () => {
     expect(judge({}, 'round', 'perfect', false).total).toBeLessThan(30);
   });
 
-  it('lists all supported ingredients with a scoop measure', () => {
+  it('lists a measure for every supported ingredient', () => {
     for (const id of ['eggs', 'milk', 'butter', 'cream', 'yogurt', 'rainbowMilk', 'fairyButter',
       'dragonEggs', 'flour', 'sugar', 'salt', 'bakingPowder', 'bakingSoda', 'yeast', 'gummyWorms',
       'marshmallows', 'sprinkles', 'candy', 'rainbowDust', 'unicornSugar', 'moonFlour', 'edibleStars', 'pixieDust']) {
-      expect(measures[id]).toBe('scoop');
+      expect(measures[id]).toBeTruthy();
     }
+    expect([measures.flour, measures.eggs, measures.milk, measures.salt]).toEqual(['scoop', 'egg', 'splash', 'pinch']);
   });
 });
 
@@ -72,7 +73,7 @@ describe('baking timing', () => {
     expect(t).toBeGreaterThanOrEqual(15);
     expect(t).toBeLessThanOrEqual(25);
     expect([0, 0.3, 0.6, 0.8, 1, 1.2, 1.3, 1.6].map((fraction) => stageAt(food, fraction * t)))
-      .toEqual(['raw', 'rising', 'underbaked', 'perfect', 'perfect', 'perfect', 'overbaked', 'burnt']);
+      .toEqual(['raw', 'underbaked', 'rising', 'perfect', 'perfect', 'perfect', 'overbaked', 'burnt']);
     expect(stageAt(food, -5)).toBe('raw');
   });
 });
@@ -106,6 +107,13 @@ describe('judging', () => {
     expect(judge(noSalt, 'sheet', 'perfect', false).comments[1]).toMatch(/salt/i);
     expect(judge({ ...hints.cookies, salt: 3 }, 'sheet', 'perfect', false).comments[1]).toMatch(/salty/i);
     expect(judge({ ...hints.cookies, candy: 4 }, 'sheet', 'perfect', false).comments[1]).toMatch(/mix-ins/i);
+  });
+
+  it('calls out missing yeast, excess sugar and time in the oven', () => {
+    const { yeast: _yeast, ...bread } = hints.bread;
+    expect(judge(bread, 'loaf', 'perfect', false).comments[1]).toMatch(/yeast/i);
+    expect(judge({ ...hints.cookies, sugar: 3 }, 'sheet', 'perfect', false).comments[1]).toMatch(/sugar/i);
+    expect(judge(hints.cake, 'round', 'burnt', false).comments[1]).toMatch(/too long/i);
   });
 
   it('penalizes a disaster and gives a named comment', () => {

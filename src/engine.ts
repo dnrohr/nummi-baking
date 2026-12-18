@@ -4,14 +4,14 @@ export type Pan = 'round' | 'heart' | 'loaf' | 'sheet' | 'tin';
 export type Food = 'cake' | 'bread' | 'cookies' | 'cupcakes' | 'muffins';
 export type Stage = 'raw' | 'underbaked' | 'rising' | 'perfect' | 'overbaked' | 'burnt';
 
-export const measures: Record<string, string> = Object.fromEntries(
-  [
-    'eggs', 'milk', 'butter', 'cream', 'yogurt', 'rainbowMilk', 'fairyButter',
-    'dragonEggs', 'flour', 'sugar', 'salt', 'bakingPowder', 'bakingSoda', 'yeast',
-    'gummyWorms', 'marshmallows', 'sprinkles', 'candy', 'rainbowDust',
-    'unicornSugar', 'moonFlour', 'edibleStars', 'pixieDust',
-  ].map((id) => [id, 'scoop']),
-);
+export const measures: Record<string, string> = {
+  eggs: 'egg', milk: 'splash', butter: 'pat', cream: 'splash', yogurt: 'spoon',
+  rainbowMilk: 'splash', fairyButter: 'pat', dragonEggs: 'egg', flour: 'scoop',
+  sugar: 'scoop', salt: 'pinch', bakingPowder: 'pinch', bakingSoda: 'pinch',
+  yeast: 'pinch', gummyWorms: 'piece', marshmallows: 'piece', sprinkles: 'shake',
+  candy: 'piece', rainbowDust: 'pinch', unicornSugar: 'scoop', moonFlour: 'scoop',
+  edibleStars: 'piece', pixieDust: 'pinch',
+};
 
 // Flour, liquid, eggs, fat and sugar, respectively, per 100 parts flour.
 type Profile = readonly [number, number, number, number, number];
@@ -133,12 +133,12 @@ export function analyze(mix: Mix, pan: Pan): {
   return { food, name, disaster, magic, texture };
 }
 
-/** Rising starts early. The golden window spans roughly three quarters of the target time. */
+/** The golden window spans roughly half the target time. */
 export function stageAt(food: Food, seconds: number): Stage {
   const ratio = Math.max(0, seconds) / bakeSeconds[food];
   if (ratio < 0.18) return 'raw';
-  if (ratio < 0.52) return 'rising';
-  if (ratio < 0.76) return 'underbaked';
+  if (ratio < 0.52) return 'underbaked';
+  if (ratio < 0.76) return 'rising';
   if (ratio <= 1.22) return 'perfect';
   if (ratio < 1.48) return 'overbaked';
   return 'burnt';
@@ -161,10 +161,11 @@ export function judge(mix: Mix, pan: Pan, stage: Stage, decorated: boolean): {
   const result = analyze(mix, pan);
   const error = balanceError(parts, result.food);
   let balance = error <= 0.18 ? 4 : error <= 0.40 ? 3 : error <= 0.70 ? 2 : error <= 1.15 ? 1 : 0;
-  const needsLeaven = result.food === 'cake' || result.food === 'cupcakes' || result.food === 'muffins' || result.food === 'bread';
-  if (needsLeaven && !parts.leaven) balance = Math.max(0, balance - 1);
+  const needsLeaven = result.food === 'cake' || result.food === 'cupcakes' || result.food === 'muffins';
+  const missingYeast = result.food === 'bread' && !amount(mix, 'yeast');
+  if ((needsLeaven && !parts.leaven) || missingYeast) balance = Math.max(0, balance - 1);
   if (result.disaster) balance = Math.min(balance, 1);
-  const bake = stage === 'perfect' ? 3 : stage === 'underbaked' || stage === 'overbaked' ? 2 : stage === 'rising' ? 1 : 0;
+  const bake = stage === 'perfect' ? 3 : stage === 'rising' || stage === 'overbaked' ? 2 : stage === 'underbaked' ? 1 : 0;
   const salty = parts.flour ? parts.salt / parts.flour : 0;
   const crowded = parts.flour ? parts.addIns / parts.flour > 0.8 : true;
   const flavor = salty > 0.5 || crowded || result.disaster ? 0 : salty > 0 ? 2 : 1;
@@ -177,7 +178,9 @@ export function judge(mix: Mix, pan: Pan, stage: Stage, decorated: boolean): {
     : stage === 'rising' ? 'It needs more time to rise!'
     : stage === 'underbaked' ? 'A little gooey inside!'
     : stage === 'overbaked' ? 'A little too brown!'
-    : stage === 'burnt' ? 'The oven got too hot!'
+    : stage === 'burnt' ? 'It stayed in the oven too long!'
+    : missingYeast ? 'Bread needs yeast to rise!'
+    : parts.flour && parts.sugar / parts.flour > profiles[result.food][4] / 100 + 0.45 ? 'A little too much sugar!'
     : balance < 4 ? (needsLeaven && !parts.leaven ? 'It could use some leavening!' : 'Try balancing the flour and wet ingredients!')
     : salty > 0.5 ? 'A little too salty!'
     : crowded ? 'The mix-ins are a bit much!'
