@@ -44,8 +44,10 @@ export function plate(
     ctx.restore();
   }
   for (let j = 0; j < (dog ? 1 : 6); j++) {
-    const x = dog ? 300 : Math.min(455, 520 - 400 * fraction + 36 * j),
-      y = dog ? 292 : 272 + Math.cos(j * 12.93) * 36;
+    const x = dog
+        ? 300
+        : 465 - 165 * fraction + Math.sin(j * 8.1) * (36 + 77 * fraction),
+      y = dog ? 292 : 272 + Math.cos(j * 2.31) * 36;
     ctx.beginPath();
     ctx.ellipse(x, y, dog ? 14 : 6 + (j % 3), dog ? 10 : 5, j, 0, Math.PI * 2);
     ctx.fillStyle = "#e8963c";

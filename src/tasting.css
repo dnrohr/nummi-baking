@@ -86,9 +86,9 @@
 }
 .guest canvas {
   position: absolute;
-  width: 81%;
-  bottom: 14.6%;
-  left: 9.5%;
+  width: 73%;
+  bottom: 14%;
+  left: 13.5%;
   pointer-events: none;
 }
 .guest .bubble {
