@@ -541,7 +541,7 @@ export function counter(
   live.setAttribute("aria-live", "polite");
   frame.append(live);
   const back = button("Back to kitchen", "ms-action ms-back", () => {
-    sound("go");
+    sound("tap");
     go("kitchen");
   });
   back.style.pointerEvents = "auto";
@@ -576,7 +576,7 @@ export function counter(
   bowl.style.pointerEvents = "auto";
   frame.append(bowl);
   const toolButton = button("", "ms-action ms-tool", () => {
-    sound("tool");
+    sound("tap");
     go("equipment");
   });
   toolButton.style.pointerEvents = "auto";
@@ -584,7 +584,7 @@ export function counter(
   const next = button("", "ms-action ms-next", () => {
     if (!hasMix()) return;
     if (batch.progress >= 100) {
-      sound("go");
+      sound("tap");
       go("pans");
     } else stir(tapAmount[batch.tool] || 25);
   });
@@ -635,10 +635,10 @@ export function counter(
     const before = batch.progress;
     batch.progress = Math.min(100, batch.progress + by);
     if (batch.progress >= 100) {
-      sound("ready");
+      sound("ding");
       announce("Mixing complete. Pick a pan when you are ready.");
     } else if (Math.floor(before / 20) !== Math.floor(batch.progress / 20))
-      sound("stir");
+      sound("mix");
     updateStatus();
     repaint();
   }
@@ -653,8 +653,8 @@ export function counter(
     if (by > 0) {
       drops.push({ id, start: performance.now() });
       drops = drops.slice(-8);
-      sound(enchanted.has(id) ? "magic" : "add");
-    } else sound("undo");
+      sound(enchanted.has(id) ? "sparkle" : milkIds.has(id) ? "pour" : "pop");
+    } else sound("tap");
     announce(
       title(id) + (by > 0 ? " added. " : " removed. ") + "Stirring reset.",
     );
@@ -679,11 +679,11 @@ export function counter(
     const nav = node("div", "ms-shelves");
     nav.append(
       button("Fridge", "ms-action", () => {
-        sound("go");
+        sound("tap");
         go("fridge");
       }),
       button("Pantry", "ms-action", () => {
-        sound("go");
+        sound("tap");
         go("pantry");
       }),
     );
@@ -749,7 +749,7 @@ export function counter(
     controls.append(
       undoButton,
       button("Hints", "ms-action", () => {
-        sound("go");
+        sound("tap");
         go("hints");
       }),
     );

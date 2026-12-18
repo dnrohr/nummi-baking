@@ -75,7 +75,7 @@ describe("mixing station", () => {
     expect(batch.mix.eggs).toBeUndefined();
     click("Undo");
     expect(batch.mix.eggs).toBe(1);
-    expect(sound).toHaveBeenCalledWith("add");
+    expect(sound).toHaveBeenCalledWith("pop");
   });
 
   it("offers a keyboard-friendly stir, tool selection and pan navigation", () => {
