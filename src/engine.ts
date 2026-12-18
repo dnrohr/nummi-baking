@@ -155,7 +155,7 @@ function balanceError(parts: ReturnType<typeof ingredients>, food: Food): number
 
 /** Scores and comments are ordered Mom, Annie, Tucker for the judging screen. */
 export function judge(mix: Mix, pan: Pan, stage: Stage, decorated: boolean): {
-  scores: number[]; comments: string[]; total: number;
+  scores: number[]; comments: string[]; total: number; tip: string | null;
 } {
   const parts = ingredients(mix);
   const result = analyze(mix, pan);
@@ -173,7 +173,7 @@ export function judge(mix: Mix, pan: Pan, stage: Stage, decorated: boolean): {
   const presentation = 1;
   const annie = balance + bake + flavor + presentation;
   const mom = result.disaster ? 7 : Math.max(7, Math.min(10, 7 + Math.floor((annie - 4) / 2)));
-  const annieComment = result.disaster ? `${result.disaster}! Try balancing the ingredients.`
+  const annieComment = result.disaster ? 'Really gross!'
     : stage === 'raw' ? 'Still raw in the middle!'
     : stage === 'rising' ? 'It needs more time to rise!'
     : stage === 'underbaked' ? 'A little gooey inside!'
@@ -188,5 +188,10 @@ export function judge(mix: Mix, pan: Pan, stage: Stage, decorated: boolean): {
     : 'Beautifully baked!';
   const momComment = result.disaster ? 'We can try another batch, sweetie!'
     : decorated ? 'I love your decorations!' : 'You made this yourself!';
-  return { scores: [mom, annie, 10], comments: [momComment, annieComment, 'WOOF!'], total: mom + annie + 10 };
+  const tip = !result.disaster ? null : !parts.flour ? 'Try adding flour to give the batter structure.'
+    : parts.leaven / parts.flour > 0.48 ? 'Try a smaller pinch of leavening.'
+    : parts.liquid / parts.flour > 1.5 ? 'Try using less liquid or more flour.'
+    : parts.sparkle / parts.flour > 0.5 || parts.addIns / parts.flour > 0.8 ? 'Try a smaller amount of mix-ins.'
+    : 'Try using less butter, sugar or egg compared with the flour.';
+  return { scores: [mom, annie, 10], comments: [momComment, annieComment, 'WOOF!'], total: mom + annie + 10, tip };
 }

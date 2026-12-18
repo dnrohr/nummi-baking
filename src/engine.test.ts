@@ -116,10 +116,11 @@ describe('judging', () => {
     expect(judge(hints.cake, 'round', 'burnt', false).comments[1]).toMatch(/too long/i);
   });
 
-  it('penalizes a disaster and gives a named comment', () => {
+  it('penalizes a disaster and gives a separate actionable tip', () => {
     const r = judge({ ...hints.cupcakes, bakingPowder: 3 }, 'tin', 'perfect', true);
     expect(r.total).toBeLessThan(30);
     expect(r.scores).toEqual([7, 5, 10]);
-    expect(r.comments[1]).toMatch(/Cupcake Volcanoes/);
+    expect(r.comments[1]).toBe('Really gross!');
+    expect(r.tip).toMatch(/leavening/);
   });
 });
