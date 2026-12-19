@@ -110,7 +110,8 @@ test("empty counter, one measure and a disaster on a landscape phone", async ({
   await tap(p, "Done");
   await tap(p, "Skip tasting");
   await expect(p.getByText("Really gross!")).toBeVisible();
-  await expect(p.getByText("WOOF!")).toBeVisible();
+  await expect(p.getByText("More, please!")).toBeVisible();
+  await expect(p.locator(".guest-2 .thought-dot")).toHaveCount(3);
   await expect(p.locator(".guest-2 .paddle")).toHaveText("10/10");
   await p.locator(".show-results").tap();
   await expect(p.getByLabel("Recipe name")).toHaveValue("Balloon Bread");

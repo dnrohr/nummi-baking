@@ -193,5 +193,5 @@ export function judge(mix: Mix, pan: Pan, stage: Stage, decorated: boolean): {
     : parts.liquid / parts.flour > 1.5 ? 'Try using less liquid or more flour.'
     : parts.sparkle / parts.flour > 0.5 || parts.addIns / parts.flour > 0.8 ? 'Try a smaller amount of mix-ins.'
     : 'Try using less butter, sugar or egg compared with the flour.';
-  return { scores: [mom, annie, 10], comments: [momComment, annieComment, 'WOOF!'], total: mom + annie + 10, tip };
+  return { scores: [mom, annie, 10], comments: [momComment, annieComment, 'More, please!'], total: mom + annie + 10, tip };
 }

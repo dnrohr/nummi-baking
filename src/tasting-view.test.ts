@@ -45,7 +45,10 @@ it.each(["skip", "normal", "short"])(
     expect(root.querySelector(".guest-1 .bubble")?.textContent).toBe(
       "Really gross!",
     );
-    expect(root.querySelector(".guest-2 .bubble")?.textContent).toBe("WOOF!");
+    expect(root.querySelector(".guest-2 .tucker-words")?.textContent).toBe("More, please!");
+    expect(root.querySelectorAll(".guest-2 .thought-dot")).toHaveLength(3);
+    expect(sound).toHaveBeenCalledWith("bark");
+    expect(recipe.scores[2]).toBe(10);
     expect(root.querySelector(".verdict")?.textContent).toMatch(/flour/);
     expect(button.textContent).toContain(recipe.total + "/30");
     expect(done).not.toHaveBeenCalled();

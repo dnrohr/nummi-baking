@@ -83,7 +83,7 @@ describe('judging', () => {
     const result = judge(hints[food], pans[food], 'perfect', false);
     expect(result.scores).toEqual([10, 10, 10]);
     expect(result.total).toBe(30);
-    expect(result.comments[2]).toBe('WOOF!');
+    expect(result.comments[2]).toBe('More, please!');
     expect(judge(double(hints[food]), pans[food], 'perfect', false)).toEqual(result);
   });
 

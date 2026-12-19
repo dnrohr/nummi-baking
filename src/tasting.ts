@@ -61,6 +61,16 @@ export function plate(
     ctx.fillRect(x - 4, y - 5, 6, 4);
   }
 }
+function thoughtCloud() {
+  const outline = "M39 69 C17 69 14 52 28 42 C20 26 38 14 57 20 C68 5 91 4 106 15 C122 1 147 3 160 14 C183 0 208 6 219 18 C239 8 258 13 269 26 C290 22 309 34 306 49 C330 50 340 66 328 80 C318 96 298 97 283 90 C268 102 248 103 235 93 C218 105 190 103 177 94 C160 105 135 103 123 94 C102 104 81 101 72 90 C54 98 37 93 33 82 C22 81 22 72 39 69 Z";
+  return `<svg viewBox="0 0 360 145" preserveAspectRatio="none" aria-hidden="true">
+    <path class="thought-cloud-shadow" d="${outline}"/>
+    <path class="thought-cloud-fill" d="${outline}"/>
+    <circle class="thought-dot" cx="207" cy="108" r="8"/>
+    <circle class="thought-dot" cx="198" cy="122" r="5.5"/>
+    <circle class="thought-dot" cx="189" cy="134" r="3.5"/>
+  </svg><span class="tucker-words"></span>`;
+}
 export function tasting(
   root: HTMLElement,
   r: Recipe,
@@ -86,6 +96,7 @@ export function tasting(
     '<div class="verdict"></div><button class="sweet show-results">Skip tasting</button>';
   root.replaceChildren(scene);
   const guests = Array.from(scene.querySelectorAll<HTMLElement>(".guest"));
+  guests[2].querySelector(".bubble")!.innerHTML = thoughtCloud();
   const contexts = guests.map((g) =>
     g.querySelector("canvas")!.getContext("2d")!,
   );
@@ -97,7 +108,7 @@ export function tasting(
     plate(contexts[i], saved, eaten(r.scores[i]) * n, i === 2);
   }
   guests.forEach((g, i) => {
-    g.querySelector(".bubble")!.textContent = r.comments[i];
+    g.querySelector(i === 2 ? ".tucker-words" : ".bubble")!.textContent = r.comments[i];
     bite(i, 0);
   });
   function stop() {

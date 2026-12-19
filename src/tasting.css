@@ -122,7 +122,43 @@
   border-width: 0 0.22cqw 0.22cqw 0;
 }
 .guest-2 .bubble {
-  width: 70%;
+  width: 88%;
+  height: 21%;
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: block;
+}
+.guest-2 .bubble:after { display: none; }
+.tucker-thought svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.thought-cloud-shadow {
+  fill: #f2a6bd;
+  stroke: #883659;
+  stroke-width: 3;
+  transform: translateY(3px);
+}
+.thought-cloud-fill, .thought-dot {
+  fill: #fffdf0;
+  stroke: #883659;
+  stroke-width: 3;
+}
+.tucker-words {
+  position: absolute;
+  left: 9%;
+  top: 8%;
+  width: 82%;
+  height: 58%;
+  display: grid;
+  place-items: center;
 }
 .guest .paddle {
   position: absolute;
