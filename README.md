@@ -1,6 +1,10 @@
 # Unicorn Baking
 
-A local, single-player baking game. Choose ingredients, experiment with their proportions, and share the result with Mom, Annie and Tucker. See the [approved design and illustrated screen references](GAME-SPEC.md).
+**[Play Unicorn Baking in your browser](https://dnrohr.github.io/nummi-baking/)**
+
+Choose ingredients, experiment with their proportions, and share the result with Mom, Annie and Tucker. Play on a computer or turn your phone or tablet sideways. No account is required. Your recipes and outfits stay in the browser you play in.
+
+See the [approved design and illustrated screen references](GAME-SPEC.md).
 
 ## Play locally
 
@@ -32,6 +36,10 @@ npm.cmd run preview
 Open [the production preview](http://127.0.0.1:4193/) while connected to the local server. Let the first page finish loading and caching before going offline. Install from the browser menu if supported. For deployment serve the contents of `dist/` over HTTPS. The service worker is enabled only in the production build.
 
 Saves stay in IndexedDB in the current browser profile and site. A different host or port has a separate book. Original localStorage saves are imported on first launch at their original address. Keep using that address to find old recipes. Clearing site data removes local saves. There is no account or cloud backup.
+
+## Publishing updates
+
+GitHub Pages serves the root of the `gh-pages` branch. Changes to `main` do not publish automatically. To release an update, run the checks below, replace the contents of a separate `gh-pages` checkout with the files from `dist/`, keep the empty `.nojekyll` file, then commit and push that branch. Verify the play link in a fresh browser session.
 
 ## Local checks
 
