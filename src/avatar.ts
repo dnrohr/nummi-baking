@@ -1,16 +1,17 @@
 import './avatar.css';
 import {headband, bracelet, finishes, accessoryIcon} from './accessories';
+import {rewardIcon, rewardGlasses, rewardMoon, rewardEarring} from './reward-art';
 import {facePaths, sneakers, sneakerOffsets, shoeFilter} from './baker-art';
 import facesSheet from './art/faces.png';
 import dressesSheet from './art/dresses.png';
 
 export const hairStyles = ['Waves', 'Braids', 'Ponytail', 'Buns'] as const;
 export const hairColors = ['Blonde', 'Copper', 'Brown', 'Cocoa', 'Black', 'Silver', 'Pink', 'Purple', 'Blue', 'Mint', 'Teal', 'Rainbow'] as const;
-export const hats = ['None', 'Unicorn', 'Bow', 'Flowers', 'Stars'] as const;
-export const glasses = ['None', 'Gold', 'Heart', 'Star', 'Round'] as const;
-export const necklaces = ['None', 'Heart', 'Star'] as const;
-export const earrings = ['None', 'Heart', 'Star'] as const;
-export const bracelets = ['None', 'Pink', 'Purple'] as const;
+export const hats = ['None', 'Unicorn', 'Bow', 'Flowers', 'Stars', 'Paw Print', 'Chef Hat', 'Cupcake', 'Crown'] as const;
+export const glasses = ['None', 'Gold', 'Heart', 'Star', 'Round', 'Rainbow Spiral'] as const;
+export const necklaces = ['None', 'Heart', 'Star', 'Moon'] as const;
+export const earrings = ['None', 'Heart', 'Star', 'Golden Heart'] as const;
+export const bracelets = ['None', 'Pink', 'Purple', 'Mischievous Star'] as const;
 export const shoes = ['Purple', 'Pink', 'Gold'] as const;
 export interface Look {
   d: 0 | 1 | 2 | 3;
@@ -23,6 +24,18 @@ export interface Look {
   wrist: typeof bracelets[number];
   shoes: typeof shoes[number];
 }
+/** Stable achievement IDs and their corresponding wardrobe selections. */
+export const wearableRewards = {
+  disaster: { key: 'wrist', value: 'Mischievous Star' },
+  annie: { key: 'ears', value: 'Golden Heart' },
+  tucker: { key: 'hat', value: 'Paw Print' },
+  master: { key: 'hat', value: 'Chef Hat' },
+  magic: { key: 'neck', value: 'Moon' },
+  scientist: { key: 'eyes', value: 'Rainbow Spiral' },
+  collector: { key: 'hat', value: 'Cupcake' },
+  unicorn: { key: 'hat', value: 'Crown' },
+} as const satisfies Record<string, { key: keyof Look; value: string }>;
+const rewardOptions = Object.values(wearableRewards);
 export const defaultLook: Look = { d: 3, hair: 'Waves', color: 'Copper', hat: 'Unicorn', eyes: 'Gold', neck: 'None', ears: 'None', wrist: 'None', shoes: 'Purple' };
 const dressNames = ['Strawberry', 'Cupcake', 'Cloud', 'Star'] as const;
 const optional = new Set<keyof Look>(['hat', 'eyes', 'neck', 'ears', 'wrist']);
@@ -97,7 +110,7 @@ export function avatar(input: Look): SVGSVGElement {
   const hat = headband(id,l.hair,l.hat);
   const frameColor = l.eyes === 'Heart' ? '#d63878' : l.eyes === 'Star' ? '#d48b25' : l.eyes === 'Round' ? '#a65bc8' : gold;
   const shape = (x: number, stroke: string) => l.eyes === 'Heart' ? heart(x, 312, 52, 'none', stroke) : l.eyes === 'Star' ? star(x, 312, 59, 'none', stroke) : `<circle cx="${x}" cy="312" r="56" fill="none" stroke="${stroke}"/>`;
-  const frame = l.eyes === 'None' ? '' : `<g stroke="#79411e" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M352 308 Q360 299 368 308 M240 303 L219 295 M480 303 L501 295"/></g><g stroke="${frameColor}" stroke-width="5.4" fill="none" stroke-linecap="round" stroke-linejoin="round">${[297,423].map(x => shape(x, '#79411e')).join('')}<path d="M352 308 Q360 299 368 308 M240 303 L219 295 M480 303 L501 295"/></g><g stroke="${frameColor}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">${[297,423].map(x => shape(x, frameColor)).join('')}</g>${l.eyes === 'Gold' || l.eyes === 'Round' ? `<g fill="none" stroke="#fff0b6" stroke-width="2.5" stroke-linecap="round"><path d="M248 304 Q256 263 297 260 M374 304 Q383 263 423 260"/></g>` : ''}`;
+  const frame = l.eyes === 'None' ? '' : l.eyes === 'Rainbow Spiral' ? rewardGlasses(id) : `<g stroke="#79411e" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M352 308 Q360 299 368 308 M240 303 L219 295 M480 303 L501 295"/></g><g stroke="${frameColor}" stroke-width="5.4" fill="none" stroke-linecap="round" stroke-linejoin="round">${[297,423].map(x => shape(x, '#79411e')).join('')}<path d="M352 308 Q360 299 368 308 M240 303 L219 295 M480 303 L501 295"/></g><g stroke="${frameColor}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">${[297,423].map(x => shape(x, frameColor)).join('')}</g>${l.eyes === 'Gold' || l.eyes === 'Round' ? `<g fill="none" stroke="#fff0b6" stroke-width="2.5" stroke-linecap="round"><path d="M248 304 Q256 263 297 260 M374 304 Q383 263 423 260"/></g>` : ''}`;
   const earring = (x: number) => `<g stroke="#9a5124" stroke-width="3"><circle cx="${x}" cy="391" r="5" fill="${gold}"/><path d="M${x} 396 V409" fill="none"/>${l.ears === 'Heart' ? heart(x, 416, 13, pink) : star(x, 416, 15, gold)}</g>`;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 360 610'); svg.setAttribute('class', 'baker-avatar');
@@ -122,9 +135,9 @@ export function avatar(input: Look): SVGSVGElement {
     <g transform="${headTransform}">
       <g clip-path="${url('front')}">${head()}</g>
       <g class="baker-lids" opacity="0">${[297,423].map(x => `<ellipse cx="${x}" cy="312" rx="58" ry="55" fill="${url('lid')}"/><path d="M${x - 32} 315 Q${x} 332 ${x + 31} 313" fill="none" stroke="#63351f" stroke-width="4" stroke-linecap="round"/>`).join('')}</g>
-      ${l.ears === 'None' ? '' : earring(222) + earring(501)}${hat}${frame}
+      ${l.ears === 'None' ? '' : l.ears === 'Golden Heart' ? rewardEarring(id,222) + rewardEarring(id,501) : earring(222) + earring(501)}${hat}${frame}
     </g>
-    ${l.neck === 'None' ? '' : `<g stroke-linecap="round"><path d="M166 199 Q170 212 180 216 Q190 212 194 199" fill="none" stroke="#9b591e" stroke-width="2.8"/><path d="M166 199 Q170 212 180 216 Q190 212 194 199" fill="none" stroke="#ffcf55" stroke-width="1.4"/>${l.neck === 'Heart' ? heart(180, 218, 4, '#ed5895') : star(180, 218, 5, gold)}</g>`}
+    ${l.neck === 'None' ? '' : `<g stroke-linecap="round"><path d="M166 199 Q170 212 180 216 Q190 212 194 199" fill="none" stroke="#9b591e" stroke-width="2.8"/><path d="M166 199 Q170 212 180 216 Q190 212 194 199" fill="none" stroke="#ffcf55" stroke-width="1.4"/>${l.neck === 'Heart' ? heart(180, 218, 4, '#ed5895') : l.neck === 'Moon' ? rewardMoon(id,180,219,.16) : star(180, 218, 5, gold)}</g>`}
     ${bracelet(id,l.d,l.wrist)}
   </g>`;
   return svg;
@@ -132,6 +145,7 @@ export function avatar(input: Look): SVGSVGElement {
 
 // Small illustrated objects for the wardrobe shelves.
 function optionArt(key: keyof Look, value: string): string {
+  if (rewardOptions.some(r => r.key === key && r.value === value)) return rewardIcon('reward-option-' + (++serial), key, value);
   if (key === 'd') {
     const dc = dressCenters[Number(value)];
     return `<svg viewBox="0 0 60 60" aria-hidden="true" focusable="false"><svg x="9.1" y="0" width="41.8" height="60" viewBox="${dc - 250} 0 500 717" overflow="hidden"><image href="${dressesSheet}" width="2194" height="717"/></svg></svg>`;
@@ -174,17 +188,30 @@ function roomArt(): string {
 const groupLabels: Record<keyof Look, string> = { d: 'Dresses', hair: 'Hairstyle', color: 'Hair color', hat: 'Headwear', eyes: 'Glasses', neck: 'Necklace', ears: 'Earrings', wrist: 'Bracelet', shoes: 'Shoes' };
 
 /** Opens a temporary wardrobe. Only Done sends the new look to the caller. */
-export function wardrobe(root: HTMLElement, initial: Look, onDone: (l: Look) => void, onBack: () => void): void {
+export function wardrobe(root: HTMLElement, initial: Look, onDone: (l: Look) => void, onBack: () => void, unlocked: readonly string[] = []): void {
   let look = normalizeLook(initial);
+  const earned = new Set(unlocked);
+  const rewardEntries = Object.entries(wearableRewards);
+  const available = (key: keyof Look, values: readonly string[]) => values.filter(value => {
+    const reward = rewardEntries.find(([, r]) => r.key === key && r.value === value);
+    return !reward || earned.has(reward[0]);
+  });
   const scene = document.createElement('section');
   scene.className = 'wardrobe-scene';
+  if (rewardEntries.some(([id]) => earned.has(id))) scene.classList.add('has-rewards');
+  if (available('hat', hats).length > 5) scene.classList.add('has-many-hats');
   scene.setAttribute('aria-label', 'Baker wardrobe');
-  const group = (key: keyof Look, values: readonly string[]) => `<section class="wardrobe-group wardrobe-group-${key}"><h3>${groupLabels[key]}</h3><div class="wardrobe-options">${values.map((v, i) => {
+  const group = (key: keyof Look, choices: readonly string[]) => {
+    const values = available(key, choices);
+    const columns = Math.min(key === 'hat' ? 5 : key === 'eyes' ? 6 : 4, values.length);
+    return `<section class="wardrobe-group wardrobe-group-${key}"><h3>${groupLabels[key]}</h3><div class="wardrobe-options" style="--columns:${columns}">${values.map((v, i) => {
     const val = key === 'd' ? String(i) : v;
-    const label = key === 'd' ? v : v;
+    const label = v;
+    const reward = rewardEntries.find(([, r]) => r.key === key && r.value === v);
     const colorStyle = key === 'color' ? ` style="--swatch:${v === 'Rainbow' ? 'linear-gradient(135deg,#ff7599,#ffd360,#63d59b,#69baff,#ae68e5)' : `linear-gradient(135deg,${palette[v as Look['color']].join(',')})`}"` : '';
-    return `<button type="button" class="wardrobe-option${key === 'color' ? ' wardrobe-swatch' : ''}" data-key="${key}" data-value="${val}" aria-label="${groupLabels[key]}: ${label}" title="${label}"${colorStyle}>${key === 'color' ? '<span class="swatch-shine"></span>' : optionArt(key, val)}<span class="option-caption">${label}</span></button>`;
+    return `<button type="button" class="wardrobe-option${key === 'color' ? ' wardrobe-swatch' : ''}${reward ? ' is-reward' : ''}" data-key="${key}" data-value="${val}"${reward ? ` data-reward="${reward[0]}"` : ''} aria-label="${groupLabels[key]}: ${label}" title="${label}"${colorStyle}>${key === 'color' ? '<span class="swatch-shine"></span>' : optionArt(key, val)}<span class="option-caption">${label}</span></button>`;
   }).join('')}</div></section>`;
+  };
   scene.innerHTML = `${roomArt()}<header class="wardrobe-header"><button type="button" class="wardrobe-back" data-action="back" aria-label="Back to bakery"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 5 L4 16 L15 27 V21 H28 V11 H15Z" fill="currentColor" stroke="#713718" stroke-width="2" stroke-linejoin="round"/></svg><span>Back</span></button><div class="wardrobe-sign"><span class="wardrobe-eyebrow">The baker’s studio</span><h2>Dress Up</h2></div></header>
     <div class="wardrobe-body"><div class="wardrobe-panel wardrobe-left">${group('d', dressNames)}${group('hair', hairStyles)}${group('color', hairColors)}</div>
     <div class="wardrobe-preview" aria-live="off"></div>

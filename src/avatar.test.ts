@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { avatar, defaultLook, normalizeLook, wardrobe, hairStyles, hairColors, hats, glasses, necklaces, earrings, bracelets, shoes } from './avatar';
+import { avatar, defaultLook, normalizeLook, wardrobe, hairStyles, hairColors, hats, glasses, necklaces, earrings, bracelets, shoes, wearableRewards } from './avatar';
 
 describe('baker illustration', () => {
   it('starts with the copper-haired star baker and returns independent looks', () => {
@@ -107,6 +107,37 @@ describe('wardrobe', () => {
     expect(root.querySelectorAll('.wardrobe-group')).toHaveLength(9);
     expect(pick('d','3').getAttribute('aria-pressed')).toBe('true');
     expect(pick('color','Rainbow').getAttribute('aria-label')).toContain('Rainbow');
+    expect(root.querySelectorAll('[data-reward]')).toHaveLength(0);
+  });
+  it('reveals only earned wearables and preserves selected rewards through save and reload', () => {
+    const root = document.createElement('main'), done = vi.fn();
+    wardrobe(root, defaultLook, done, vi.fn(), ['tucker','annie','scientist','unknown']);
+    expect([...root.querySelectorAll<HTMLElement>('[data-reward]')].map(n => n.dataset.reward).sort()).toEqual(['annie','scientist','tucker']);
+    root.querySelector<HTMLButtonElement>('[data-value="Paw Print"]')!.click();
+    root.querySelector<HTMLButtonElement>('[data-value="Golden Heart"]')!.click();
+    root.querySelector<HTMLButtonElement>('[data-value="Rainbow Spiral"]')!.click();
+    root.querySelector<HTMLButtonElement>('[data-action="done"]')!.click();
+    const saved = done.mock.calls[0][0];
+    expect(normalizeLook(saved)).toEqual({...defaultLook, hat:'Paw Print', ears:'Golden Heart', eyes:'Rainbow Spiral'});
+    wardrobe(root, saved, vi.fn(), vi.fn(), ['tucker','annie','scientist']);
+    for (const value of ['Paw Print','Golden Heart','Rainbow Spiral']) expect(root.querySelector(`[data-value="${value}"]`)?.getAttribute('aria-pressed')).toBe('true');
+  });
+  it('renders all eight earned choices with illustrated thumbnails and preserves unknown saved rewards', () => {
+    const root = document.createElement('main');
+    wardrobe(root, defaultLook, vi.fn(), vi.fn(), Object.keys(wearableRewards));
+    expect(root.querySelectorAll('[data-reward]')).toHaveLength(8);
+    expect(root.querySelector('.has-many-hats')).toBeTruthy();
+    for (const [id, reward] of Object.entries(wearableRewards)) {
+      const button = root.querySelector(`[data-reward="${id}"]`)!;
+      expect(button.querySelector('svg')).toBeTruthy();
+      expect(normalizeLook({...defaultLook, [reward.key]:reward.value})[reward.key]).toBe(reward.value);
+      expect(avatar(normalizeLook({...defaultLook, [reward.key]:reward.value})).innerHTML).not.toMatch(/undefined|NaN/);
+    }
+    const saved = {...defaultLook, hat:'Crown' as const};
+    wardrobe(root, saved, vi.fn(), vi.fn());
+    expect(root.querySelector('[data-reward]')).toBeNull();
+    expect(root.querySelector('.wardrobe-preview svg')?.getAttribute('aria-label')).toContain('Star baker');
+    expect(normalizeLook(saved).hat).toBe('Crown');
   });
   it('crops each dress and hairstyle from the corresponding source sheet', () => {
     const {root, pick} = setup();

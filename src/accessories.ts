@@ -1,4 +1,5 @@
 import type { Look } from './avatar';
+import {rewardFinishes, rewardHead, rewardBracelet, rewardIcon} from './reward-art';
 
 // Each arch ends underneath a lock of hair. The coordinates use the 720-unit head frame.
 const bands: Record<Look['hair'], [number, string]> = {
@@ -45,7 +46,7 @@ export function finishes(id: string) {
           `<radialGradient id="${id}-${name}" cx=".35" cy=".22" r=".83">${colors.map((color, i) => `<stop offset="${i / 4}" stop-color="${color}"/>`).join('')}</radialGradient>`,
       )
       .join('') +
-    `<linearGradient id="${id}-satin" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#ffd6fa"/><stop offset=".13" stop-color="#ff69d5"/><stop offset=".47" stop-color="#dc189f"/><stop offset="1" stop-color="#891781"/></linearGradient>`
+    `<linearGradient id="${id}-satin" x1="0" y1="0" x2=".15" y2="1"><stop stop-color="#ffd6fa"/><stop offset=".13" stop-color="#ff69d5"/><stop offset=".47" stop-color="#dc189f"/><stop offset="1" stop-color="#891781"/></linearGradient>` + rewardFinishes(id)
   );
 }
 
@@ -103,7 +104,7 @@ function ornament(id: string, hat: Look['hat']) {
         starGem(id, 0, -1, 49, 5)
       );
     default:
-      return '';
+      return `<g transform="scale(${hat === 'Chef Hat' ? '1.35 1.1' : hat === 'Crown' ? '1.4 1.25' : '1.2'})">${rewardHead(id, hat)}</g>`;
   }
 }
 
@@ -112,7 +113,7 @@ export function headband(id: string, hair: Look['hair'], hat: Look['hat']) {
   const [y, arch] = bands[hair];
   return `<g class="baker-headband" stroke-linejoin="round" stroke-linecap="round">
  <path d="${arch}" transform="translate(0 6)" fill="#621e40" opacity=".27"/>
- <path d="${arch}" fill="${paint(id, 'satin')}" stroke="#782044" stroke-width="5"/>
+ <path d="${arch}" fill="${paint(id, hat === 'Paw Print' ? 'aqua' : hat === 'Chef Hat' ? 'pearl' : hat === 'Crown' ? 'moon-gold' : 'satin')}" stroke="#782044" stroke-width="5"/>
  <g transform="translate(360 ${y})">${ornament(id, hat)}</g></g>`;
 }
 
@@ -131,10 +132,11 @@ function beads(id: string, color: Look['wrist'], preview = false) {
 export function bracelet(id: string, d: Look['d'], color: Look['wrist']) {
   if (color === 'None') return '';
   const [x, y, a] = wrists[d];
-  return `<g class="baker-bracelet" transform="translate(${x} ${y}) rotate(${a})"><path d="M-12 0 Q0 10 12 0" stroke="#9e412f" stroke-width="5" opacity=".35" fill="none"/>${beads(id, color)}</g>`;
+  return `<g class="baker-bracelet" transform="translate(${x} ${y}) rotate(${a})"><path d="M-12 0 Q0 10 12 0" stroke="#9e412f" stroke-width="5" opacity=".35" fill="none"/>${color === 'Mischievous Star' ? beads(id, 'Purple', true) + rewardBracelet(id) : beads(id, color)}</g>`;
 }
 
 export function accessoryIcon(id: string, key: 'hat' | 'wrist', value: string) {
+  if (['Paw Print', 'Chef Hat', 'Cupcake', 'Crown', 'Mischievous Star'].includes(value)) return rewardIcon(id, key, value);
   const wrist = key === 'wrist';
   const art = wrist
     ? `<g transform="translate(30 35) scale(1.9)"><path d="M-12 0 C-16 -13 16 -13 12 0" stroke="${value === 'Pink' ? '#ce438e' : '#8d3ec9'}" stroke-width="4" fill="none"/>${beads(id, value as Look['wrist'], true)}</g>`
