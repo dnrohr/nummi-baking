@@ -1,4 +1,5 @@
 import './avatar.css';
+import {headband, bracelet, finishes, accessoryIcon} from './accessories';
 import {facePaths, sneakers, sneakerOffsets, shoeFilter} from './baker-art';
 import facesSheet from './art/faces.png';
 import dressesSheet from './art/dresses.png';
@@ -59,11 +60,6 @@ const star = (x: number, y: number, r: number, fill: string, stroke = ink) => {
   return `<polygon points="${pts}" fill="${fill}" stroke="${stroke}" stroke-linejoin="round"/>`;
 };
 const heart = (x: number, y: number, s: number, fill: string, stroke = ink) => `<path d="M${x} ${y + s * .85} C${x - s * 1.8} ${y - s * .1} ${x - s * .8} ${y - s * 1.2} ${x} ${y - s * .45} C${x + s * .8} ${y - s * 1.2} ${x + s * 1.8} ${y - s * .1} ${x} ${y + s * .85}Z" fill="${fill}" stroke="${stroke}" stroke-linejoin="round"/>`;
-const flower = (x: number, y: number, r: number, color: string) => `<g stroke="${ink}" stroke-width="1.7">${Array.from({ length: 5 }, (_, i) => {
-  const a = i * Math.PI * 2 / 5 - Math.PI / 2;
-  return `<circle cx="${x + Math.cos(a) * r * .65}" cy="${y + Math.sin(a) * r * .65}" r="${r * .48}" fill="${color}"/>`;
-}).join('')}<circle cx="${x}" cy="${y}" r="${r * .36}" fill="#ffcf43"/></g>`;
-const bow = (x: number, y: number, s: number, fill: string) => `<g transform="translate(${x} ${y}) scale(${s})" fill="${fill}" stroke="${ink}" stroke-width="2" stroke-linejoin="round"><path d="M-3 0 Q-17 -15 -21 -8 Q-25 2 -19 10 Q-13 13 -3 4 L-13 17 L-3 14 L2 5 L11 17 L19 13 L8 2 Q24 13 23 -1 Q24 -13 15 -10 Q8 -8 3 0Z"/><rect x="-5" y="-5" width="10" height="13" rx="4"/><path d="M-17 -5 Q-11 -6 -7 -2 M17 -5 Q11 -6 7 -2" fill="none" stroke="#fff1cf"/></g>`;
 const palette: Record<Look['color'], [string, string, string]> = {
   Blonde: ['#fff0a0','#e9a63c','#a05a21'], Copper: ['#ffd06d','#ed7820','#a33a0b'], Brown: ['#dc9961','#9a542e','#582b1c'], Cocoa: ['#b27a55','#69402d','#382117'], Black: ['#776276','#382b3b','#201a2a'], Silver: ['#fff9ed','#c5b9c8','#82778f'], Pink: ['#ffd2e6','#ec5c9f','#a62c72'], Purple: ['#e4b4ff','#a75cde','#6831a5'], Blue: ['#bde7ff','#4c9fe6','#2761aa'], Mint: ['#c9ffd0','#55c990','#25825c'], Teal: ['#a9fff2','#29b8b3','#137c8c'], Rainbow: ['#ffd775','#ef75aa','#8b61d8'],
 };
@@ -98,8 +94,7 @@ export function avatar(input: Look): SVGSVGElement {
     : `<g filter="${url('hair-tint')}">${faceSheet()}</g>`;
   const head = () => recolor ? `${recolor}<g clip-path="${url('skin')}">${faceSheet()}</g>` : faceSheet();
   const gold = url('gold'), pink = url('pink');
-  const bandPath = 'M126 207 Q162 86 320 70 Q477 55 553 199';
-  const hat = l.hat === 'None' ? '' : `<g stroke-linecap="round" stroke-linejoin="round"><path d="${bandPath}" fill="none" stroke="#783a40" stroke-width="23"/><path d="${bandPath}" fill="none" stroke="${pink}" stroke-width="16"/><path d="M151 155 Q210 80 327 75 Q440 69 505 134" fill="none" stroke="#ffd4ed" stroke-width="4"/>${l.hat === 'Unicorn' ? `<g stroke="#763a24" stroke-width="5"><path d="M220 98 Q181 71 205 15 Q243 23 266 72Z M449 72 Q474 22 513 15 Q532 63 482 98Z" fill="#fff1d8"/><path d="M217 73 Q201 50 212 29 Q237 38 250 68Z M465 68 Q483 38 506 29 Q515 53 489 76Z" fill="#f69b9c" stroke="#bc6a57" stroke-width="3"/><path d="M326 69 Q329 27 360 -28 Q382 10 392 63 Q372 82 326 69Z" fill="${gold}"/><path d="M338 40 Q362 44 379 22 M333 57 Q362 63 387 40 M350 14 Q363 18 369 6" fill="none" stroke="#ad611b" stroke-width="4"/><path d="M344 22 Q350 5 357 -5" fill="none" stroke="#fff6b5" stroke-width="4"/></g>${flower(255, 91, 24, '#ed63ae')}` : l.hat === 'Bow' ? bow(355, 72, 2.2, pink) : l.hat === 'Flowers' ? flower(290, 82, 23, '#f379b7') + flower(337, 71, 25, '#ffd27f') + flower(383, 75, 23, '#be8cef') : star(301, 80, 21, gold) + star(346, 67, 27, gold) + star(393, 75, 21, gold)}</g>`;
+  const hat = headband(id,l.hair,l.hat);
   const frameColor = l.eyes === 'Heart' ? '#d63878' : l.eyes === 'Star' ? '#d48b25' : l.eyes === 'Round' ? '#a65bc8' : gold;
   const shape = (x: number, stroke: string) => l.eyes === 'Heart' ? heart(x, 312, 52, 'none', stroke) : l.eyes === 'Star' ? star(x, 312, 59, 'none', stroke) : `<circle cx="${x}" cy="312" r="56" fill="none" stroke="${stroke}"/>`;
   const frame = l.eyes === 'None' ? '' : `<g stroke="#79411e" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M352 308 Q360 299 368 308 M240 303 L219 295 M480 303 L501 295"/></g><g stroke="${frameColor}" stroke-width="5.4" fill="none" stroke-linecap="round" stroke-linejoin="round">${[297,423].map(x => shape(x, '#79411e')).join('')}<path d="M352 308 Q360 299 368 308 M240 303 L219 295 M480 303 L501 295"/></g><g stroke="${frameColor}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">${[297,423].map(x => shape(x, frameColor)).join('')}</g>${l.eyes === 'Gold' || l.eyes === 'Round' ? `<g fill="none" stroke="#fff0b6" stroke-width="2.5" stroke-linecap="round"><path d="M248 304 Q256 263 297 260 M374 304 Q383 263 423 260"/></g>` : ''}`;
@@ -107,7 +102,7 @@ export function avatar(input: Look): SVGSVGElement {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 360 610'); svg.setAttribute('class', 'baker-avatar');
   svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${dressNames[l.d]} baker with ${l.color.toLowerCase()} ${l.hair.toLowerCase()} hair`);
-  svg.innerHTML = `<defs>
+  svg.innerHTML = `<defs>${finishes(id)}
     <linearGradient id="${id}-gold" x2=".25" y2="1"><stop stop-color="#fff5a5"/><stop offset=".32" stop-color="#ffc334"/><stop offset=".58" stop-color="#ffdf72"/><stop offset="1" stop-color="#d37b12"/></linearGradient>
     <linearGradient id="${id}-pink" x2=".2" y2="1"><stop stop-color="#ffb9df"/><stop offset=".48" stop-color="#ee43a6"/><stop offset="1" stop-color="#ac187a"/></linearGradient>
     <radialGradient id="${id}-lid"><stop offset=".82" stop-color="#fccba3"/><stop offset="1" stop-color="#fccba3" stop-opacity="0"/></radialGradient>
@@ -130,7 +125,7 @@ export function avatar(input: Look): SVGSVGElement {
       ${l.ears === 'None' ? '' : earring(222) + earring(501)}${hat}${frame}
     </g>
     ${l.neck === 'None' ? '' : `<g stroke-linecap="round"><path d="M166 199 Q170 212 180 216 Q190 212 194 199" fill="none" stroke="#9b591e" stroke-width="2.8"/><path d="M166 199 Q170 212 180 216 Q190 212 194 199" fill="none" stroke="#ffcf55" stroke-width="1.4"/>${l.neck === 'Heart' ? heart(180, 218, 4, '#ed5895') : star(180, 218, 5, gold)}</g>`}
-    ${l.wrist === 'None' ? '' : `<g transform="translate(157 307) rotate(-39)" fill="${l.wrist === 'Pink' ? '#ef66a8' : '#a762df'}" stroke="#77432b" stroke-width=".8">${[-5,-2.5,0,2.5,5].map(x => `<circle cx="${x}" cy="0" r="2"/>`).join('')}</g>`}
+    ${bracelet(id,l.d,l.wrist)}
   </g>`;
   return svg;
 }
@@ -148,19 +143,13 @@ function optionArt(key: keyof Look, value: string): string {
   }
   let art = '';
   const pink = '#ef61ae', yellow = '#ffc94f';
-  if (key === 'hat') {
-    if (value === 'Unicorn') art = `<path d="M8 42 Q15 19 30 19 Q46 19 52 42" fill="none" stroke="${pink}" stroke-width="6"/><path d="M15 26 Q8 17 12 8 Q21 10 24 20 M38 21 Q44 9 50 8 Q54 19 44 27" fill="#fff1d7"/><path d="M25 20 L30 3 L36 20Z" fill="${yellow}"/>${flower(19, 26, 6, pink)}`;
-    if (value === 'Bow') art = bow(30, 26, 1, pink);
-    if (value === 'Flowers') art = flower(16, 29, 8, pink) + flower(30, 22, 9, '#fba8d4') + flower(44, 29, 8, '#b797f4');
-    if (value === 'Stars') art = star(18, 30, 9, yellow) + star(32, 20, 11, yellow) + star(46, 30, 8, yellow);
-  } else if (key === 'eyes' && value !== 'None') {
+  if ((key === 'hat' || key==='wrist') && value!=='None')return accessoryIcon('item-'+(++serial),key,value);
+  if (key === 'eyes' && value !== 'None') {
     art = `<path d="M25 29 Q30 24 35 29 M4 26 L10 29 M50 29 L56 26" fill="none" stroke="#a55e24" stroke-width="3"/>${[17,43].map(x => value === 'Heart' ? heart(x, 30, 10, '#ff97b9', '#a93764') : value === 'Star' ? star(x, 30, 12, yellow, '#a55e24') : `<circle cx="${x}" cy="30" r="10" fill="${value === 'Gold' ? '#fff0bd' : '#bb9af4'}" stroke="#a55e24" stroke-width="3"/>`).join('')}`;
   } else if (key === 'neck' && value !== 'None') {
     art = `<path d="M9 13 Q14 43 30 45 Q46 43 51 13" fill="none" stroke="#cc862c" stroke-width="3"/>${Array.from({length: 9}, (_,i) => { const x = 11 + i * 4.8, y = 15 + 27 * Math.sin(i * Math.PI / 8); return `<circle cx="${x}" cy="${y}" r="2.8" fill="${yellow}"/>`; }).join('')}${value === 'Heart' ? heart(30, 45, 7, pink) : star(30, 45, 8, yellow)}`;
   } else if (key === 'ears' && value !== 'None') {
     art = [17,43].map(x => `<circle cx="${x}" cy="13" r="4" fill="${yellow}"/><path d="M${x} 17 V24" stroke="#a55e24"/>${value === 'Heart' ? heart(x, 31, 8, pink) : star(x, 31, 9, yellow)}`).join('');
-  } else if (key === 'wrist' && value !== 'None') {
-    art = `<ellipse cx="30" cy="29" rx="19" ry="11" fill="none" stroke="${value === 'Pink' ? pink : '#a966e7'}" stroke-width="5"/>${Array.from({length: 7}, (_, i) => `<circle cx="${13 + i * 5.6}" cy="${31 + 8 * Math.sin(i * Math.PI / 6)}" r="3.8" fill="${value === 'Pink' ? '#f783bc' : '#bf86ef'}"/>`).join('')}`;
   } else if (key === 'shoes') {
     const c = value === 'Purple' ? '#a456e0' : value === 'Pink' ? pink : yellow;
     art = `<path d="M14 19 Q20 15 28 21 L34 31 Q49 31 52 40 Q51 46 34 47 L12 45 Q8 39 12 31Z" fill="${c}"/><path d="M10 39 Q30 45 52 39 L52 45 Q44 51 13 48Z" fill="#fff3d8"/><path d="M19 23 L27 25 M17 29 L29 31 M17 35 L29 36" fill="none" stroke="#fff1d8"/>${star(39, 34, 5, yellow)}`;

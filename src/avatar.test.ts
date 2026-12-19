@@ -50,6 +50,32 @@ describe('baker illustration', () => {
       expect(svg.querySelector('filter[id$="-fabric"] feComposite')?.getAttribute('in2')).toBe('purple');
     }
   });
+  it('fits each headband to the hairstyle and removes the full band on None', () => {
+    for (const hat of hats) {
+      const paths = new Set<string | null>();
+      for (const hair of hairStyles) {
+        const band = avatar({ ...defaultLook, hair, hat }).querySelector('.baker-headband');
+        if (hat === 'None') expect(band).toBeNull();
+        else paths.add(band!.querySelector('path')!.getAttribute('d'));
+      }
+      if (hat !== 'None') expect(paths.size).toBe(hairStyles.length);
+    }
+  });
+  it('positions the chosen beads at each dress wrist and leaves no beads on None', () => {
+    for (const wrist of bracelets) {
+      const placements = new Set<string | null>();
+      for (const d of [0, 1, 2, 3] as const) {
+        const band = avatar({ ...defaultLook, d, wrist }).querySelector('.baker-bracelet');
+        if (wrist === 'None') expect(band).toBeNull();
+        else {
+          placements.add(band!.getAttribute('transform'));
+          const finish = wrist === 'Pink' ? 'berry' : 'orchid';
+          expect(band!.querySelectorAll(`circle[fill*="-${finish}"]`)).toHaveLength(7);
+        }
+      }
+      if (wrist !== 'None') expect(placements.size).toBe(4);
+    }
+  });
   it('renders every dress, hairstyle, color and accessory without invalid SVG', () => {
     const looks = [
       ...([0,1,2,3] as const).map(d => ({ ...defaultLook, d })),
