@@ -1,3 +1,5 @@
+import type { DiscoveryId } from './discoveries';
+
 /** Canvas food illustrations. All coordinates are in a 600 by 400 drawing space. */
 export interface FoodSpec {
   food: 'cake' | 'bread' | 'cookies' | 'cupcakes' | 'muffins';
@@ -6,12 +8,13 @@ export interface FoodSpec {
   disaster: string | null;
   magic: boolean;
   mix: Record<string, number>;
+  discovery?: DiscoveryId;
   /** Seconds elapsed and position on the oven timer, respectively. */
   time?: number;
   progress?: number;
 }
 
-type Shape = 'oval' | 'heart' | 'rect' | 'loaf' | 'dome' | 'puddle';
+type Shape = 'oval' | 'heart' | 'rect' | 'loaf' | 'dome' | 'puddle' | 'cloud' | 'crescent' | 'balloon' | 'bundt';
 interface Piece {
   shape: Shape;
   x: number;
@@ -26,6 +29,10 @@ const tau = Math.PI * 2;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const disasterKey = (s: FoodSpec) => (s.disaster || '').toLowerCase().replace(/[^a-z]/g, '');
 const isDisaster = (s: FoodSpec, name: string) => disasterKey(s) === name;
+const secretFood: Record<DiscoveryId, FoodSpec['food']> = {
+  volcano: 'cake', cloud: 'bread', moonlight: 'cookies', galaxy: 'cupcakes', treasure: 'muffins',
+};
+const secret = (s: FoodSpec, id: DiscoveryId) => !s.disaster && s.discovery === id && s.food === secretFood[id];
 
 function random(seed: number) {
   let state = seed >>> 0;
@@ -87,6 +94,49 @@ function surface(q: Piece, dy = 0, hole = false): Path2D {
       c(-.94, .69, -1, .56, -1, .35);
       p.closePath();
       break;
+    case 'cloud':
+      m(-.94, .26);
+      c(-1.10, .03, -.94, -.28, -.76, -.32);
+      c(-.79, -.65, -.52, -.86, -.29, -.72);
+      c(-.15, -1.11, .28, -1.12, .43, -.76);
+      c(.72, -.92, .91, -.60, .88, -.37);
+      c(1.11, -.28, 1.11, .05, .96, .24);
+      c(1.07, .55, .84, .82, .62, .75);
+      c(.47, 1.04, .16, 1.05, .02, .87);
+      c(-.22, 1.10, -.52, 1.01, -.63, .81);
+      c(-.87, .87, -1.08, .58, -.94, .26);
+      p.closePath();
+      break;
+    case 'balloon':
+      m(-1, .30);
+      c(-1.10, -.16, -.81, -.72, -.46, -.72);
+      c(-.24, -1.14, .13, -1.18, .38, -.86);
+      c(.66, -1.00, .95, -.75, .93, -.45);
+      c(1.13, -.22, 1.09, .23, .92, .48);
+      c(.99, .77, .69, .97, .42, .83);
+      c(.16, 1.08, -.11, .98, -.24, .82);
+      c(-.55, 1.04, -.87, .86, -.91, .59);
+      c(-1.02, .54, -1.06, .43, -1, .30);
+      p.closePath();
+      break;
+    case 'bundt': {
+      const points: [number, number][] = [];
+      for (let i = 0; i < 72; i++) {
+        const t = tau * i / 72, r = 1 + .035 * Math.cos(12 * t);
+        points.push([x + a * r * Math.cos(t), y + b * r * Math.sin(t)]);
+      }
+      p.addPath(closedCurve(points));
+      break;
+    }
+    case 'crescent':
+      m(.91, -.47);
+      c(.35, -1.10, -.62, -1.11, -.96, -.35);
+      c(-1.26, .34, -.67, 1.03, .04, .99);
+      c(.48, 1.00, .80, .69, .98, .33);
+      c(.39, .64, -.10, .49, -.29, .17);
+      c(-.57, -.34, .18, -.72, .91, -.47);
+      p.closePath();
+      break;
     case 'dome':
       m(-1, .24);
       c(-1.02, -.05, -.86, -.25, -.75, -.29);
@@ -129,29 +179,43 @@ function pieces(s: FoodSpec): Piece[] {
     ? clamp((s.progress - .52) / .24, 0, 1) * .12 : 0;
   const rise = clamp(lift + growth, 0, 1);
   if (s.food === 'cake') {
-    const shape: Shape = isDisaster(s, 'cratercake') ? 'oval' : s.pan === 'heart' ? 'heart' : s.pan === 'sheet' || s.pan === 'loaf' ? 'rect' : 'oval';
+    const shape: Shape = isDisaster(s, 'cratercake') ? 'bundt' : s.pan === 'heart' ? 'heart' : s.pan === 'sheet' || s.pan === 'loaf' ? 'rect' : 'oval';
     return [{ shape, x: 300, y: 225 - 65 * rise, rx: 222, ry: 88 + 28 * rise,
       depth: 12 + 78 * rise, seed: 173 }];
   }
   if (s.food === 'bread') {
     const balloon = isDisaster(s, 'balloonbread');
+    if (secret(s, 'cloud')) return [{ shape: 'cloud', x: 300, y: 218 - 52 * rise,
+      rx: 205, ry: 73 + 49 * rise, depth: 12 + 52 * rise, seed: 284 }];
     const flat = s.pan === 'sheet' && !balloon;
     const shape: Shape = flat ? 'puddle' : s.pan === 'heart' ? 'heart' : 'loaf';
-    return [{ shape: balloon ? 'loaf' : shape, x: 300, y: flat ? 203 - 25 * rise : 226 - (balloon ? 49 : 65) * rise,
+    return [{ shape: balloon ? 'balloon' : shape, x: 300, y: flat ? 203 - 25 * rise : 226 - (balloon ? 49 : 65) * rise,
       rx: flat ? 224 : balloon ? 211 : 205, ry: flat ? 97 + 13 * rise : 72 + (balloon ? 62 : 51) * rise,
       depth: flat ? 8 + 16 * rise : 12 + 54 * rise, seed: 284 }];
   }
   if (s.food === 'cookies') {
     if (isDisaster(s, 'cookiepuddle')) return [{ shape: 'puddle', x: 300, y: 212, rx: 233, ry: 126, depth: 9, seed: 519 }];
+    const measure = (id: string) => Number.isFinite(s.mix[id]) ? Math.max(0, s.mix[id]) : 0;
+    const fat = measure('butter') + measure('fairyButter') + measure('cream') * .35 + measure('yogurt') * .2;
+    const flour = Math.max(1, measure('flour') + measure('moonFlour'));
+    const spread = clamp((fat / flour - .70) / .70, 0, 1);
+    const flatten = (ps: Piece[]) => ps.map(q => ({
+      ...q, rx: q.rx * (1 + .10 * spread), ry: q.ry * (1 - .16 * spread), depth: q.depth * (1 - .32 * spread),
+    }));
+    if (secret(s, 'moonlight')) return flatten([
+      { shape: 'crescent', x: 167, y: 139, rx: 107, ry: 59 + 8 * rise, depth: 6 + 19 * rise, seed: 318 },
+      { shape: 'crescent', x: 419, y: 142, rx: 107, ry: 59 + 8 * rise, depth: 6 + 19 * rise, seed: 512 },
+      { shape: 'crescent', x: 300, y: 251, rx: 115, ry: 64 + 9 * rise, depth: 6 + 20 * rise, seed: 714 },
+    ]);
     if (s.pan === 'round' || s.pan === 'heart') {
-      return [{ shape: s.pan === 'heart' ? 'heart' : 'oval', x: 300, y: 203 - 22 * rise,
-        rx: 216 + (1 - rise) * 9, ry: 100 + 17 * rise, depth: 7 + 24 * rise, seed: 318 }];
+      return flatten([{ shape: s.pan === 'heart' ? 'heart' : 'oval', x: 300, y: 203 - 22 * rise,
+        rx: 216 + (1 - rise) * 9, ry: 100 + 17 * rise, depth: 7 + 24 * rise, seed: 318 }]);
     }
-    return [
+    return flatten([
       { shape: 'oval', x: 167, y: 139, rx: 107, ry: 59 + 8 * rise, depth: 6 + 19 * rise, seed: 318 },
       { shape: 'oval', x: 419, y: 142, rx: 107, ry: 59 + 8 * rise, depth: 6 + 19 * rise, seed: 512 },
       { shape: 'oval', x: 300, y: 251, rx: 115, ry: 64 + 9 * rise, depth: 6 + 20 * rise, seed: 714 },
-    ];
+    ]);
   }
   const muffin = s.food === 'muffins';
   if (muffin && isDisaster(s, 'glittermuffin')) {
@@ -194,6 +258,11 @@ const breadCrust: Partial<Record<FoodSpec['stage'], Colors>> = {
   rising: { light: '#ffdb85', mid: '#efab42', edge: '#c57423', side: '#de8d30', dark: '#94501d', pore: '#ac6020' },
   perfect: { light: '#ffca66', mid: '#df8628', edge: '#b4571b', side: '#c87424', dark: '#793415', pore: '#9f491b' },
   overbaked: { light: '#efa645', mid: '#bf6021', edge: '#8b3717', side: '#a44b1c', dark: '#602414', pore: '#87391b' },
+};
+const secretCrust: Partial<Record<DiscoveryId, Colors>> = {
+  cloud: { light: '#ffe6a2', mid: '#e9a544', edge: '#b96421', side: '#cf8131', dark: '#844119', pore: '#af6928' },
+  moonlight: { light: '#d4b8fb', mid: '#9175ce', edge: '#654b9b', side: '#8061b0', dark: '#443066', pore: '#624787' },
+  galaxy: { light: '#f5bded', mid: '#a77bdc', edge: '#674496', side: '#8962bd', dark: '#4c2d73', pore: '#704894' },
 };
 
 function ellipse(ctx: CanvasRenderingContext2D, x: number, y: number, a: number, b: number, color: string, angle = 0) {
@@ -331,6 +400,32 @@ function rainbowBands(ctx: CanvasRenderingContext2D, q: Piece, clip: Path2D) {
   ctx.restore();
 }
 
+function cakeLayers(ctx: CanvasRenderingContext2D, q: Piece, clip: Path2D) {
+  if (q.depth < 32) return;
+  const front = (t: number) => q.shape === 'heart'
+    ? 1 - 1.24 * Math.pow(Math.abs(t), .75)
+    : q.shape === 'rect' ? 1 - .25 * Math.pow(Math.abs(t), 9)
+      : Math.sqrt(Math.max(0, 1 - t * t));
+  ctx.save(); ctx.clip(clip);
+  for (const fraction of [.32, .67]) {
+    const band = new Path2D(), edge = new Path2D();
+    const width = Math.max(2.5, q.depth * .065);
+    const points: [number, number][] = [];
+    for (let i = 0; i <= 48; i++) {
+      const t = -1 + 2 * i / 48;
+      points.push([q.x + t * q.rx, q.y + q.ry * front(t) + q.depth * fraction + Math.sin(i * .57) * .6]);
+    }
+    band.moveTo(...points[0]); edge.moveTo(...points[0]);
+    for (const [x, y] of points.slice(1)) { band.lineTo(x, y); edge.lineTo(x, y); }
+    for (const [x, y] of [...points].reverse()) band.lineTo(x, y + width);
+    band.closePath();
+    stroke(ctx, edge, 'rgba(142,66,31,.39)', width + 2);
+    ctx.fillStyle = '#ffe6ad'; ctx.fill(band);
+    stroke(ctx, edge, 'rgba(255,247,197,.74)', 1.3);
+  }
+  ctx.restore();
+}
+
 function drawBody(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec, c: Colors) {
   const vol = volumePath(q);
   const g = ctx.createLinearGradient(q.x, q.y - q.ry * .1, q.x, q.y + q.ry + q.depth);
@@ -338,6 +433,7 @@ function drawBody(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec, c: Color
   g.addColorStop(.77, c.side); g.addColorStop(1, c.dark);
   ctx.fillStyle = g; ctx.fill(vol);
   if (s.magic && has(s, 'rainbowMilk') && s.food === 'cake') rainbowBands(ctx, q, vol);
+  if (s.food === 'cake' && !isDisaster(s, 'cratercake') && s.stage !== 'raw') cakeLayers(ctx, q, vol);
   ctx.save(); ctx.clip(vol);
   const shade = ctx.createLinearGradient(q.x - q.rx, 0, q.x + q.rx, 0);
   shade.addColorStop(0, 'rgba(112,46,26,.24)');
@@ -569,20 +665,23 @@ function candyChip(ctx: CanvasRenderingContext2D, x: number, y: number, r: numbe
     ellipse(ctx, x - r * .30, y - r * .31, r * .27, r * .11, 'rgba(255,255,224,.70)', -.18);
   } else {
     const p = new Path2D();
-    p.moveTo(x - r, y + r * .12); p.lineTo(x - r * .6, y - r * .64);
-    p.lineTo(x + r * .08, y - r * .83); p.lineTo(x + r * .83, y - r * .34);
-    p.lineTo(x + r * .86, y + r * .39); p.lineTo(x - r * .13, y + r * .61); p.closePath();
-    ctx.fillStyle = '#773421'; ctx.fill(p);
-    const f = new Path2D(); f.moveTo(x - r * .80, y + r * .08); f.lineTo(x - r * .50, y - r * .52);
-    f.lineTo(x + r * .08, y - r * .68); f.lineTo(x + r * .64, y - r * .26); f.closePath();
-    ctx.fillStyle = '#ac5b32'; ctx.fill(f);
-    stroke(ctx, f, 'rgba(255,186,99,.50)', .9);
+    p.moveTo(x - r, y + r * .10);
+    p.bezierCurveTo(x - r * .83, y - r * .18, x - r * .71, y - r * .68, x - r * .13, y - r * .75);
+    p.bezierCurveTo(x + r * .34, y - r * .92, x + r * .68, y - r * .53, x + r * .76, y - r * .20);
+    p.quadraticCurveTo(x + r * 1.18, y + r * .16, x + r * .70, y + r * .41);
+    p.quadraticCurveTo(x + r * .02, y + r * .72, x - r * .75, y + r * .40);
+    p.quadraticCurveTo(x - r * 1.07, y + r * .30, x - r, y + r * .10); p.closePath();
+    const g = ctx.createLinearGradient(x, y - r, x, y + r * .6);
+    g.addColorStop(0, '#ae6943'); g.addColorStop(.44, '#874127'); g.addColorStop(1, '#5c2d23');
+    ctx.fillStyle = g; ctx.fill(p);
+    const hi = new Path2D(); hi.moveTo(x - r * .56, y - r * .10);
+    hi.quadraticCurveTo(x - r * .27, y - r * .62, x + r * .13, y - r * .53);
+    stroke(ctx, hi, 'rgba(255,187,127,.64)', Math.max(1, r * .12));
   }
 }
 
 function cookieBits(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec, path: Path2D) {
   const r = random(q.seed + 90);
-  const colors = ['#f53f65', '#ffb32e', '#51cc6d', '#35aee9', '#af57e7'];
   ctx.save(); ctx.clip(path);
   const n = Math.max(8, Math.round(q.rx * q.ry / 1000));
   for (let i = 0; i < n; i++) {
@@ -590,24 +689,59 @@ function cookieBits(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec, path: 
     const d = Math.sqrt((i + .5) / n) * .90;
     const x = q.x + Math.cos(t) * q.rx * d, y = q.y + Math.sin(t) * q.ry * d;
     const size = Math.min(q.rx * .105, 8 + r() * 5);
-    const candy = i % 3 === 0 && s.stage !== 'burnt';
-    candyChip(ctx, x, y, size, colors[i % colors.length], candy);
+    candyChip(ctx, x, y, size, '#733421', false);
   }
   ctx.restore();
 }
 
-function muffinBits(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec, path: Path2D) {
-  const r = random(q.seed + 155);
-  ctx.save(); ctx.clip(path);
-  for (let i = 0; i < 6; i++) {
-    const t = i * 2.39996 + .2, d = Math.sqrt((i + .7) / 6) * .78;
-    const x = q.x + Math.cos(t) * q.rx * d, y = q.y + Math.sin(t) * q.ry * d;
-    const a = 5 + r() * 4;
-    ellipse(ctx, x, y + 1.7, a * 1.30, a * .85, '#ab5c37', -.3);
-    const g = ctx.createRadialGradient(x - a * .3, y - a * .3, .5, x, y, a);
-    g.addColorStop(0, '#a969ae'); g.addColorStop(.4, '#79427f'); g.addColorStop(1, '#462653');
-    ctx.beginPath(); ctx.ellipse(x, y, a, a * .70, -.3, 0, tau); ctx.fillStyle = g; ctx.fill();
-    ellipse(ctx, x - a * .25, y - a * .27, a * .24, a * .09, '#e1adcf', -.3);
+function marshmallow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, turn: number) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(turn);
+  ellipse(ctx, 2, r * .60, r * 1.1, r * .47, 'rgba(122,62,29,.27)');
+  const p = new Path2D();
+  p.moveTo(-r * .72, -r * .53);
+  p.quadraticCurveTo(-r * .74, -r * .84, -r * .27, -r * .88);
+  p.lineTo(r * .52, -r * .72); p.quadraticCurveTo(r * .89, -r * .64, r * .92, -r * .23);
+  p.lineTo(r * .83, r * .46); p.quadraticCurveTo(r * .74, r * .77, r * .33, r * .79);
+  p.lineTo(-r * .52, r * .67); p.quadraticCurveTo(-r * .88, r * .60, -r * .89, r * .21);
+  p.closePath();
+  const g = ctx.createLinearGradient(0, -r, 0, r);
+  g.addColorStop(0, '#fffef0'); g.addColorStop(.43, '#fff1df'); g.addColorStop(1, '#e9bfae');
+  ctx.fillStyle = g; ctx.fill(p); stroke(ctx, p, 'rgba(187,126,100,.48)', 1);
+  const hi = new Path2D(); hi.moveTo(-r * .48, -r * .58);
+  hi.quadraticCurveTo(-r * .06, -r * .75, r * .38, -r * .51);
+  stroke(ctx, hi, '#fffef5', Math.max(1, r * .10));
+  ctx.restore();
+}
+
+function mixIns(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec, top: Path2D) {
+  const kinds = ['marshmallows', 'candy', 'sprinkles', 'gummyWorms'] as const;
+  const colors = ['#f95282', '#ffb23d', '#67cc81', '#46bfe3', '#a66ce1'];
+  const flour = Math.max(1, (s.mix.flour || 0) + (s.mix.moonFlour || 0));
+  ctx.save(); ctx.clip(top);
+  if (s.stage === 'burnt') ctx.globalAlpha = .72;
+  for (const [kindIndex, kind] of kinds.entries()) {
+    const amount = s.mix[kind] || 0;
+    if (!(amount > 0) || !Number.isFinite(amount)) continue;
+    const r = random(q.seed + 601 + kindIndex * 937);
+    const n = clamp(Math.round(amount / flour * q.rx * q.ry / 1050), 2, kind === 'sprinkles' ? 42 : 15);
+    for (let i = 0; i < n; i++) {
+      const angle = i * 2.39996 + kindIndex * 1.35 + r() * .3, d = Math.sqrt((i + .6) / n) * .84;
+      const x = q.x + Math.cos(angle) * q.rx * d, y = q.y + Math.sin(angle) * q.ry * d;
+      if (kind === 'marshmallows') marshmallow(ctx, x, y, Math.min(q.rx * .115, 8 + r() * 5), (r() - .5) * .8);
+      else if (kind === 'candy') {
+        if (secret(s, 'treasure')) jewel(ctx, x, y, Math.min(11, q.rx * .11), colors[i % colors.length]);
+        else candyChip(ctx, x, y, Math.min(q.rx * .095, 7 + r() * 4), colors[i % colors.length], true);
+      } else if (kind === 'sprinkles') {
+        const p = new Path2D(); p.moveTo(x - 3, y - 2); p.lineTo(x + 3, y + 2);
+        stroke(ctx, p, colors[i % colors.length], 3.2);
+        stroke(ctx, p, 'rgba(255,246,199,.42)', .8);
+      } else {
+        const p = new Path2D(); p.moveTo(x - 9, y + 3);
+        p.bezierCurveTo(x - 3, y - 7, x + 3, y + 8, x + 10, y - 3);
+        stroke(ctx, p, '#ad416d', 7); stroke(ctx, p, colors[i % colors.length], 5);
+        ellipse(ctx, x - 3, y - 1, 1.1, 2, '#ffe192');
+      }
+    }
   }
   ctx.restore();
 }
@@ -631,6 +765,13 @@ function crater(ctx: CanvasRenderingContext2D, q: Piece, c: Colors) {
   const rim = new Path2D();
   rim.ellipse(x, y, a, b, 0, 0, tau);
   stroke(ctx, rim, c.edge, 3.5);
+  // Little broken pieces make the rim look baked and collapsed.
+  for (let i = 0; i < 34; i++) {
+    const t = tau * i / 34, xx = x + Math.cos(t) * a, yy = y + Math.sin(t) * b;
+    const size = 2 + r() * 3.5;
+    ellipse(ctx, xx, yy + 1, size, size * .47, c.edge, -.25);
+    ellipse(ctx, xx - .8, yy - 1, size * .70, size * .31, c.light, -.25);
+  }
   ctx.restore();
   // Long toasted folds down the front of the collapsed cake.
   for (let i = 0; i < 11; i++) {
@@ -641,6 +782,65 @@ function crater(ctx: CanvasRenderingContext2D, q: Piece, c: Colors) {
     p.moveTo(xx, y0 - 8);
     p.bezierCurveTo(xx + 5, y0 + 14, xx + 11, y0 + q.depth * .75, xx + 4, y0 + q.depth * .94);
     stroke(ctx, p, 'rgba(132,58,22,.32)', 3);
+  }
+}
+
+function balloonFolds(ctx: CanvasRenderingContext2D, q: Piece, top: Path2D) {
+  ctx.save(); ctx.clip(top);
+  // Tapered seams let the inflated puffs tuck under one another.
+  for (let i = 0; i < 3; i++) {
+    const x = q.x + q.rx * (-.60 + i * .45), y = q.y + q.ry * (.52 - i * .08);
+    const p = new Path2D();
+    p.moveTo(x - q.rx * .19, y + q.ry * .13);
+    p.bezierCurveTo(x - q.rx * .21, y - q.ry * .38, x + q.rx * .03, y - q.ry * .78, x + q.rx * .22, y - q.ry * .59);
+    p.bezierCurveTo(x + q.rx * .07, y - q.ry * .67, x - q.rx * .10, y - q.ry * .26, x - q.rx * .19, y + q.ry * .13);
+    p.closePath();
+    const g = ctx.createLinearGradient(x, y - q.ry * .7, x, y + q.ry * .15);
+    g.addColorStop(0, 'rgba(255,226,150,.25)'); g.addColorStop(.48, '#f5af4b'); g.addColorStop(1, '#ad5c20');
+    ctx.fillStyle = g; ctx.fill(p);
+  }
+  ctx.restore();
+  ctx.save(); ctx.clip(volumePath(q));
+  const y = q.y + q.ry * .75, a = q.rx * .78, bottom = q.y + q.ry + q.depth * .82;
+  const pan = new Path2D();
+  pan.moveTo(q.x - a, y); pan.lineTo(q.x - a * .82, bottom);
+  pan.quadraticCurveTo(q.x, bottom + 16, q.x + a * .82, bottom);
+  pan.lineTo(q.x + a, y); pan.closePath();
+  const metal = ctx.createLinearGradient(q.x - a, y, q.x + a, bottom);
+  metal.addColorStop(0, '#57cfc0'); metal.addColorStop(.35, '#279f9b'); metal.addColorStop(.72, '#36b6a8'); metal.addColorStop(1, '#087b80');
+  ctx.fillStyle = metal; ctx.fill(pan); stroke(ctx, pan, '#167c7a', 2);
+  ctx.save(); ctx.clip(pan);
+  for (let i = 0; i < 11; i++) {
+    const xx = q.x - a + i * a / 5, line = new Path2D();
+    line.moveTo(xx, y); line.lineTo(q.x + (xx - q.x) * .82, bottom + 6);
+    stroke(ctx, line, i % 2 ? 'rgba(0,94,96,.24)' : 'rgba(170,255,223,.43)', 3);
+  }
+  ctx.restore();
+  for (const u of [-.63, .03, .61]) {
+    const x = q.x + q.rx * u, yy = y - 13;
+    const p = new Path2D();
+    p.moveTo(x - 36, yy - 11);
+    p.bezierCurveTo(x - 42, yy + 8, x - 31, yy + 35, x - 8, yy + 34);
+    p.bezierCurveTo(x + 19, yy + 37, x + 30, yy + 13, x + 36, yy - 10); p.closePath();
+    const g = ctx.createLinearGradient(x, yy - 12, x, yy + 36);
+    g.addColorStop(0, 'rgba(242,162,59,0)'); g.addColorStop(.32, '#f3a43b');
+    g.addColorStop(.70, '#e18b2e'); g.addColorStop(1, '#ab5922');
+    ctx.fillStyle = g; ctx.fill(p);
+  }
+  ctx.restore();
+}
+
+function puddleDrips(ctx: CanvasRenderingContext2D, q: Piece) {
+  for (const [i, u] of [-.78, -.36, .15, .65].entries()) {
+    const x = q.x + q.rx * u, y = q.y + q.ry * Math.sqrt(1 - u * u) * .88;
+    const h = 10 + (i % 3) * 6, p = new Path2D();
+    p.moveTo(x - 18, y - 14); p.bezierCurveTo(x - 6, y - 8, x - 11, y + h, x - 1, y + h + 3);
+    p.bezierCurveTo(x + 10, y + h + 5, x + 5, y - 5, x + 18, y - 14);
+    const edge = new Path2D(p); p.quadraticCurveTo(x, y - 19, x - 18, y - 14); p.closePath();
+    const g = ctx.createLinearGradient(q.x - q.rx, q.y - q.ry, q.x + q.rx, q.y + q.ry);
+    rainbow.forEach((v, j) => g.addColorStop(j / (rainbow.length - 1), v));
+    ctx.fillStyle = g; ctx.fill(p); stroke(ctx, edge, 'rgba(148,66,92,.42)', 1.4);
+    ellipse(ctx, x - 3, y + h - 2, 3, 1.6, 'rgba(255,245,192,.76)', -.35);
   }
 }
 
@@ -678,6 +878,128 @@ function spiral(ctx: CanvasRenderingContext2D, x: number, y: number, a: number, 
   for (let i = 0; i < 32; i++) sparkle(ctx, x + (r() * 2 - 1) * a, y + (r() * 2 - 1) * b, 1 + r() * 2.4, '#ffe89c');
   ctx.restore();
   stroke(ctx, oval, '#eab369', 3);
+}
+
+function cloudPuffs(ctx: CanvasRenderingContext2D, q: Piece, top: Path2D) {
+  ctx.save(); ctx.clip(top);
+  const puffs = [[-.66, .05, .32], [-.36, -.32, .38], [.04, -.38, .44], [.45, -.29, .36], [.71, .05, .28]];
+  for (const [u, v, scale] of puffs) {
+    const x = q.x + u * q.rx, y = q.y + v * q.ry, a = scale * q.rx, b = a * .59;
+    ctx.save(); ctx.translate(x, y); ctx.scale(1, b / a);
+    const g = ctx.createRadialGradient(-a * .28, -a * .36, 1, 0, 0, a);
+    g.addColorStop(0, 'rgba(255,239,173,.70)'); g.addColorStop(.66, 'rgba(255,193,91,.34)');
+    g.addColorStop(1, 'rgba(183,97,32,0)');
+    ctx.fillStyle = g; ctx.fillRect(-a, -a, 2 * a, 2 * a); ctx.restore();
+    const shine = new Path2D();
+    shine.moveTo(x - a * .71, y - b * .12);
+    shine.quadraticCurveTo(x - a * .40, y - b * .80, x + a * .09, y - b * .77);
+    stroke(ctx, shine, 'rgba(255,238,176,.61)', 3);
+  }
+  ctx.restore();
+}
+
+function rainbowVolcano(ctx: CanvasRenderingContext2D, q: Piece, top: Path2D) {
+  const x = q.x, y = q.y - q.ry * .22, a = q.rx * .34, b = q.ry * .32;
+  // Flowing sugar runs down the sponge and gathers at the base.
+  ctx.save(); ctx.clip(volumePath(q));
+  for (const [i, u] of [-.39, .05, .43].entries()) {
+    const sx = x + [-.75, 0, .75][i] * a, ex = x + u * q.rx;
+    const startY = y + b * [.38, .88, .38][i];
+    const endY = q.y + q.ry * .92 + q.depth * [.54, .95, .67][i];
+    const p = new Path2D();
+    p.moveTo(sx - 11, startY);
+    p.bezierCurveTo(sx - 23, startY + q.ry * .40, ex - 13, q.y + q.ry * .89, ex - 11, endY - 5);
+    p.quadraticCurveTo(ex, endY + 13, ex + 11, endY - 5);
+    p.bezierCurveTo(ex + 19, q.y + q.ry * .85, sx + 21, startY + q.ry * .34, sx + 11, startY);
+    p.closePath();
+    const g = ctx.createLinearGradient(ex - 14, 0, ex + 15, 0);
+    rainbow.forEach((c, j) => g.addColorStop(j / (rainbow.length - 1), c));
+    ctx.fillStyle = g; ctx.fill(p); stroke(ctx, p, 'rgba(145,56,85,.50)', 1.7);
+  }
+  ctx.restore();
+  ctx.save(); ctx.clip(top);
+  const pool = new Path2D(); pool.ellipse(x, y, a, b, 0, 0, tau);
+  const g = ctx.createRadialGradient(x - a * .20, y - b * .22, 2, x, y, a);
+  ['#fff2ab', '#ff658e', '#ffad4e', '#ffe566', '#5edc9c', '#52cce6', '#a56ee7'].forEach(
+    (c, i) => g.addColorStop(i / 6, c));
+  ctx.fillStyle = g; ctx.fill(pool);
+  for (let k = 0; k < 3; k++) {
+    const p = new Path2D();
+    for (let i = 0; i < 85; i++) {
+      const t = i / 84, ang = t * tau * 1.45 + k * tau / 3;
+      const xx = x + Math.cos(ang) * a * t * .96, yy = y + Math.sin(ang) * b * t * .96;
+      if (i) p.lineTo(xx, yy); else p.moveTo(xx, yy);
+    }
+    stroke(ctx, p, ['#ff82af', '#ffed92', '#78e4db'][k], 3.5);
+  }
+  stroke(ctx, pool, '#f5ad62', 3);
+  sparkle(ctx, x - a * .33, y - b * .33, 8, '#fff9db');
+  ctx.restore();
+}
+
+function galaxySwirl(ctx: CanvasRenderingContext2D, q: Piece, top: Path2D) {
+  const x = q.x, y = q.y, a = q.rx, b = q.ry;
+  ctx.save(); ctx.clip(top);
+  const g = ctx.createLinearGradient(x - a, y - b, x + a, y + b);
+  ['#f7a6df', '#9559d7', '#49317f', '#293276', '#4da4d8', '#ac6ad8'].forEach(
+    (c, i) => g.addColorStop(i / 5, c));
+  ctx.fillStyle = g; ctx.fillRect(x - a * 1.1, y - b * 1.2, a * 2.2, b * 2.4);
+  for (let k = 0; k < 3; k++) {
+    const p = new Path2D();
+    for (let i = 0; i < 100; i++) {
+      const t = i / 99, angle = t * tau * 1.22 + k * tau / 3;
+      const xx = x + Math.cos(angle) * a * t * .93, yy = y + Math.sin(angle) * b * t * .93;
+      if (i) p.lineTo(xx, yy); else p.moveTo(xx, yy);
+    }
+    stroke(ctx, p, ['rgba(244,126,214,.65)', 'rgba(111,210,237,.65)', 'rgba(192,127,250,.66)'][k], 9);
+    stroke(ctx, p, 'rgba(255,215,244,.52)', 2);
+  }
+  const r = random(q.seed + 502);
+  for (let i = 0; i < 40; i++) {
+    const xx = x + (r() * 2 - 1) * a, yy = y + (r() * 2 - 1) * b;
+    if (i % 6 === 0) sparkle(ctx, xx, yy, 3 + r() * 4, '#fff0bc');
+    else ellipse(ctx, xx, yy, .7 + r() * 1.4, .7 + r(), '#fff1d9');
+  }
+  ctx.restore();
+  const hx = x + a * .07, hy = y - b * .53, h = a * .39;
+  const horn = new Path2D();
+  horn.moveTo(hx - h * .41, hy + h * .15);
+  horn.bezierCurveTo(hx - h * .44, hy - h * .31, hx - h * .08, hy - h * .75, hx + h * .14, hy - h * 1.07);
+  horn.bezierCurveTo(hx + h * .07, hy - h * .54, hx + h * .48, hy - h * .18, hx + h * .39, hy + h * .15);
+  horn.quadraticCurveTo(hx, hy + h * .40, hx - h * .41, hy + h * .15); horn.closePath();
+  const gold = ctx.createLinearGradient(hx - h * .4, hy, hx + h * .4, hy);
+  gold.addColorStop(0, '#cb7629'); gold.addColorStop(.35, '#fff0a4'); gold.addColorStop(.68, '#f7bd46'); gold.addColorStop(1, '#a85d26');
+  ctx.fillStyle = gold; ctx.fill(horn); stroke(ctx, horn, '#a65e2b', 1.6);
+  ctx.save(); ctx.clip(horn);
+  for (let i = 0; i < 4; i++) {
+    const yy = hy - h * i * .25, line = new Path2D();
+    line.moveTo(hx - h * .5, yy - h * .12); line.quadraticCurveTo(hx, yy + h * .20, hx + h * .5, yy);
+    stroke(ctx, line, 'rgba(169,95,31,.65)', 1.7);
+  }
+  ctx.restore();
+}
+
+function dragonScales(ctx: CanvasRenderingContext2D, q: Piece, top: Path2D) {
+  ctx.save(); ctx.clip(top);
+  const colors = ['#24b6b7', '#8e54bf', '#dd69ad'];
+  for (let row = 0; row < 4; row++) for (let col = 0; col < 6; col++) {
+    const x = q.x + (col - 2.5 + (row % 2 ? .5 : 0)) * q.rx * .30;
+    const y = q.y + (row - 1.8) * q.ry * .41;
+    const a = q.rx * .18, b = q.ry * .29, p = new Path2D();
+    p.moveTo(x - a, y - b * .48);
+    p.quadraticCurveTo(x, y - b * 1.10, x + a, y - b * .48);
+    p.quadraticCurveTo(x + a * .88, y + b * .30, x, y + b);
+    p.quadraticCurveTo(x - a * .88, y + b * .30, x - a, y - b * .48); p.closePath();
+    const g = ctx.createLinearGradient(x, y - b, x, y + b);
+    g.addColorStop(0, '#f4b0ea'); g.addColorStop(.30, colors[(row + col) % 3]); g.addColorStop(1, '#594081');
+    ctx.fillStyle = g; ctx.fill(p); stroke(ctx, p, '#ffc76b', 1.5);
+    const glint = new Path2D(); glint.moveTo(x - a * .58, y - b * .30);
+    glint.quadraticCurveTo(x - a * .17, y - b * .70, x + a * .18, y - b * .55);
+    stroke(ctx, glint, 'rgba(255,238,214,.70)', 1.5);
+  }
+  for (const [u, v, col] of [[-.55, -.28, '#52d9da'], [.10, .08, '#e772bd'], [.57, -.20, '#7e8fee']] as const)
+    jewel(ctx, q.x + u * q.rx, q.y + v * q.ry, Math.min(11, q.rx * .12), col);
+  ctx.restore();
 }
 
 function magicGlaze(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec, top: Path2D) {
@@ -781,6 +1103,24 @@ function volcano(ctx: CanvasRenderingContext2D, q: Piece) {
   ellipse(ctx, x, y + q.ry * .045, q.rx * .24, q.ry * .19, '#733555');
   const g = ctx.createLinearGradient(x, y - q.ry * 1.1, x, y + q.ry * .3);
   g.addColorStop(0, '#ffabc9'); g.addColorStop(.48, '#ff639e'); g.addColorStop(1, '#e5417b');
+  for (const u of [-.74, .69]) {
+    const xx = x + q.rx * u, yy = q.y + q.ry * .64, end = yy + q.depth * .50;
+    const flow = new Path2D();
+    flow.moveTo(x + q.rx * u * .32, y + q.ry * .11);
+    flow.quadraticCurveTo(xx - 13, y + q.ry * .27, xx - 15, yy - 9);
+    flow.quadraticCurveTo(xx, yy + 1, xx + 15, yy - 9);
+    flow.quadraticCurveTo(xx + 6, y + q.ry * .30, x + q.rx * u * .32, y + q.ry * .11);
+    flow.closePath(); ctx.fillStyle = g; ctx.fill(flow);
+    const drip = new Path2D(); drip.moveTo(xx - 15, yy - 9);
+    drip.bezierCurveTo(xx - 6, yy + 5, xx - 11, end - 4, xx - 2, end);
+    drip.quadraticCurveTo(xx + 9, end + 4, xx + 8, end - 7);
+    drip.bezierCurveTo(xx + 8, yy + 5, xx + 10, yy - 1, xx + 15, yy - 9);
+    const fill = new Path2D(drip); fill.closePath(); ctx.fillStyle = g; ctx.fill(fill);
+    stroke(ctx, drip, 'rgba(189,61,112,.40)', 1.2);
+    const shine = new Path2D(); shine.moveTo(xx - 3, yy + 4);
+    shine.quadraticCurveTo(xx - 5, yy + 11, xx - 2, end - 5);
+    stroke(ctx, shine, 'rgba(255,208,225,.74)', 2);
+  }
   for (let i = -2; i <= 2; i++) {
     const dx = i * q.rx * .26, h = q.ry * (1.08 - Math.abs(i) * .22);
     const p = new Path2D();
@@ -801,7 +1141,10 @@ function glitterBurst(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec) {
     const dx = (i - 3) * q.rx * .30, height = q.ry * (.90 - Math.abs(i - 3) * .13);
     const p = new Path2D(); p.moveTo(x + (i - 3) * 3, y + 8);
     p.bezierCurveTo(x + dx * .14, y - height * .69, x + dx * .68, y - height * 1.4, x + dx, y - height);
-    stroke(ctx, p, rainbow[i], 4.5); stroke(ctx, p, 'rgba(255,246,202,.75)', 1.3);
+    p.quadraticCurveTo(x + dx * 1.12, y - height * .86, x + dx * .96, y - height * .86);
+    stroke(ctx, p, 'rgba(145,63,116,.42)', 7);
+    stroke(ctx, p, rainbow[i], 5); stroke(ctx, p, 'rgba(255,246,202,.75)', 1.3);
+    sparkle(ctx, x + dx, y - height, 5 + (i % 3) * 2, '#ffe79d');
   }
   for (let i = 0; i < 40; i++) {
     const xx = x + (r() * 2 - 1) * q.rx * 1.06, yy = y - r() * q.ry * 1.3;
@@ -813,7 +1156,8 @@ function glitterBurst(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec) {
 
 /** Draw one food on a transparent canvas, in a 600 by 400 logical coordinate space. */
 export function drawFood(ctx: CanvasRenderingContext2D, spec: FoodSpec): void {
-  const c = (spec.food === 'bread' && breadCrust[spec.stage]) || palettes[spec.stage];
+  const c = (spec.discovery && secret(spec, spec.discovery) && secretCrust[spec.discovery])
+    || (spec.food === 'bread' && breadCrust[spec.stage]) || palettes[spec.stage];
   const ps = pieces(spec);
   const craterCake = isDisaster(spec, 'cratercake') && spec.food === 'cake';
   const volcanoes = isDisaster(spec, 'cupcakevolcanoes') && spec.food === 'cupcakes';
@@ -826,21 +1170,35 @@ export function drawFood(ctx: CanvasRenderingContext2D, spec: FoodSpec): void {
     drawTop(ctx, q, spec, c, craterCake || volcanoes);
     toastedSurface(ctx, q, top, spec, c);
     if (spec.food === 'bread') {
-      if (spec.pan === 'sheet' && !isDisaster(spec, 'balloonbread')) dimples(ctx, q, spec, top, c);
-      else loafScores(ctx, q, spec, c, top);
-      if (spec.magic && has(spec, 'moonFlour')) {
+      if (secret(spec, 'cloud')) cloudPuffs(ctx, q, top);
+      if (isDisaster(spec, 'balloonbread')) balloonFolds(ctx, q, top);
+      if (spec.pan === 'sheet' && !isDisaster(spec, 'balloonbread') && !secret(spec, 'cloud')) dimples(ctx, q, spec, top, c);
+      else if (!isDisaster(spec, 'balloonbread')) loafScores(ctx, q, spec, c, top);
+      if (spec.magic && has(spec, 'moonFlour') && !secret(spec, 'cloud')) {
         ctx.save(); ctx.clip(top);
         spiral(ctx, q.x - q.rx * .62, q.y + q.ry * .32, q.rx * .23, q.ry * .40);
         ctx.restore();
       }
     }
-    if (spec.food === 'cookies' && !isDisaster(spec, 'cookiepuddle')) cookieBits(ctx, q, spec, top);
+    if (spec.food === 'cookies' && !isDisaster(spec, 'cookiepuddle') && !secret(spec, 'moonlight')) cookieBits(ctx, q, spec, top);
     if (spec.food === 'muffins') {
       if (spec.stage === 'rising' || spec.stage === 'perfect' || spec.stage === 'overbaked') muffinCrust(ctx, q, top, c);
-      muffinBits(ctx, q, spec, top);
     }
     if (spec.food === 'cake' || spec.food === 'cookies') dimples(ctx, q, spec, top, c);
     magicGlaze(ctx, q, spec, top);
+    if (secret(spec, 'volcano')) rainbowVolcano(ctx, q, top);
+    if (secret(spec, 'moonlight')) {
+      ctx.save(); ctx.clip(top);
+      for (const [u, v] of [[-.68, -.20], [-.46, .45], [.23, .72]]) {
+        const x = q.x + u * q.rx, y = q.y + v * q.ry, star = starPath(x, y, q.rx * .105);
+        ctx.fillStyle = '#ffd268'; ctx.fill(star); stroke(ctx, star, '#a96d39', 1.4);
+        sparkle(ctx, x - 2, y - 3, 3, '#fff7d1');
+      }
+      ctx.restore();
+    }
+    if (secret(spec, 'galaxy')) galaxySwirl(ctx, q, top);
+    if (secret(spec, 'treasure')) dragonScales(ctx, q, top);
+    mixIns(ctx, q, spec, top);
     crackLines(ctx, q, top, c, spec.stage);
     if (spec.magic && has(spec, 'dragonEggs') && spec.food === 'muffins') dragonHorns(ctx, q);
     if (craterCake) {
@@ -852,6 +1210,7 @@ export function drawFood(ctx: CanvasRenderingContext2D, spec: FoodSpec): void {
     }
     if (isDisaster(spec, 'cookiepuddle') && spec.food === 'cookies') {
       rainbowSpill(ctx, q, top);
+      puddleDrips(ctx, q);
       disasterFace(ctx, q.x, q.y, q.rx * .20);
     }
     if (volcanoes) volcano(ctx, q);

@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { drawFood, topPath, type FoodSpec } from './food';
+import type { DiscoveryId } from './discoveries';
 
 type Op = [string, ...number[]];
 class TestPath {
@@ -101,5 +102,52 @@ describe('food illustrations', () => {
     expect([...plain.colors]).not.toEqual([...burnt.colors]);
     expect(magic.colors.size).toBeGreaterThan(plain.colors.size);
     expect(magic.valid()).toBe(true);
+  });
+
+  it('draws the five discoveries with their own silhouettes and finishes', () => {
+    const variants: [DiscoveryId, FoodSpec['food'], FoodSpec['mix']][] = [
+      ['volcano', 'cake', { rainbowDust: 1, unicornSugar: 2 }],
+      ['cloud', 'bread', { moonFlour: 4, marshmallows: 2 }],
+      ['moonlight', 'cookies', { moonFlour: 3, edibleStars: 1 }],
+      ['galaxy', 'cupcakes', { fairyButter: 4, rainbowDust: 1 }],
+      ['treasure', 'muffins', { dragonEggs: 2, candy: 2 }],
+    ];
+    for (const [discovery, food, mix] of variants) {
+      const s: FoodSpec = { ...base, food, mix, magic: true, discovery };
+      const r = recordingContext();
+      drawFood(r.ctx, s);
+      expect(r.valid(), discovery).toBe(true);
+      expect(r.calls).toContain('fill');
+      const normal = recordingContext();
+      drawFood(normal.ctx, { ...s, discovery: undefined });
+      expect([r.calls, [...r.colors]], discovery).not.toEqual([normal.calls, [...normal.colors]]);
+      if (discovery === 'cloud' || discovery === 'moonlight') {
+        const path = (spec: FoodSpec) => JSON.stringify((topPath(spec) as unknown as TestPath).ops);
+        expect(path(s)).not.toBe(path({ ...s, discovery: undefined }));
+      }
+    }
+  });
+
+  it('keeps disasters ahead of discoveries and shows extra butter spreading cookies', () => {
+    const path = (spec: FoodSpec) => topPath(spec) as unknown as TestPath;
+    const cookie: FoodSpec = { ...base, food: 'cookies', pan: 'round', mix: { flour: 3, butter: 2 } };
+    const normal = path(cookie).ops.find(op => op[0] === 'ellipse')!;
+    const spread = path({ ...cookie, mix: { flour: 3, butter: 4 } }).ops.find(op => op[0] === 'ellipse')!;
+    expect(spread[3]).toBeGreaterThan(normal[3]);
+    expect(spread[4]).toBeLessThan(normal[4]);
+    const disaster = { ...cookie, disaster: 'Cookie Puddle' };
+    expect(path({ ...disaster, discovery: 'moonlight' }).ops).toEqual(path(disaster).ops);
+  });
+
+  it('renders distinct mix-ins without changing the frosting contour', () => {
+    const s: FoodSpec = { ...base, food: 'muffins', pan: 'tin' };
+    const mixed = recordingContext(), plain = recordingContext();
+    drawFood(mixed.ctx, { ...s, mix: { flour: 4, marshmallows: 2, candy: 2, sprinkles: 1, gummyWorms: 1 } });
+    drawFood(plain.ctx, s);
+    expect(mixed.colors.has('rgba(187,126,100,.48)')).toBe(true);
+    expect(mixed.calls.length).toBeGreaterThan(plain.calls.length);
+    expect((topPath(s) as unknown as TestPath).ops).toEqual(
+      (topPath({ ...s, mix: { marshmallows: 2 } }) as unknown as TestPath).ops,
+    );
   });
 });
