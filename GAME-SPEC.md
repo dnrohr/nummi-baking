@@ -1,5 +1,6 @@
 # Unicorn Baking
-**Game design specification · Version 1 · Design decisions approved**  
+**Game design specification · Version 2 · Discoveries, comparisons and trophies**
+
 A family baking game for touchscreens and computers. The player invents a recipe, watches what their choices do, and brings the result to three judges who know them well.
 
 ## What makes a round fun?
@@ -7,6 +8,34 @@ A family baking game for touchscreens and computers. The player invents a recipe
 A child tries making cookies with three scoops of flour, two pats of butter and a scoop of sugar. She pulls them out while they're still pale. Annie notices the gooey middle, Mom finds something to praise, and Tucker leaves a single crumb. She names the recipe “Cookie Soup,” taps **Bake Again**, and changes just the oven time. Now she can see what made the difference.
 
 A funny disaster is worth keeping. A perfect score is a treat. Neither is required to keep playing.
+
+## Discoveries, comparisons and trophies
+
+- **Magical Collection.** Open it from the recipe book, even before the first bake. Pick a silhouette to see a clue and two ingredients. Build the right recipe family and take it out while golden. A disaster takes priority. The judges’ scores do not affect discovery.
+- **Compare.** Select any two saved bakes. The first column is the starting point. Highlight changes in measures, pan, oven stage, appearance and scores. **Why?** shows the five main ingredient shares, including the liquid and fat contributions of cream and yogurt. A double batch keeps the same proportions. Offer one tip and let players try either recipe again.
+- **Trophy Shelf.** Show progress on ten goals in the kitchen. Use all eligible saved recipes for progress, including previous versions. Celebrate only newly earned badges and discoveries, together, after judging. Let players leave immediately with **Done**. Keep every original outfit available.
+- **Tasting.** Mom has four expressions and Annie has five. Choose a relevant comment that hasn't been used in the last three rounds when possible. Keep “Really gross!” for disasters. Show the interior at the bite edge. Tucker can sneak an early bite.
+
+| Secret bake | Family | Use both |
+|---|---|---|
+| Rainbow Volcano Cake | Cake | Rainbow Dust and Unicorn Sugar |
+| Floating Cloud Bread | Bread | Moon Flour and Marshmallows |
+| Moonlight Cookies | Cookies | Moon Flour and Edible Stars |
+| Unicorn Galaxy Cupcakes | Cupcakes | Fairy Butter and Rainbow Dust |
+| Dragon’s Treasure Muffins | Muffins | Dragon Eggs and Candy |
+
+| Badge | Goal | Reward |
+|---|---|---|
+| First Bake | Finish one bake | Wooden spoon badge |
+| Beautiful Disaster | Make a disaster | Mischievous star bracelet |
+| Annie Approved | Earn a 10 from Annie | Golden heart earrings |
+| Tucker’s Favorite | Finish five bakes | Paw-print headband |
+| Master Baker | Bake all five families | Chef’s hat |
+| Golden Touch | Earn 30/30 | Pixie Dust |
+| Magic Maker | Discover one secret | Sparkling moon necklace |
+| Mad Scientist | Make all five disasters | Rainbow spiral glasses |
+| Recipe Collector | Save 15 bakes | Cupcake headband |
+| Unicorn Legend | Discover all five secrets | Golden unicorn crown |
 
 ## Approved design decisions
 

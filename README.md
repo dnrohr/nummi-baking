@@ -22,6 +22,8 @@ Open [the development game](http://127.0.0.1:8743/). Use a mouse, keyboard or to
 3. Add icing or toppers, or choose **Done** for a plain bake. The judges taste it. The first 30/30 unlocks Pixie Dust.
 4. Every judged bake goes into the recipe book. Rename one and wait for **Saved!**. **Bake Again** fills the hints and brings the ingredients to an empty bowl. The earlier recipe stays unchanged.
 
+Open **Magical Collection** in the recipe book for five secret bakes. Tap a silhouette for a clue. With two saved bakes, use **Compare** to spot differences and **Why?** to see the ingredient proportions. The kitchen’s **Trophy Shelf** shows progress toward ten badges and eight new accessories. Existing recipes count automatically.
+
 For a first experiment, try three scoops of flour, two pats of butter, one scoop of sugar and one pinch of salt on a cookie sheet. Compare it with a double batch. All measures are for pretend baking.
 
 Use the pause button for music, effects, shorter animations or restarting. Going between stations keeps the bowl. Reloading clears an unfinished batch.
@@ -53,7 +55,8 @@ The first command runs Vitest, TypeScript and a production build. Browser tests 
 
 ## Project guide
 
-- `art/` contains the original designs. `src/art/` contains independently layered assets. The title, equipment, pan shelf and prize use the approved illustrations directly.
+- `art/` contains the original designs. `src/art/` contains independently layered assets. The title, equipment and pan shelf use the approved illustrations directly.
 - `src/engine.ts` holds proportions, timing and judging. `src/state.ts` defines batches, creations and recipes. `src/storage.ts` handles saves.
 - `src/main.ts` connects stations. `src/avatar.ts` composes the baker. `src/counter.ts`, `src/transfer.ts` and `src/oven.ts` animate the bake.
-- `src/food.ts` and `src/decorate.ts` render the creation. `src/tasting.ts` removes bites only from copies of the serving. `src/book.ts` keeps the original intact.
+- `src/food.ts` and `src/decorate.ts` render the creation. `src/bites.ts` removes bites only from copies of the serving. `src/book.ts` keeps the original intact.
+- `src/discoveries.ts` recognizes special combinations. `src/achievements.ts` derives progress from saved recipes, and `src/compare.ts` compares ingredients and baking outcomes.

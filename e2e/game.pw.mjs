@@ -127,6 +127,8 @@ test("empty counter, one measure and a disaster on a landscape phone", async ({
     expect(stand.x).toBeGreaterThanOrEqual(dish.x + dish.width);
   }
   await p.locator(".show-results").tap();
+  await expect(p.locator(".prize")).toContainText("Beautiful Disaster");
+  await tap(p, "Done");
   await expect(p.getByLabel("Recipe name")).toHaveValue("Balloon Bread");
 });
 
@@ -164,4 +166,158 @@ test("rapid measures and undo leave exactly the right portions in the bowl", asy
   await expect(bowl).toHaveAttribute("data-landed-count", "4");
   await tap(p, "Remove one Flour");
   await expect(bowl).toHaveAttribute("data-landed-count", "3");
+});
+
+test("a new discovery earns badges, survives reload and can be compared and replayed", async ({
+  page: p,
+}) => {
+  await p.emulateMedia({ reducedMotion: "reduce" });
+  await p.setViewportSize({ width: 1024, height: 768 });
+  await tap(p, "Bake!");
+  await tap(p, "Trophy Shelf");
+  await expect(p.locator(".award.earned")).toHaveCount(0);
+  await tap(p, "Kitchen");
+  await tap(p, "Recipe book");
+  await tap(p, "Magical Collection");
+  await p.locator(".magic-card").nth(2).tap();
+  await expect(p.locator(".magic-note")).toContainText("Moon Flour");
+  await tap(p, "Recipe book");
+  await tap(p, "Home");
+  await tap(p, "Bake!");
+  await tap(p, "Fridge");
+  await tap(p, "Butter");
+  await tap(p, "Pantry");
+  for (const n of ["Moon Flour", "Edible Stars", "Sugar", "Salt"])
+    await tap(p, n);
+  await p.locator(".to-counter").tap();
+  for (const n of [
+    "Moon Flour",
+    "Moon Flour",
+    "Moon Flour",
+    "Butter",
+    "Butter",
+    "Edible Stars",
+    "Sugar",
+    "Salt",
+  ])
+    await tap(p, "Add " + n);
+  await p.locator(".ms-tool").tap();
+  await tap(p, "Blender");
+  await tap(p, "Tap to stir");
+  await tap(p, "Pick a pan");
+  await tap(p, "Cookie Sheet");
+  await tap(p, "Pour batter");
+  await tap(p, "Bake!");
+  await expect(p.getByText("Golden and ready")).toBeVisible({ timeout: 22000 });
+  await tap(p, "Take Out");
+  await tap(p, "Done");
+  await expect(p.locator(".show-results")).toContainText("30/30");
+  await p.locator(".show-results").tap();
+  await expect(p.locator(".prize")).toContainText("Moonlight Cookies");
+  await expect(p.locator(".new-badge")).toHaveCount(4);
+  await tap(p, "Done");
+  await p.getByLabel("Recipe name").fill("Starshine");
+  await tap(p, "Save name");
+  await expect(btn(p, "Saved!")).toBeVisible();
+  await p.reload();
+  await tap(p, "Bake!");
+  await tap(p, "Trophy Shelf");
+  await expect(p.locator(".award.earned")).toHaveCount(4);
+  await p.locator(".award").filter({ hasText: "Magic Maker" }).tap();
+  await tap(p, "Dress Up");
+  await tap(p, "Necklace: Moon");
+  await tap(p, "Done");
+  await tap(p, "Kitchen");
+  await tap(p, "Recipe book");
+  await tap(p, "Magical Collection");
+  await expect(p.locator(".magic-note")).toContainText("Starshine");
+  await tap(p, "Bake Again");
+  await expect(btn(p, "Add Moon Flour")).toContainText("0 / 3");
+  await tap(p, "Add Moon Flour");
+  await p.locator(".ms-tool").tap();
+  await tap(p, "Blender");
+  await tap(p, "Tap to stir");
+  await tap(p, "Pick a pan");
+  await tap(p, "Cookie Sheet");
+  await tap(p, "Pour batter");
+  await tap(p, "Bake!");
+  await tap(p, "Take Out");
+  await tap(p, "Done");
+  await p.locator(".show-results").tap();
+  await expect(p.locator(".prize")).toHaveCount(0);
+  await tap(p, "Compare");
+  await expect(p.locator(".changed")).toHaveCount(5);
+  await tap(p, "Why?");
+  await expect(p.locator(".ratio-bar")).toHaveCount(10);
+  await tap(p, "Bake first recipe again");
+  await expect(btn(p, "Add Edible Stars")).toContainText("0 / 1");
+});
+
+test("version one recipes earn credit without renaming old bakes or rewriting notes", async ({
+  page: p,
+}) => {
+  await p.evaluate(async () => {
+    const db = await new Promise((resolve, reject) => {
+      const req = indexedDB.open("unicorn-baking", 1);
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+    const tx = db.transaction("bakery", "readwrite");
+    tx.objectStore("bakery").put(
+      {
+        recipes: [
+          {
+            id: "old-1",
+            food: "cookies",
+            magic: true,
+            name: "Luna biscuits",
+            stage: "perfect",
+            pan: "sheet",
+            mix: { moonFlour: 3, butter: 2, sugar: 1, edibleStars: 1, salt: 1 },
+            marks: [
+              {
+                brush: 0,
+                points: [
+                  [100, 100],
+                  [200, 140],
+                ],
+              },
+            ],
+            disaster: null,
+            scores: [10, 10, 10],
+            comments: ["Yummy!", "So good!", "WOOF!"],
+            total: 30,
+          },
+        ],
+        look: { d: 1, hair: "Buns", color: "Teal" },
+        music: false,
+        effects: false,
+        reduced: true,
+      },
+      "player",
+    );
+    await new Promise((resolve, reject) => {
+      tx.oncomplete = resolve;
+      tx.onerror = reject;
+    });
+    db.close();
+  });
+  await p.reload();
+  await tap(p, "Bake!");
+  await expect(p.locator(".chef .baker-avatar")).toHaveAttribute(
+    "aria-label",
+    /Cupcake.*teal buns/,
+  );
+  await tap(p, "Trophy Shelf");
+  await expect(p.locator(".award.earned")).toHaveCount(4);
+  await tap(p, "Kitchen");
+  await tap(p, "Recipe book");
+  await expect(p.getByLabel("Recipe name")).toHaveValue("Luna biscuits");
+  await expect(p.getByText("WOOF!", { exact: true })).toBeVisible();
+  await tap(p, "Magical Collection");
+  await expect(p.locator(".found-count")).toHaveText("1 of 5 discovered");
+  await p.locator(".magic-card").nth(2).tap();
+  await expect(p.locator(".magic-note")).toContainText("Luna biscuits");
+  await tap(p, "Bake Again");
+  await expect(btn(p, "Add Edible Stars")).toContainText("0 / 1");
 });
