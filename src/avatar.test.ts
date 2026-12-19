@@ -23,8 +23,32 @@ describe('baker illustration', () => {
     expect([...b.querySelectorAll('[id]')].some(n => ids.includes(n.id))).toBe(false);
     expect(a.querySelector('.baker-lids')).toBeTruthy();
     expect(a.querySelectorAll('image').length).toBeGreaterThanOrEqual(3);
-    expect(a.querySelector('mask[id$="hair-mask"]')).toBeTruthy();
+    expect(a.querySelector('clipPath[id$="-skin"]')).toBeTruthy();
     expect(a.querySelector('clipPath[id$="front"]')).toBeTruthy();
+  });
+  it('colors every hair layer before restoring the face, with a separate outline for each style', () => {
+    const contours = new Set<string | null>();
+    for(const hair of hairStyles) for(const color of hairColors) {
+      const svg = avatar({...defaultLook, hair, color});
+      const skin = svg.querySelector('clipPath[id$="-skin"] path')!;
+      contours.add(skin.getAttribute('d'));
+      if(color==='Copper') continue;
+      const layers = svg.querySelectorAll('image[href*="faces"]');
+      const protectedFaces = [...layers].filter(image=>image.closest('g[clip-path*="-skin"]'));
+      expect(protectedFaces).toHaveLength(2);
+      for(const image of layers) expect(image.closest('g[filter], g[clip-path*="-skin"]')).toBeTruthy();
+    }
+    expect(contours.size).toBe(4);
+  });
+  it('restricts both alternative sneaker colors to the fabric on all four dresses', () => {
+    for(const d of [0,1,2,3] as const) for(const shoes of ['Purple','Gold','Pink'] as const){
+      const svg=avatar({...defaultLook,d,shoes});
+      const tint=svg.querySelector('g[clip-path*="-shoes"] g[filter*="-fabric"]');
+      if(shoes==='Purple'){expect(tint).toBeNull();continue;}
+      expect(tint).toBeTruthy();
+      expect(svg.querySelector('clipPath[id$="-shoes"] path')).toBeTruthy();
+      expect(svg.querySelector('filter[id$="-fabric"] feComposite')?.getAttribute('in2')).toBe('purple');
+    }
   });
   it('renders every dress, hairstyle, color and accessory without invalid SVG', () => {
     const looks = [

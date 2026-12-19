@@ -1,4 +1,5 @@
 import './avatar.css';
+import {facePaths, sneakers, sneakerOffsets, shoeFilter} from './baker-art';
 import facesSheet from './art/faces.png';
 import dressesSheet from './art/dresses.png';
 
@@ -82,9 +83,9 @@ export function avatar(input: Look): SVGSVGElement {
   const url = (name: string) => `url(#${id}-${name})`;
   const [cx, row] = faceCenters[hairStyles.indexOf(l.hair)], dc = dressCenters[l.d];
   const image = `<image href="${facesSheet}" width="1254" height="1254" clip-path="${url('source')}"/>`;
-  const faceSheet = () => `<svg width="720" height="615" viewBox="${cx - 360} ${row} 720 615" overflow="hidden" preserveAspectRatio="none">${image}</svg>`;
+  const faceSheet = () => `<g transform="translate(${360-cx} ${-row})">${image}</g>`;
   const headTransform = `translate(${180 - 360 * .384} ${191.4 - 460 * .384}) scale(.384)`;
-  const sourceX = cx < 600 ? 0 : 625, sourceY = row ? 625 : 0;
+  const sourceX = cx < 600 ? 0 : 635, sourceY = row ? 625 : 0;
   const filter = (name: string, h: number, s: number, b: number) => `<filter id="${id}-${name}" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="hueRotate" values="${h}"/><feColorMatrix type="saturate" values="${s}"/><feComponentTransfer><feFuncR type="linear" slope="${b}"/><feFuncG type="linear" slope="${b}"/><feFuncB type="linear" slope="${b}"/></feComponentTransfer></filter>`;
   const [h, s, b] = tint[l.color];
   const rainbowHues = [320, 18, 90, 155, 220, 275];
@@ -95,9 +96,7 @@ export function avatar(input: Look): SVGSVGElement {
   const recolor = l.color === 'Copper' ? '' : l.color === 'Rainbow'
     ? rainbowHues.map((_, i) => i === 0 ? `<g filter="${url('rain-0')}">${faceSheet()}</g>` : `<g mask="${url(`rain-mask-${i}`)}"><g filter="${url(`rain-${i}`)}">${faceSheet()}</g></g>`).join('')
     : `<g filter="${url('hair-tint')}">${faceSheet()}</g>`;
-  const shoeTint = `<filter id="${id}-shoe-tint" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0 .36 .88 1 1"/><feFuncG type="table" tableValues="0 .18 .50 .80 1"/><feFuncB type="table" tableValues="0 .08 .12 .40 1"/></feComponentTransfer></filter>`;
-  const pinkShoes = `<filter id="${id}-pink-shoes" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%"><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncR type="table" tableValues="0 .40 .90 1 1"/><feFuncG type="table" tableValues="0 .14 .36 .68 1"/><feFuncB type="table" tableValues="0 .25 .55 .83 1"/></feComponentTransfer></filter>`;
-  const head = () => `${faceSheet()}${recolor ? `<g mask="${url('hair-mask')}">${recolor}</g>` : ''}`;
+  const head = () => recolor ? `${recolor}<g clip-path="${url('skin')}">${faceSheet()}</g>` : faceSheet();
   const gold = url('gold'), pink = url('pink');
   const bandPath = 'M126 207 Q162 86 320 70 Q477 55 553 199';
   const hat = l.hat === 'None' ? '' : `<g stroke-linecap="round" stroke-linejoin="round"><path d="${bandPath}" fill="none" stroke="#783a40" stroke-width="23"/><path d="${bandPath}" fill="none" stroke="${pink}" stroke-width="16"/><path d="M151 155 Q210 80 327 75 Q440 69 505 134" fill="none" stroke="#ffd4ed" stroke-width="4"/>${l.hat === 'Unicorn' ? `<g stroke="#763a24" stroke-width="5"><path d="M220 98 Q181 71 205 15 Q243 23 266 72Z M449 72 Q474 22 513 15 Q532 63 482 98Z" fill="#fff1d8"/><path d="M217 73 Q201 50 212 29 Q237 38 250 68Z M465 68 Q483 38 506 29 Q515 53 489 76Z" fill="#f69b9c" stroke="#bc6a57" stroke-width="3"/><path d="M326 69 Q329 27 360 -28 Q382 10 392 63 Q372 82 326 69Z" fill="${gold}"/><path d="M338 40 Q362 44 379 22 M333 57 Q362 63 387 40 M350 14 Q363 18 369 6" fill="none" stroke="#ad611b" stroke-width="4"/><path d="M344 22 Q350 5 357 -5" fill="none" stroke="#fff6b5" stroke-width="4"/></g>${flower(255, 91, 24, '#ed63ae')}` : l.hat === 'Bow' ? bow(355, 72, 2.2, pink) : l.hat === 'Flowers' ? flower(290, 82, 23, '#f379b7') + flower(337, 71, 25, '#ffd27f') + flower(383, 75, 23, '#be8cef') : star(301, 80, 21, gold) + star(346, 67, 27, gold) + star(393, 75, 21, gold)}</g>`;
@@ -112,18 +111,18 @@ export function avatar(input: Look): SVGSVGElement {
     <linearGradient id="${id}-gold" x2=".25" y2="1"><stop stop-color="#fff5a5"/><stop offset=".32" stop-color="#ffc334"/><stop offset=".58" stop-color="#ffdf72"/><stop offset="1" stop-color="#d37b12"/></linearGradient>
     <linearGradient id="${id}-pink" x2=".2" y2="1"><stop stop-color="#ffb9df"/><stop offset=".48" stop-color="#ee43a6"/><stop offset="1" stop-color="#ac187a"/></linearGradient>
     <radialGradient id="${id}-lid"><stop offset=".82" stop-color="#fccba3"/><stop offset="1" stop-color="#fccba3" stop-opacity="0"/></radialGradient>
-    <clipPath id="${id}-source"><rect x="${sourceX}" y="${sourceY}" width="${sourceX ? 629 : 625}" height="${sourceY ? 629 : 625}"/></clipPath>
+    <clipPath id="${id}-source"><rect x="${sourceX}" y="${sourceY}" width="${sourceX ? 619 : 625}" height="${sourceY ? 629 : 625}"/></clipPath>
     <clipPath id="${id}-front"><path d="M0 0 H720 V365 H511 Q499 408 455 436 Q409 466 360 468 Q309 463 263 436 Q220 411 209 365 H0Z"/></clipPath>
-    <mask id="${id}-hair-mask" maskUnits="userSpaceOnUse" x="0" y="0" width="720" height="615"><rect width="720" height="615" fill="white"/><path d="M360 151 Q424 148 464 218 Q486 260 490 310 Q512 296 527 316 Q543 342 524 377 Q513 395 492 399 Q456 443 402 463 Q361 477 318 463 Q262 439 228 399 Q205 395 191 374 Q178 346 193 320 Q208 303 229 319 Q232 276 250 251 Q302 221 331 181 Q345 156 360 151Z" fill="black"/></mask>
-    ${filter('hair-tint', h, s, b)}${shoeTint}${pinkShoes}${l.color === 'Rainbow' ? rainbowDefs : ''}
-    <clipPath id="${id}-shoes"><rect x="${dc - 112}" y="604" width="224" height="113"/></clipPath>
+    <clipPath id="${id}-skin"><path d="${facePaths[l.hair]}"/></clipPath>
+    ${filter('hair-tint', h, s, b)}${shoeFilter(id,l.shoes)}${l.color === 'Rainbow' ? rainbowDefs : ''}
+    <clipPath id="${id}-shoes"><path transform="translate(${dc-121+sneakerOffsets[l.d]/2} 592) scale(.5)" d="${sneakers}"/></clipPath>
   </defs>
   <ellipse cx="180" cy="599" rx="70" ry="8" fill="#8d4254" opacity=".17"/>
   <g class="baker-float">
     <g transform="${headTransform}">${head()}</g>
     <svg x="30" y="174" width="300" height="430.2" viewBox="${dc - 250} 0 500 717" overflow="hidden" preserveAspectRatio="none">
       <image href="${dressesSheet}" width="2194" height="717"/>
-      ${l.shoes === 'Purple' ? '' : `<g clip-path="${url('shoes')}"><g filter="${url(l.shoes === 'Pink' ? 'pink-shoes' : 'shoe-tint')}"><image href="${dressesSheet}" width="2194" height="717"/></g></g>`}
+      ${l.shoes === 'Purple' ? '' : `<g clip-path="${url('shoes')}"><g filter="${url('fabric')}"><image href="${dressesSheet}" width="2194" height="717"/></g></g>`}
     </svg>
     <g transform="${headTransform}">
       <g clip-path="${url('front')}">${head()}</g>
@@ -144,8 +143,8 @@ function optionArt(key: keyof Look, value: string): string {
   }
   if (key === 'hair') {
     const n = hairStyles.indexOf(value as Look['hair']), [cx, row] = faceCenters[n];
-    const sourceX = cx < 600 ? 0 : 625, sourceY = row ? 625 : 0, clip = `ward-hair-option-${n}`;
-    return `<svg viewBox="${cx - 325} ${row ? 625 : 35} 650 ${row ? 605 : 550}" aria-hidden="true" focusable="false"><defs><clipPath id="${clip}"><rect x="${sourceX}" y="${sourceY}" width="${sourceX ? 629 : 625}" height="${sourceY ? 629 : 625}"/></clipPath></defs><image href="${facesSheet}" width="1254" height="1254" clip-path="url(#${clip})"/></svg>`;
+    const sourceX = cx < 600 ? 0 : 635, sourceY = row ? 625 : 0, clip = `ward-hair-option-${n}`;
+    return `<svg viewBox="${cx - 325} ${row ? 625 : 35} 650 ${row ? 605 : 550}" aria-hidden="true" focusable="false"><defs><clipPath id="${clip}"><rect x="${sourceX}" y="${sourceY}" width="${sourceX ? 619 : 625}" height="${sourceY ? 629 : 625}"/></clipPath></defs><image href="${facesSheet}" width="1254" height="1254" clip-path="url(#${clip})"/></svg>`;
   }
   let art = '';
   const pink = '#ef61ae', yellow = '#ffc94f';
