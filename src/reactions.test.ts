@@ -12,18 +12,34 @@ function bake(overrides: Partial<Creation> = {}): Creation {
   };
 }
 function reactions(creation: Creation, previous: Recipe[] = []) {
-  const judged = judge(creation.mix, creation.pan, creation.stage, !!creation.marks.length);
+  const judged = judge(
+    creation.mix,
+    creation.pan,
+    creation.stage,
+    !!creation.marks.length,
+  );
   return selectReactions(creation, judged, previous);
 }
 function saved(creation: Creation, comments: string[]): Recipe {
-  return { ...creation, id: "saved", scores: [10, 10, 10], total: 30, comments };
+  return {
+    ...creation,
+    id: "saved",
+    scores: [10, 10, 10],
+    total: 30,
+    comments,
+  };
 }
 
 describe("judge reactions", () => {
   it("keeps the disaster verdict and Tucker's line exact", () => {
-    const result = reactions(bake({ mix: { milk: 2 }, disaster: "Crater Cake" }));
+    const result = reactions(
+      bake({ mix: { milk: 2 }, disaster: "Crater Cake" }),
+    );
     expect(result.expressions[1]).toBe("disgust");
-    expect(result.comments.slice(1)).toEqual(["Really gross!", "More, please!"]);
+    expect(result.comments.slice(1)).toEqual([
+      "Really gross!",
+      "More, please!",
+    ]);
   });
 
   it.each(["raw", "underbaked", "rising", "overbaked", "burnt"] as const)(
@@ -31,7 +47,9 @@ describe("judge reactions", () => {
     (stage) => {
       const result = reactions(bake({ stage }));
       expect(result.expressions[1]).toBe("concern");
-      expect(result.comments[1]).toMatch(/raw|time|middle|center|bake|baking|brown|dark|crust|oven|sooner/i);
+      expect(result.comments[1]).toMatch(
+        /raw|time|middle|center|bake|baking|brown|dark|crust|oven|sooner/i,
+      );
     },
   );
 
@@ -57,21 +75,28 @@ describe("judge reactions", () => {
   });
 
   it("selects expressions from score, stage and magic, without changing scoring", () => {
-    const creation = bake({ mix: { ...hints.cake, rainbowMilk: 0 }, magic: true });
+    const creation = bake({
+      mix: { ...hints.cake, rainbowMilk: 0 },
+      magic: true,
+    });
     const judged = judge(creation.mix, creation.pan, creation.stage, false);
     const result = selectReactions(creation, judged);
     expect(result.expressions[1]).toBe("amazement");
-    expect(judged).toEqual(judge(creation.mix, creation.pan, creation.stage, false));
+    expect(judged).toEqual(
+      judge(creation.mix, creation.pan, creation.stage, false),
+    );
     expect(result.comments[2]).toBe("More, please!");
   });
 
   it("retains saved expressions and handles older recipes", () => {
     const legacy = saved(bake(), ["Mom", "Annie", "Tucker"]);
     expect(savedExpressions(legacy)).toEqual(["delight", "approval"]);
-    expect(savedExpressions({ ...legacy, expressions: ["amusement", "curiosity"] })).toEqual([
-      "amusement", "curiosity",
-    ]);
-    expect(savedExpressions({ ...legacy, disaster: "Crater Cake" })[1]).toBe("disgust");
+    expect(
+      savedExpressions({ ...legacy, expressions: ["amusement", "curiosity"] }),
+    ).toEqual(["amusement", "curiosity"]);
+    expect(savedExpressions({ ...legacy, disaster: "Crater Cake" })[1]).toBe(
+      "disgust",
+    );
   });
 });
 

@@ -46,7 +46,7 @@ const momLines: Record<MomExpression, string[]> = {
     "I can hardly wait to bake this again!",
     "What a wonderful result!",
     "That’s a real showstopper!",
-    "You’ve made the whole table sparkle!",
+    "I’m going to need a second helping!",
     "A perfect bake! I’m so proud!",
   ],
 };
@@ -97,8 +97,8 @@ const annieLines: Record<AnnieExpression, string[]> = {
     "That’s a fantastic bake!",
     "The texture is just right!",
     "I love the way this turned out!",
-    "That’s a bakery-window bake!",
-    "The balance is excellent!",
+    "Can I have this for my birthday?",
+    "I wouldn’t change a thing!",
     "Now that’s a delicious result!",
     "What a wonderful surprise!",
   ],
@@ -287,9 +287,17 @@ export function selectReactions(
     let pool = key ? advice[key] : annieLines[annie];
     if (!key && (annie === "approval" || annie === "amazement")) {
       if (bake.magic)
-        pool = [...pool, "The magical flavor is delightful!", "That magic really worked!"];
+        pool = [
+          ...pool,
+          "The magical flavor is delightful!",
+          "That magic really worked!",
+        ];
       if (bake.marks.length)
-        pool = [...pool, "The decorations look lovely!", "Those finishing touches work well!"];
+        pool = [
+          ...pool,
+          "The decorations look lovely!",
+          "Those finishing touches work well!",
+        ];
     }
     annieLine = choose(pool, previous, 1, seed >>> 3);
   }

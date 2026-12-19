@@ -6,8 +6,10 @@ let serial = 0;
 /** Separate Tucker's paws from his body so they can lift during a bite. */
 export function tuckerArt(): string {
   const id = `tucker-${++serial}`;
-  const left = "M153 635 Q181 610 220 612 Q265 612 292 640 L304 675 Q302 700 274 704 L185 704 Q156 695 150 674Z";
-  const right = "M365 643 Q388 616 426 613 Q468 614 492 639 L502 673 Q499 697 469 703 L396 704 Q369 699 364 677Z";
+  const left =
+    "M153 635 Q181 610 220 612 Q265 612 292 640 L304 675 Q302 700 274 704 L185 704 Q156 695 150 674Z";
+  const right =
+    "M365 643 Q388 616 426 613 Q468 614 492 639 L502 673 Q499 697 469 703 L396 704 Q369 699 364 677Z";
   const image = `<image href="${judgesSheet}" x="-1448" y="0" width="2172" height="724"/>`;
   return `<svg class="tucker-art" viewBox="0 0 724 724" aria-hidden="true" focusable="false">
     <defs>
@@ -92,7 +94,7 @@ export function reactionArt(
         </g>
       </g>
       <path d="M-32 1 C-29 -22 -12 -31 8 -27 C25 -23 32 -10 34 2" fill="none" stroke="#37231e" stroke-width="5.5" stroke-linecap="round"/>
-      <path d="M-28 -10 Q-38 -11 -42 -20 Q-37 -16 -29 -17 M-22 -19 Q-32 -23 -33 -30 Q-27 -23 -19 -24 M-13 -25 Q-20 -30 -20 -35 Q-15 -28 -9 -27" fill="#38231e" stroke="#38231e" stroke-width="2.3" stroke-linejoin="round"/>
+      <path transform="scale(${side === 1 ? -1 : 1} 1)" d="M-28 -10 Q-38 -11 -42 -20 Q-37 -16 -29 -17 M-22 -19 Q-32 -23 -33 -30 Q-27 -23 -19 -24 M-13 -25 Q-20 -30 -20 -35 Q-15 -28 -9 -27" fill="#38231e" stroke="#38231e" stroke-width="2.3" stroke-linejoin="round"/>
       <path d="M-25 18 Q-6 32 16 23" fill="none" stroke="#c87353" stroke-width="2.2" stroke-linecap="round"/>
     </g>`;
   };
@@ -111,17 +113,26 @@ export function reactionArt(
         <path d="M383 321 Q418 334 454 319 Q436 337 402 333Z" fill="#fff8e7"/>
         <path d="M409 346 Q424 334 440 344 Q423 354 409 346Z" fill="#f57972"/>`;
     } else {
-      art += `<path d="M397 329 Q401 312 419 312 Q437 313 441 331 Q444 354 425 365 Q404 366 398 347Z" fill="${u("lip")}"/>
-        <path d="M401 330 Q404 317 420 317 Q436 318 437 335 Q437 352 424 358 Q407 359 402 346Z" fill="${u("mouth")}" stroke="#933a2c" stroke-width="2"/>
-        <path d="M407 322 Q419 317 433 324 L431 329 Q418 326 405 329Z" fill="#fff5df"/>
-        <path d="M408 349 Q421 340 433 350 Q420 361 408 349Z" fill="#f47a72"/>`;
+      art += `<path d="M373 315 Q419 329 463 310 C454 344 442 367 420 367 Q392 366 373 315Z" fill="${u("lip")}"/>
+        <path d="M377 317 Q419 329 458 314 Q449 358 421 359 Q394 358 377 317Z" fill="${u("mouth")}" stroke="#833527" stroke-width="2"/>
+        <path d="M381 320 Q418 329 455 317 Q450 329 444 331 Q416 338 391 331Z" fill="#fff9e9"/>
+        <path d="M401 348 Q420 334 441 346 Q421 367 401 348Z" fill="#ff817b"/>
+        <path d="M408 349 L416 347" stroke="#ffc0a3" stroke-width="3" stroke-linecap="round"/>`;
     }
   } else {
     const style = expression as AnnieExpression;
-    art += skin("M286 242 Q304 231 333 236 Q365 236 381 260 Q394 296 375 321 Q347 333 315 319 Q290 310 286 283Z");
-    art += skin("M395 267 Q411 250 441 253 Q471 254 488 276 Q496 311 484 333 Q464 349 433 344 Q404 341 397 318Z");
-    art += skin("M296 213 Q306 198 330 200 Q354 200 370 218 L370 230 Q342 228 321 230 L298 232Z");
-    art += skin("M401 235 Q413 220 432 222 Q455 226 479 247 L480 266 Q460 267 442 259 L414 249Z");
+    art += skin(
+      "M286 242 Q304 231 333 236 Q365 236 381 260 Q394 296 375 321 Q347 333 315 319 Q290 310 286 283Z",
+    );
+    art += skin(
+      "M395 267 Q411 250 441 253 Q471 254 488 276 Q496 311 484 333 Q464 349 433 344 Q404 341 397 318Z",
+    );
+    art += skin(
+      "M296 213 Q306 198 330 200 Q354 200 370 218 L370 230 Q342 228 321 230 L298 232Z",
+    );
+    art += skin(
+      "M401 235 Q413 220 432 222 Q455 226 479 247 L480 266 Q460 267 442 259 L414 249Z",
+    );
     art += eye(339, 281, -5, 0, style) + eye(442, 301, 7, 1, style);
     const brows: Record<AnnieExpression, [number, number]> = {
       disgust: [8, -9],
@@ -151,12 +162,18 @@ export function reactionArt(
       art += `<path d="M341 366 Q371 331 410 362 Q393 374 369 374 Q352 372 341 366Z" fill="${u("lip")}"/>
         <path d="M345 364 Q372 338 405 360 Q390 356 374 357 Q358 356 345 364Z" fill="${u("mouth")}" stroke="#8f392f" stroke-width="2"/>
         <path d="M364 369 Q377 373 391 368" fill="none" stroke="#ffc29a" stroke-width="2.8" stroke-linecap="round"/>`;
+    } else if (style === "amazement") {
+      art += `<g transform="rotate(8 377 358)">
+        <path d="M338 340 Q377 352 414 340 Q409 382 377 385 Q350 382 338 340Z" fill="${u("lip")}"/>
+        <path d="M341 342 Q375 351 411 342 Q402 377 377 379 Q353 376 341 342Z" fill="${u("mouth")}" stroke="#72222a" stroke-width="2.4"/>
+        <path d="M345 344 Q379 352 407 344 L403 351 Q377 358 350 351Z" fill="#fffceb"/>
+        <path d="M358 368 Q377 357 397 368 Q377 387 358 368Z" fill="#ff787a"/>
+      </g>`;
     } else {
-      const small = style === "curiosity";
-      art += `<ellipse cx="377" cy="358" rx="${small ? 13 : 21}" ry="${small ? 16 : 25}" fill="${u("lip")}"/>
-        <ellipse cx="377" cy="357" rx="${small ? 9 : 16}" ry="${small ? 11 : 19}" fill="${u("mouth")}" stroke="#973f32" stroke-width="2"/>
-        <path d="M${small ? 371 : 366} 349 Q377 344 ${small ? 384 : 389} 349 L${small ? 382 : 387} 353 Q377 351 ${small ? 372 : 367} 353Z" fill="#fff2df"/>
-        <ellipse cx="378" cy="${small ? 363 : 369}" rx="${small ? 5 : 10}" ry="4" fill="#f47c74"/>`;
+      art += `<ellipse cx="377" cy="358" rx="13" ry="16" fill="${u("lip")}"/>
+        <ellipse cx="377" cy="357" rx="9" ry="11" fill="${u("mouth")}" stroke="#973f32" stroke-width="2"/>
+        <path d="M371 349 Q377 344 384 349 L382 353 Q377 351 372 353Z" fill="#fff2df"/>
+        <ellipse cx="378" cy="363" rx="5" ry="4" fill="#f47c74"/>`;
     }
   }
   return `<svg class="reaction-art" viewBox="0 0 724 724" aria-hidden="true" focusable="false">${defs}${art}</svg>`;
