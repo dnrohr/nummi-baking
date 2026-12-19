@@ -77,11 +77,27 @@ describe("mixing station", () => {
     expect(batch.mix.flour).toBe(2);
     click("Undo");
     expect(batch.mix.flour).toBe(1);
-    click("Remove one Eggs");
+    click("Remove one Egg");
     expect(batch.mix.eggs).toBeUndefined();
     click("Undo");
     expect(batch.mix.eggs).toBe(1);
     expect(sound).toHaveBeenCalledWith("pop");
+  });
+
+  it("labels single eggs correctly as the player adds and removes measures", () => {
+    const batch = fresh();
+    batch.selected = ["eggs", "dragonEggs"];
+    cleanup = counter(root, batch, go, sound);
+    for (const egg of ["Egg", "Dragon Egg"]) {
+      click("Add " + egg + "s");
+      const labels = () =>
+        [...root.querySelectorAll(".ms-row-name")].map((el) => el.textContent);
+      expect(labels()).toContain("1 " + egg);
+      click("Add one " + egg);
+      expect(labels()).toContain("2 " + egg + "s");
+      click("Remove one " + egg);
+      expect(labels()).toContain("1 " + egg);
+    }
   });
 
   it("offers a keyboard-friendly stir, tool selection and pan navigation", () => {

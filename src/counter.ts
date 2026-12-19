@@ -840,17 +840,22 @@ export function counter(
       const row = node("div", "ms-row"),
         icon = node("span", "ms-row-icon");
       icon.append(ingredient(id));
+      const name = title(id);
+      const single =
+        measures[id] === "egg" ? name.replace(/Eggs$/, "Egg") : name;
       const label = node(
         "span",
         "ms-row-name",
-        (target ? count + "/" + target : String(count)) + " " + title(id),
+        target
+          ? `${count}/${target} ${target === 1 ? single : name}`
+          : `${count} ${count === 1 ? single : name}`,
       );
       label.title = measures[id] || "scoop";
       const minus = button("−", "ms-action", () => change(id, -1));
       minus.disabled = !count;
-      minus.setAttribute("aria-label", "Remove one " + title(id));
+      minus.setAttribute("aria-label", "Remove one " + single);
       const plus = button("+", "ms-action", () => change(id, 1, true, icon));
-      plus.setAttribute("aria-label", "Add one " + title(id));
+      plus.setAttribute("aria-label", "Add one " + single);
       row.append(icon, label, minus, plus);
       rows.append(row);
     }
