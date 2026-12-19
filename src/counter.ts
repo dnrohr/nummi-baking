@@ -1,6 +1,15 @@
 import counterImage from "../art/counter.png";
 import { analyze, measures } from "./engine";
 import { ingredient, title } from "./ingredients";
+import {
+  drawContents,
+  drawFlight,
+  flightProgress,
+  hasLanded,
+  type Flight,
+  type Point,
+  type Portion,
+} from "./counter-ingredients";
 import type { Batch } from "./state";
 
 const tools = ["Whisk", "Mixer", "Wooden Spoon", "Spatula", "Blender"];
@@ -21,11 +30,7 @@ const enchanted = new Set([
   "edibleStars",
   "pixieDust",
 ]);
-const eggIds = new Set(["eggs", "dragonEggs"]);
 const milkIds = new Set(["milk", "rainbowMilk", "cream", "yogurt"]);
-const flourIds = new Set(["flour", "moonFlour"]);
-const butterIds = new Set(["butter", "fairyButter"]);
-const wormIds = new Set(["gummyWorms"]);
 
 const styles = `
 .mix-station { background-position:center; background-size:100% 100%; color:#60204e; }
@@ -69,6 +74,7 @@ const styles = `
 .mix-station .ms-bowl { position:absolute; left:35.5%; top:29.5%; width:29%; height:24%; border:0; background:transparent; border-radius:50%; touch-action:none; cursor:grab; }
 .mix-station .ms-bowl:active { cursor:grabbing; }
 .mix-station .ms-canvas { position:absolute; left:32%; top:18%; width:35%; height:38%; pointer-events:none; }
+.mix-station .ms-flight { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .mix-station .ms-status { position:absolute; left:34%; top:71%; width:32%; text-align:center; align-items:center; }
 .mix-station .ms-progress { background:#e4bddb; border:.12cqw solid #99476b; border-radius:2cqw; width:94%; height:.9cqw; overflow:hidden; }
 .mix-station .ms-progress > i { display:block; width:0; height:100%; background:linear-gradient(90deg,#ff69a9,#ffd355,#4fe0b8); border-radius:inherit; }
@@ -126,10 +132,6 @@ export function stirDelta(from: number, to: number): number {
   return Math.abs(delta);
 }
 
-interface Drop {
-  id: string;
-  start: number;
-}
 const tau = Math.PI * 2;
 const cx = 278,
   cy = 197,
@@ -154,230 +156,48 @@ function ellipse(
     ctx.stroke();
   }
 }
-function star(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  size: number,
-  color: string,
-) {
-  ctx.beginPath();
-  for (let i = 0; i < 8; i++) {
-    const t = (i * Math.PI) / 4,
-      r = i % 2 ? size * 0.32 : size;
-    const a = x + Math.cos(t) * r,
-      b = y + Math.sin(t) * r;
-    if (!i) ctx.moveTo(a, b);
-    else ctx.lineTo(a, b);
+
+// Keep the visual history with the batch when the player visits another room.
+const visualBatches = new WeakMap<Batch, Portion[]>();
+function portionsFor(batch: Batch): Portion[] {
+  let portions = visualBatches.get(batch);
+  if (!portions) {
+    portions = [];
+    visualBatches.set(batch, portions);
   }
-  ctx.closePath();
-  ctx.fillStyle = color;
-  ctx.fill();
-}
-function worm(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  phase: number,
-  color: string,
-) {
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  ctx.moveTo(x - 25, y);
-  ctx.bezierCurveTo(
-    x - 12,
-    y - 20 * Math.cos(phase),
-    x + 5,
-    y + 20 * Math.cos(phase),
-    x + 25,
-    y,
-  );
-  ctx.strokeStyle = "#7a3266";
-  ctx.lineWidth = 14;
-  ctx.stroke();
-  ctx.strokeStyle = color;
-  ctx.lineWidth = 10;
-  ctx.stroke();
-  ctx.strokeStyle = "#ffedb4";
-  ctx.lineWidth = 2;
-  for (let j = -1; j <= 1; j++) {
-    ctx.beginPath();
-    ctx.moveTo(x + j * 11 - 2, y - 5);
-    ctx.lineTo(x + j * 11 + 2, y + 5);
-    ctx.stroke();
+  const counts = new Map<string, number>();
+  for (let i = portions.length - 1; i >= 0; i--) {
+    const p = portions[i],
+      count = (counts.get(p.id) || 0) + 1;
+    counts.set(p.id, count);
+    if (count > (batch.mix[p.id] || 0)) portions.splice(i, 1);
   }
-}
-function butter(ctx: CanvasRenderingContext2D, x: number, y: number, size = 1) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(size, size);
-  ctx.beginPath();
-  ctx.moveTo(-26, -7);
-  ctx.lineTo(12, -16);
-  ctx.lineTo(30, -5);
-  ctx.lineTo(30, 10);
-  ctx.lineTo(-8, 19);
-  ctx.lineTo(-26, 7);
-  ctx.closePath();
-  ctx.fillStyle = "#ffce51";
-  ctx.fill();
-  ctx.strokeStyle = "#a36b24";
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-26, -7);
-  ctx.lineTo(-8, 5);
-  ctx.lineTo(30, -5);
-  ctx.lineTo(12, -16);
-  ctx.closePath();
-  ctx.fillStyle = "#fff093";
-  ctx.fill();
-  ctx.stroke();
-  ctx.restore();
-}
-function shell(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  side: number,
-) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.scale(side, 1);
-  ctx.beginPath();
-  ctx.moveTo(0, -19);
-  ctx.bezierCurveTo(-18, -21, -27, 7, -17, 17);
-  ctx.lineTo(-9, 9);
-  ctx.lineTo(-3, 18);
-  ctx.lineTo(3, 7);
-  ctx.lineTo(10, 13);
-  ctx.bezierCurveTo(14, 1, 10, -15, 0, -19);
-  ctx.closePath();
-  ctx.fillStyle = "#fff0da";
-  ctx.fill();
-  ctx.strokeStyle = "#a66b56";
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
-}
-function mound(ctx: CanvasRenderingContext2D, x: number, y: number) {
-  ctx.beginPath();
-  ctx.moveTo(x - 27, y + 5);
-  ctx.bezierCurveTo(x - 20, y - 1, x - 11, y - 18, x, y - 15);
-  ctx.bezierCurveTo(x + 9, y - 18, x + 18, y - 2, x + 27, y + 5);
-  ctx.quadraticCurveTo(x, y + 17, x - 27, y + 5);
-  ctx.fillStyle = "#fff2d4";
-  ctx.fill();
-  ctx.strokeStyle = "#e1c694";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-  ellipse(ctx, x - 5, y - 6, 10, 4, "#fff9e8");
-}
-function jug(
-  ctx: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  magic: boolean,
-) {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(-0.75);
-  ctx.beginPath();
-  ctx.ellipse(24, -1, 12, 19, 0, 0, tau);
-  ctx.strokeStyle = "#704878";
-  ctx.lineWidth = 7;
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(-23, -24);
-  ctx.lineTo(17, -24);
-  ctx.lineTo(20, 14);
-  ctx.quadraticCurveTo(0, 29, -20, 15);
-  ctx.lineTo(-24, -9);
-  ctx.lineTo(-33, -20);
-  ctx.closePath();
-  ctx.fillStyle = magic ? "#d7baff" : "#e1f7fc";
-  ctx.fill();
-  ctx.strokeStyle = "#704878";
-  ctx.lineWidth = 2.5;
-  ctx.stroke();
-  ctx.restore();
+  counts.clear();
+  for (const p of portions) counts.set(p.id, (counts.get(p.id) || 0) + 1);
+  let slot = portions.reduce((n, p) => Math.max(n, p.slot + 1), 0);
+  for (const [id, quantity] of Object.entries(batch.mix)) {
+    for (let i = counts.get(id) || 0; i < quantity; i++) {
+      const blend = Math.max(0, Math.min(1, batch.progress / 100));
+      portions.push({ id, slot: slot++, blend, target: blend });
+    }
+  }
+  return portions;
 }
 
-function drawDrop(ctx: CanvasRenderingContext2D, id: string, age: number) {
-  const t = Math.min(1, age / 1050);
-  const fall = Math.min(1, Math.max(0, (t - 0.18) / 0.64));
-  const y = 27 + fall * fall * 145;
-  const magic = enchanted.has(id);
-  if (eggIds.has(id)) {
-    if (t < 0.25)
-      ellipse(ctx, cx, 37, 17, 23, magic ? "#bca3ff" : "#f9d5a0", "#946145");
-    else {
-      shell(ctx, cx - 27, 30, 1);
-      shell(ctx, cx + 27, 30, -1);
-      if (fall < 1) {
-        ellipse(ctx, cx, y + 12, 12, 18, "#fff5c9");
-        ellipse(ctx, cx, y + 13, 8, 10, "#ffb329");
-      }
-    }
-  } else if (milkIds.has(id)) {
-    jug(ctx, cx + 10, 37, magic);
-    ctx.beginPath();
-    ctx.moveTo(cx - 16, 38);
-    ctx.quadraticCurveTo(cx - 32, 65, cx - 15, 67 + fall * 110);
-    ctx.strokeStyle = magic ? "#d2a5ff" : "#f8f5e6";
-    ctx.lineWidth = 11;
-    ctx.lineCap = "round";
-    ctx.stroke();
-  } else if (butterIds.has(id)) {
-    butter(ctx, cx, y, 1.15);
-  } else if (wormIds.has(id)) {
-    worm(ctx, cx, y, t * 13, "#fa638c");
-  } else if (
-    flourIds.has(id) ||
-    ["sugar", "salt", "bakingPowder", "bakingSoda", "yeast"].includes(id)
-  ) {
-    for (let i = 0; i < 38; i++) {
-      const x = cx + Math.sin(i * 12.7) * (16 + fall * 45);
-      const py = y + Math.cos(i * 4.1) * 18 + (i % 5) * 4;
-      ellipse(
-        ctx,
-        x,
-        py,
-        2 + (i % 4),
-        2 + (i % 3),
-        i % 3 ? "#fff4d5" : "#eacda0",
-      );
-    }
-  } else {
-    for (let i = 0; i < 9; i++) {
-      const x = cx + Math.sin(i * 4.7) * (20 + fall * 35),
-        py = y + Math.cos(i * 2.1) * 17;
-      if (magic) star(ctx, x, py, 5 + (i % 4), i % 2 ? "#fff38a" : "#e1a9ff");
-      else
-        ellipse(
-          ctx,
-          x,
-          py,
-          5,
-          5,
-          ["#ef6ca8", "#81d9d5", "#ffc856"][i % 3],
-          "#a25470",
-        );
-    }
-  }
-  if (magic)
-    for (let i = 0; i < 8; i++) {
-      star(
-        ctx,
-        cx + Math.sin(i * 5.1 + t * 3) * (34 + t * 48),
-        55 + i * 15,
-        4 + (i % 3) * 2,
-        "#fff48d",
-      );
-    }
+function sourcePoint(root: HTMLElement, source?: HTMLElement): Point {
+  const a = root.getBoundingClientRect(),
+    b = source?.getBoundingClientRect();
+  if (!a.width || !a.height || !b?.width || !b.height)
+    return { x: 165, y: 220 };
+  const x = b.left + b.width / 2,
+    y = b.top + b.height / 2;
+  if (x < a.left || x > a.right || y < a.top || y > a.bottom)
+    return { x: 165, y: 220 };
+  return {
+    x: ((x - a.left) / a.width) * 1280,
+    y: ((y - a.top) / a.height) * 720,
+  };
 }
-
 interface ToolMotion {
   angle: number;
   start: number;
@@ -698,144 +518,12 @@ function drawMixingTool(
 function drawBowl(
   ctx: CanvasRenderingContext2D,
   batch: Batch,
+  portions: readonly Portion[],
   now: number,
-  drops: Drop[],
   tool: { angle: number; opacity: number } | null,
 ) {
   ctx.clearRect(0, 0, 540, 320);
-  const entries = Object.entries(batch.mix).filter(([, v]) => v > 0);
-  const total = entries.reduce((sum, [, v]) => sum + v, 0);
-  if (total) {
-    const result = analyze(batch.mix, batch.pan);
-    const p = Math.max(0, Math.min(1, batch.progress / 100));
-    ctx.save();
-    ctx.beginPath();
-    ctx.ellipse(cx, cy, rx, ry, 0, 0, tau);
-    ctx.clip();
-    // The batter spreads out and smooths as the spoon moves.
-    const colors: Record<string, [string, string]> = {
-      bread: ["#f0d79b", "#c89457"],
-      cookies: ["#f8d695", "#cf9255"],
-      cake: ["#ffec9c", "#e7a856"],
-      cupcakes: ["#ffec9c", "#e7a856"],
-      muffins: ["#efd29b", "#d29d65"],
-    };
-    const [light, dark] = colors[result.food];
-    const spread = 0.57 + 0.43 * p;
-    const gradient = ctx.createRadialGradient(cx - 45, cy - 35, 8, cx, cy, rx);
-    gradient.addColorStop(0, light);
-    gradient.addColorStop(1, dark);
-    ctx.beginPath();
-    ctx.ellipse(cx, cy + 8 * (1 - p), rx * spread, ry * spread, 0, 0, tau);
-    ctx.fillStyle = gradient;
-    ctx.fill();
-    ctx.save();
-    ctx.clip();
-    if (p < 0.88) {
-      let index = 0;
-      for (const [id, quantity] of entries) {
-        const count = Math.min(8, Math.ceil(quantity));
-        for (let i = 0; i < count; i++, index++) {
-          const a = index * 2.39996 + p * 2.5,
-            r = 0.28 + (index % 5) * 0.115;
-          const x = cx + Math.cos(a) * rx * r,
-            y = cy + Math.sin(a) * ry * r;
-          ctx.globalAlpha = Math.max(0.12, 1 - p * 0.95);
-          if (eggIds.has(id)) {
-            ellipse(ctx, x, y, 21, 11, "#fff1bf");
-            ellipse(ctx, x, y, 10, 8, "#ffb329", "#df8d1b");
-          } else if (flourIds.has(id)) mound(ctx, x, y);
-          else if (butterIds.has(id)) butter(ctx, x, y, 0.58);
-          else if (milkIds.has(id))
-            ellipse(
-              ctx,
-              x,
-              y,
-              25,
-              9,
-              id === "rainbowMilk" ? "#d8b5fa" : "#fff6d9",
-            );
-          else if (wormIds.has(id)) worm(ctx, x, y, now / 170 + i, "#f55e8b");
-          else if (enchanted.has(id)) star(ctx, x, y, 10, "#fff287");
-          else
-            ellipse(
-              ctx,
-              x,
-              y,
-              4,
-              3,
-              ["#e96f94", "#996043", "#f7f0cc"][index % 3],
-            );
-        }
-      }
-    }
-    ctx.globalAlpha = 1;
-    if (p > 0) {
-      ctx.save();
-      ctx.translate(cx, cy);
-      ctx.scale(1, ry / rx);
-      ctx.lineCap = "round";
-      ctx.strokeStyle = "#fff6cf99";
-      ctx.lineWidth = 6 + 3 * p;
-      ctx.beginPath();
-      for (let j = 0; j <= 85; j++) {
-        const a = (j / 85) * tau * 1.7 + p * 4,
-          r = (1 - j / 100) * rx * 0.86;
-        const x = Math.cos(a) * r,
-          y = Math.sin(a) * r;
-        if (!j) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-      ctx.restore();
-    }
-    if (p > 0.45 && !result.disaster) {
-      if (result.food === "cookies" || result.food === "muffins") {
-        for (let i = 0; i < 33; i++) {
-          const x = cx + Math.sin(i * 9.4) * rx * 0.83;
-          const y = cy + Math.cos(i * 5.3) * ry * 0.73;
-          ellipse(
-            ctx,
-            x,
-            y,
-            2 + (i % 3),
-            1.5 + (i % 2),
-            result.food === "cookies" ? "#ae7745" : "#ba8957",
-          );
-        }
-      } else if (result.food === "bread") {
-        ctx.strokeStyle = "#f8e7bd99";
-        ctx.lineWidth = 5;
-        ctx.lineCap = "round";
-        for (let i = -1; i <= 1; i++) {
-          ctx.beginPath();
-          ctx.moveTo(cx - 47 + i * 54, cy + 13);
-          ctx.quadraticCurveTo(
-            cx - 25 + i * 54,
-            cy - 15,
-            cx + 18 + i * 54,
-            cy - 19,
-          );
-          ctx.stroke();
-        }
-      }
-    }
-    if (result.magic)
-      for (let i = 0; i < 16; i++) {
-        const x = cx + Math.sin(i * 8.1) * rx * 0.85,
-          y = cy + Math.cos(i * 4.4) * ry * 0.78;
-        star(
-          ctx,
-          x,
-          y,
-          4 + 3 * Math.sin(now / 240 + i),
-          i % 2 ? "#fff294" : "#edbdff",
-        );
-      }
-    ctx.restore();
-    ctx.restore();
-  }
-  for (const drop of drops) drawDrop(ctx, drop.id, now - drop.start);
+  drawContents(ctx, portions, batch.pan, now);
   if (tool) drawMixingTool(ctx, batch.tool, tool.angle, now, tool.opacity);
 }
 
@@ -868,6 +556,7 @@ export function counter(
   const canvas = node("canvas", "ms-canvas");
   canvas.width = 540;
   canvas.height = 320;
+  canvas.setAttribute("aria-hidden", "true");
   frame.append(canvas);
   const ctx = canvas.getContext("2d");
   const shelves = node("section", "ms-panel");
@@ -909,9 +598,16 @@ export function counter(
   });
   next.style.pointerEvents = "auto";
   frame.append(next);
+  const flightCanvas = node("canvas", "ms-flight");
+  flightCanvas.width = 1280;
+  flightCanvas.height = 720;
+  flightCanvas.setAttribute("aria-hidden", "true");
+  frame.append(flightCanvas);
+  const flightCtx = flightCanvas.getContext("2d");
+  const portions = portionsFor(batch);
+  let lastRender = performance.now();
   let raf = 0,
-    disposed = false,
-    drops: Drop[] = [];
+    disposed = false;
   let motion: ToolMotion | null = null;
   const history: string[] = [];
   const hasMix = () => Object.values(batch.mix).some((v) => v > 0);
@@ -920,8 +616,26 @@ export function counter(
   };
   const renderCanvas = (now: number) => {
     raf = 0;
-    if (disposed || !ctx) return;
-    drops = drops.filter((d) => now - d.start < 1050);
+    if (disposed) return;
+    const dt = Math.min(50, Math.max(0, now - lastRender));
+    lastRender = now;
+    const landed: Portion[] = [],
+      flights: Flight[] = [];
+    let blending = false;
+    for (const p of portions) {
+      if (!p.flight || hasLanded(p.flight, now)) {
+        landed.push(p);
+        if (Math.abs(p.target - p.blend) > 0.005) {
+          p.blend += (p.target - p.blend) * (1 - Math.exp(-dt / 130));
+          if (Math.abs(p.target - p.blend) < 0.005) p.blend = p.target;
+          else blending = true;
+        }
+      }
+      if (p.flight) {
+        if (flightProgress(p.flight, now) < 1) flights.push(p.flight);
+        else delete p.flight;
+      }
+    }
     let tool: { angle: number; opacity: number } | null = null;
     if (motion) {
       const age = Math.max(0, now - motion.start);
@@ -936,13 +650,17 @@ export function counter(
     }
     if (tool) canvas.dataset.stirringTool = batch.tool;
     else delete canvas.dataset.stirringTool;
-    drawBowl(ctx, batch, now, drops, tool);
-    const lively =
-      (batch.mix.gummyWorms > 0 && batch.progress < 80) ||
-      Object.keys(batch.mix).some(
-        (id) => enchanted.has(id) && batch.mix[id] > 0,
-      );
-    if (drops.length || lively || motion)
+    canvas.dataset.landedCount = String(landed.length);
+    flightCanvas.dataset.activeFlights = String(flights.length);
+    if (ctx) drawBowl(ctx, batch, landed, now, tool);
+    if (flightCtx) {
+      flightCtx.clearRect(0, 0, 1280, 720);
+      for (const flight of flights) drawFlight(flightCtx, flight, now);
+    }
+    const lively = landed.some(
+      (p) => enchanted.has(p.id) || (p.blend < 0.95 && p.id === "gummyWorms"),
+    );
+    if (flights.length || blending || lively || motion)
       raf = requestAnimationFrame(renderCanvas);
   };
   const repaint = () => {
@@ -977,6 +695,8 @@ export function counter(
     }
     const before = batch.progress;
     batch.progress = Math.min(100, batch.progress + by);
+    for (const p of portions)
+      p.target = Math.max(p.target, batch.progress / 100);
     if (batch.progress >= 100) {
       sound("ding");
       announce("Mixing complete. Pick a pan when you are ready.");
@@ -985,7 +705,12 @@ export function counter(
     updateStatus();
     repaint();
   }
-  function change(id: string, by: number, remember = true) {
+  function change(
+    id: string,
+    by: number,
+    remember = true,
+    source?: HTMLElement,
+  ) {
     const old = batch.mix[id] || 0,
       value = Math.max(0, old + by);
     if (value === old) return;
@@ -995,10 +720,40 @@ export function counter(
     motion = null;
     if (remember) history.push((by > 0 ? "+" : "-") + id);
     if (by > 0) {
-      drops.push({ id, start: performance.now() });
-      drops = drops.slice(-8);
+      const origin = sourcePoint(
+        root,
+        source ??
+          shelves.querySelector<HTMLElement>(
+            `[data-ingredient="${id}"] > :first-child`,
+          ) ??
+          undefined,
+      );
+      const reduced =
+        !!root.closest(".reduced") ||
+        window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      const slot = portions.reduce((n, p) => Math.max(n, p.slot + 1), 0);
+      portions.push({
+        id,
+        slot,
+        blend: 0,
+        target: 0,
+        flight: {
+          id,
+          origin,
+          start: performance.now(),
+          duration: reduced ? 280 : 620,
+        },
+      });
       sound(enchanted.has(id) ? "sparkle" : milkIds.has(id) ? "pour" : "pop");
-    } else sound("tap");
+    } else {
+      for (let i = portions.length - 1; i >= 0; i--) {
+        if (portions[i].id === id) {
+          portions.splice(i, 1);
+          break;
+        }
+      }
+      sound("tap");
+    }
     announce(
       title(id) + (by > 0 ? " added. " : " removed. ") + "Stirring reset.",
     );
@@ -1018,6 +773,16 @@ export function counter(
     if (id) change(id, -1, false);
   }
   function renderLists() {
+    const tileScroll =
+      shelves.querySelector<HTMLElement>(".ms-tiles")?.scrollTop ?? 0;
+    const rowScroll =
+      notebook.querySelector<HTMLElement>(".ms-rows")?.scrollTop ?? 0;
+    const active = document.activeElement;
+    const focusLabel =
+      active instanceof HTMLElement &&
+      (shelves.contains(active) || notebook.contains(active))
+        ? active.getAttribute("aria-label") || active.textContent
+        : null;
     shelves.replaceChildren();
     shelves.append(node("h2", "ms-heading", "Ingredients"));
     const nav = node("div", "ms-shelves");
@@ -1043,7 +808,10 @@ export function counter(
       );
     const tiles = node("div", "ms-tiles");
     for (const id of ids) {
-      const tile = button("", "ms-tile", () => change(id, 1));
+      const tile = button("", "ms-tile", () =>
+        change(id, 1, true, tile.firstElementChild as HTMLElement),
+      );
+      tile.dataset.ingredient = id;
       tile.setAttribute("aria-label", "Add " + title(id));
       tile.append(ingredient(id), node("span", "", title(id)));
       if (batch.guide?.[id])
@@ -1081,7 +849,7 @@ export function counter(
       const minus = button("−", "ms-action", () => change(id, -1));
       minus.disabled = !count;
       minus.setAttribute("aria-label", "Remove one " + title(id));
-      const plus = button("+", "ms-action", () => change(id, 1));
+      const plus = button("+", "ms-action", () => change(id, 1, true, icon));
       plus.setAttribute("aria-label", "Add one " + title(id));
       row.append(icon, label, minus, plus);
       rows.append(row);
@@ -1098,6 +866,20 @@ export function counter(
       }),
     );
     notebook.append(controls);
+    tiles.scrollTop = tileScroll;
+    rows.scrollTop = rowScroll;
+    if (focusLabel) {
+      const controls = [
+        ...shelves.querySelectorAll<HTMLButtonElement>("button"),
+        ...notebook.querySelectorAll<HTMLButtonElement>("button"),
+      ];
+      const replacement = controls.find(
+        (b) =>
+          !b.disabled &&
+          (b.getAttribute("aria-label") || b.textContent) === focusLabel,
+      );
+      replacement?.focus({ preventScroll: true });
+    }
   }
   let pointer: number | null = null,
     lastAngle = 0,
@@ -1166,6 +948,11 @@ export function counter(
   repaint();
   return () => {
     disposed = true;
+    for (const p of portions) {
+      delete p.flight;
+      // The visible transition ends when the player leaves the counter.
+      p.blend = p.target;
+    }
     if (raf) cancelAnimationFrame(raf);
     frame.remove();
     style.remove();

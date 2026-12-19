@@ -3,6 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { counter, stirDelta } from "./counter";
 import { fresh } from "./state";
 import { hints, measures } from "./engine";
+import {
+  drawContents,
+  hasLanded,
+  type Flight,
+  type Portion,
+} from "./counter-ingredients";
 
 let root: HTMLElement;
 let cleanup: (() => void) | undefined;
@@ -121,7 +127,7 @@ describe("mixing station", () => {
       {},
       {
         get: (target, key) =>
-          key === "createRadialGradient"
+          key === "createRadialGradient" || key === "createLinearGradient"
             ? () => gradient
             : (Reflect.get(target, key) ?? vi.fn()),
         set: (target, key, value) => Reflect.set(target, key, value),
@@ -152,6 +158,125 @@ describe("mixing station", () => {
     batch.progress = 90;
     if (frames.length > 1)
       expect(() => frames[1](performance.now() + 500)).not.toThrow();
+  });
+
+  it("keeps each measure out of the bowl until it lands, and cancels undone flights", () => {
+    vi.spyOn(performance, "now").mockReturnValue(1000);
+    const gradient = { addColorStop: vi.fn() };
+    const ctx = new Proxy(
+      {},
+      {
+        get: (target, key) =>
+          key === "createRadialGradient" || key === "createLinearGradient"
+            ? () => gradient
+            : (Reflect.get(target, key) ?? vi.fn()),
+        set: (target, key, value) => Reflect.set(target, key, value),
+      },
+    ) as CanvasRenderingContext2D;
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(ctx);
+    const batch = fresh();
+    batch.selected = ["flour", "eggs"];
+    cleanup = counter(root, batch, go, sound);
+    click("Add Flour");
+    click("Add Eggs");
+    click("Add Flour");
+    expect(batch.mix).toEqual({ flour: 2, eggs: 1 });
+    click("Undo");
+    expect(batch.mix).toEqual({ flour: 1, eggs: 1 });
+    frames.shift()!(1200);
+    const bowl = root.querySelector<HTMLCanvasElement>(".ms-canvas")!;
+    const flight = root.querySelector<HTMLCanvasElement>(".ms-flight")!;
+    expect(bowl.dataset.landedCount).toBe("0");
+    expect(flight.dataset.activeFlights).toBe("2");
+    frames.shift()!(1496);
+    expect(bowl.dataset.landedCount).toBe("2");
+    frames.shift()!(1620);
+    expect(flight.dataset.activeFlights).toBe("0");
+  });
+
+  it("blends progressively when stirring during a pour", () => {
+    vi.spyOn(performance, "now").mockReturnValue(1000);
+    const gradient = { addColorStop: vi.fn() };
+    const radial = vi.fn(() => gradient);
+    const ctx = new Proxy(
+      {},
+      {
+        get: (target, key) =>
+          key === "createRadialGradient"
+            ? radial
+            : key === "createLinearGradient"
+              ? () => gradient
+              : (Reflect.get(target, key) ?? vi.fn()),
+        set: (target, key, value) => Reflect.set(target, key, value),
+      },
+    ) as CanvasRenderingContext2D;
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockReturnValue(ctx);
+    const batch = fresh();
+    batch.selected = ["flour"];
+    cleanup = counter(root, batch, go, sound);
+    click("Add Flour");
+    click("Tap to stir");
+    expect(batch.progress).toBe(25);
+    frames.shift()!(1200);
+    expect(radial).not.toHaveBeenCalled();
+    frames.shift()!(1500);
+    expect(radial).toHaveBeenCalled();
+    expect(frames.length).toBeGreaterThan(0);
+  });
+
+  it("shows a later measure even after six earlier ones were blended", () => {
+    const translate = vi.fn(),
+      gradient = { addColorStop: vi.fn() };
+    const ctx = new Proxy(
+      {},
+      {
+        get: (target, key) =>
+          key === "translate"
+            ? translate
+            : key === "createRadialGradient"
+              ? () => gradient
+              : (Reflect.get(target, key) ?? vi.fn()),
+        set: (target, key, value) => Reflect.set(target, key, value),
+      },
+    ) as CanvasRenderingContext2D;
+    const portions: Portion[] = Array.from({ length: 7 }, (_, slot) => ({
+      id: "flour",
+      slot,
+      blend: slot < 6 ? 1 : 0,
+      target: slot < 6 ? 1 : 0,
+    }));
+    drawContents(ctx, portions, "round", 1000);
+    // One translation is for the blended dough, the other for the new flour.
+    expect(translate).toHaveBeenCalledTimes(2);
+  });
+
+  it("uses the same landing point for normal and short animations", () => {
+    const flight: Flight = {
+      id: "eggs",
+      start: 1000,
+      duration: 620,
+      origin: { x: 140, y: 200 },
+    };
+    expect(hasLanded(flight, 1495)).toBe(false);
+    expect(hasLanded(flight, 1496)).toBe(true);
+    const short = { ...flight, duration: 280 };
+    expect(hasLanded(short, 1223)).toBe(false);
+    expect(hasLanded(short, 1224)).toBe(true);
+  });
+
+  it("keeps shelf position and keyboard focus while adding repeatedly", () => {
+    const batch = fresh();
+    batch.selected = ["flour", "eggs", "sugar"];
+    cleanup = counter(root, batch, go, sound);
+    root.querySelector<HTMLElement>(".ms-tiles")!.scrollTop = 90;
+    root.querySelector<HTMLButtonElement>('[aria-label="Add Sugar"]')!.focus();
+    click("Add Sugar");
+    expect(root.querySelector<HTMLElement>(".ms-tiles")!.scrollTop).toBe(90);
+    expect(document.activeElement?.getAttribute("aria-label")).toBe(
+      "Add Sugar",
+    );
+    click("Add Sugar");
+    expect(batch.mix.sugar).toBe(2);
   });
 
   it("draws a distinct moving utensil for each selected tool", () => {
