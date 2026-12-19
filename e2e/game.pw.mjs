@@ -21,6 +21,10 @@ test("wardrobe and sound settings survive an offline restart", async ({
     );
   }
   await tap(p, "Hairstyle: Braids");
+  await tap(p, "Headwear: Flowers");
+  await tap(p, "Hair color: Teal");
+  await tap(p, "Bracelet: Pink");
+  await tap(p, "Shoes: Gold");
   await tap(p, "Done");
   await tap(p, "Bake!");
   await tap(p, "Pause");
@@ -32,8 +36,10 @@ test("wardrobe and sound settings survive an offline restart", async ({
   await tap(p, "Bake!");
   await expect(p.locator(".chef svg").first()).toHaveAttribute(
     "aria-label",
-    /Strawberry.*braids/,
+    /Strawberry.*teal braids/,
   );
+  await expect(p.locator(".chef .baker-headband")).toBeVisible();
+  await expect(p.locator(".chef .baker-bracelet")).toBeVisible();
   await tap(p, "Pause");
   await expect(btn(p, "Music · Off")).toBeVisible();
   await expect(btn(p, "Sound effects · Off")).toBeVisible();
@@ -122,4 +128,40 @@ test("empty counter, one measure and a disaster on a landscape phone", async ({
   }
   await p.locator(".show-results").tap();
   await expect(p.getByLabel("Recipe name")).toHaveValue("Balloon Bread");
+});
+
+test("rapid measures and undo leave exactly the right portions in the bowl", async ({
+  page: p,
+}) => {
+  await p.setViewportSize({ width: 1024, height: 768 });
+  await tap(p, "Bake!");
+  await tap(p, "Recipe hints");
+  await p.locator(".guide").filter({ hasText: "Cookies" }).tap();
+  // Dispatch the burst in one task so no frame or timer can finish a pour.
+  await p.evaluate(() => {
+    const add = (id) =>
+      document.querySelector('.ms-tile[data-ingredient="' + id + '"]').click();
+    add("flour");
+    add("butter");
+    add("flour");
+    add("sugar");
+    [...document.querySelectorAll("button")]
+      .find((b) => b.textContent === "Undo")
+      .click();
+  });
+  await expect(btn(p, "Add Sugar")).toContainText("0 / 1");
+  await expect(btn(p, "Add Flour")).toContainText("2 / 3");
+  await expect(btn(p, "Add Butter")).toContainText("1 / 2");
+  await expect(p.locator(".ms-flight")).toHaveAttribute(
+    "data-active-flights",
+    "0",
+  );
+  const bowl = p.locator("canvas[data-landed-count]");
+  await expect(bowl).toHaveAttribute("data-landed-count", "3");
+  await tap(p, "Tap to stir");
+  await tap(p, "Add one Sugar");
+  await expect(p.locator('[aria-valuenow="0"]')).toBeVisible();
+  await expect(bowl).toHaveAttribute("data-landed-count", "4");
+  await tap(p, "Remove one Flour");
+  await expect(bowl).toHaveAttribute("data-landed-count", "3");
 });

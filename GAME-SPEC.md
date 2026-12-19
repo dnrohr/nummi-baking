@@ -32,11 +32,11 @@ The highest-impact choices are **1–3** for the recipe system and **8** for the
 ![Original Unicorn Baking cover](art/home.png)
 
 - **Art.** Bright, warm kawaii bakery. Rich berry pink, teal, periwinkle, honey gold and cream. Smooth shading, tidy outlines, glossy highlights and small sparkles. Avoid neon, washed-out pastels, sketchy textures and oversized heads.
-- **The baker.** Green eyes, round glasses, wavy hair and a unicorn headband. Purple star dress by default. The cloud dress is a wardrobe choice only. Preserve the original home screen.
+- **The baker.** Green eyes, round glasses, wavy hair and a unicorn headband. Purple star dress by default. The cloud dress is a wardrobe choice only. Preserve the original home screen. Headbands follow the shape of each hairstyle, and beaded bracelets sit on the wrist in every dress. Hair color covers all locks. Sneaker colors leave socks, laces and trim untouched.
 - **Mom.** A grown-up version of the same style, happy to be here. Finds a kind thing to say even when the bake flops.
 - **Annie.** Green eyes, periwinkle-striped shirt, no overalls, name tag reading “Annie.” Honest reactions, including the unimpressed face for the worst bakes.
-- **Tucker.** Smaller than both human judges. White scruffy coat, black floppy ears and eye patches, white blaze, dark collar and “Tucker” tag. His speech bubble always reads **WOOF!** His score is always **10/10**.
-- **The table.** Every judge starts with their own identical copy of the actual creation. The food changes as they eat. Tucker always finishes down to a single crumb.
+- **Tucker.** Smaller than both human judges. White scruffy coat, black floppy ears and eye patches, white blaze, dark collar and “Tucker” tag. He barks and thinks **“More, please!”** in a cloud with three little bubbles. His score is always **10/10**. Older recipes keep their original comments.
+- **The table.** Every judge starts with their own identical copy of the actual creation. The food changes as they eat. Tucker always finishes down to a single crumb. Each judge sets a cream scorecard in a gold stand beside their plate, one at a time. A soft tap accompanies each landing. Skipping or choosing short animations shows all three scores immediately.
 
 ## One trip through the bakery
 
@@ -48,12 +48,12 @@ Each station gets its own view. **Back** means “keep my work.” **Start over*
 | [Dress Up](art/dress-up.png) and [accessories](art/hair-and-accessories.png) | Try clothes, hair, glasses, jewelry, shoes and headwear. | Every tap updates the full-size baker immediately. Done saves the whole look. Back cancels the preview. |
 | [Kitchen](art/kitchen.png) | Visit a station, check the recipe book or start mixing. | Show the saved look. A new batch starts with an empty bowl and bare worktop. |
 | [Fridge](art/fridge.png) and [pantry](art/pantry.png) | Tap ingredients to bring them to the counter. Tap again to put unused items back. | A checkmark shows selection. Selecting an ingredient adds zero measures to the bowl. |
-| [Counter](art/counter.png) and [mixing](art/mixing.png) | Tap each item once per measure. Undo a mistake. Stir in circles or use a tap control. | Animate eggs cracking and ingredients pouring. Show counts and changing batter. More ingredients require mixing again. |
+| [Counter](art/counter.png) and [mixing](art/mixing.png) | Tap each item once per measure. Undo a mistake. Stir in circles or use a tap control. | Crack eggs and tip containers over the bowl. Count every tap immediately, including rapid taps. Undo removes the corresponding measure even during a pour. Keep ingredients visible until stirring blends them into the batter. Adding more requires mixing again. |
 | [Appliances](art/appliances.png) | Choose whisk, mixer, wooden spoon, spatula or blender. | Change the visible tool and motion. Never penalize the player for choosing a favorite. |
 | [Pans](art/baking-pans.png) | Pick round, heart, loaf, sheet or muffin tin. Pour and bake. | Show empty, partly filled and filled pan. A wild mixture can overflow. |
 | [Oven](art/oven.png) | Watch through the glass. Tap Take Out when ready. | Show the actual shape rising and browning. Freeze the result at removal. |
 | [Decorate](art/decorate-heart.png) | Draw frosting, add glitter, gems or a rainbow topper. Undo, redo or skip. | Keep marks on the treat. Preserve the shape, doneness and pattern when moving to judging. |
-| [Tasting](art/judges-before.png) → [scores](art/judges-after.png) | Watch the judges take bites, react and raise their scores, or skip ahead. | Three speech bubbles, three individual scores and a total out of 30. Save exactly once, even if skipped. |
+| [Tasting](art/judges-before.png) → [scores](art/judges-after.png) | Watch the judges take bites, react and set down their scores, or skip ahead. | Two speech bubbles, Tucker’s thought cloud, three individual scores and a total out of 30. Save exactly once, even if skipped. |
 | [Recipe book](art/recipe-book.png) | Name the bake, page through old attempts or Bake Again. | Store the untouched creation, quantities, pan, stage, comments, scores and star. A replay offers the same measures as hints and starts a fresh bowl. |
 
 ## How the recipe works
@@ -111,7 +111,7 @@ The linked pictures establish the intended look. Treat each changing part as a s
 1. Start from the original home screen. Open a fresh counter. No food appears until selected. Fetch eggs, add two, undo one and come back from the pantry. One egg remains.
 2. Bake each table recipe twice, once doubled. The family stays the same. Switch only the cake pan to a tin and get cupcakes. Swap flour for moon flour and see magic.
 3. Take one batch out early, one golden and one burnt. Check the three distinct pictures, Annie’s advice and the saved book entries. Pause halfway through and verify no baking time passes.
-4. Make a flourless disaster. Annie says “Really gross!” Mom encourages, Tucker says “WOOF!” and one crumb remains. The player can name it and retry.
+4. Make a flourless disaster. Annie says “Really gross!” Mom encourages, Tucker thinks “More, please!” and one crumb remains. The player can name it and retry.
 5. Complete a golden recipe without decoration. Verify 30/30, first-time unlock, subsequent stars and no duplicate rewards or recipes after skipping. Reload and check names, looks and scores.
 6. Run the four visual checks above at tablet and desktop sizes, then complete a touch-only round with sound off. Test offline after the first full load. Verify previous prototype recipes remain readable.
 
