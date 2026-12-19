@@ -112,7 +112,14 @@ test("empty counter, one measure and a disaster on a landscape phone", async ({
   await expect(p.getByText("Really gross!")).toBeVisible();
   await expect(p.getByText("More, please!")).toBeVisible();
   await expect(p.locator(".guest-2 .thought-dot")).toHaveCount(3);
-  await expect(p.locator(".guest-2 .paddle")).toHaveText("10/10");
+  await expect(p.locator(".guest-2 .score-stand text")).toHaveText("10/10");
+  await expect(p.locator(".score-stand")).toHaveCount(3);
+  await expect(p.locator(".tasting")).toHaveClass(/instant/);
+  for (let i = 0; i < 3; i++) {
+    const dish = await p.locator(`.guest-${i} .dish`).boundingBox();
+    const stand = await p.locator(`.guest-${i} .score-stand`).boundingBox();
+    expect(stand.x).toBeGreaterThanOrEqual(dish.x + dish.width);
+  }
   await p.locator(".show-results").tap();
   await expect(p.getByLabel("Recipe name")).toHaveValue("Balloon Bread");
 });

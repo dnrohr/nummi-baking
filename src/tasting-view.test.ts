@@ -8,11 +8,13 @@ afterEach(() => {
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.clearAllMocks();
+  vi.unstubAllGlobals();
 });
-it.each(["skip", "normal", "short"])(
+it.each(["skip", "normal", "short", "system"])(
   "serves one decorated drawing three times and reveals the same verdict in %s mode",
   (mode) => {
     vi.useFakeTimers();
+    if (mode === "system") vi.stubGlobal("matchMedia", () => ({ matches: true }));
     const ctx = {
       drawImage: vi.fn(),
       save: vi.fn(),
@@ -33,6 +35,10 @@ it.each(["skip", "normal", "short"])(
       sound = vi.fn();
     const recipe = record(toPan({ ...fresh(), pan: "loaf", mix: { milk: 2 } }));
     const stop = tasting(root, recipe, done, sound, mode === "short");
+    expect(root.querySelectorAll(".score-stand")).toHaveLength(3);
+    expect(Array.from(root.querySelectorAll<HTMLElement>(".score-stand")).map(
+      stand => stand.style.getPropertyValue("--arrival"),
+    )).toEqual(["0ms", "220ms", "440ms"]);
     expect(paint).toHaveBeenCalledTimes(1);
     expect(root.querySelectorAll(".guest canvas")).toHaveLength(3);
     expect(
@@ -49,6 +55,13 @@ it.each(["skip", "normal", "short"])(
     expect(root.querySelectorAll(".guest-2 .thought-dot")).toHaveLength(3);
     expect(sound).toHaveBeenCalledWith("bark");
     expect(recipe.scores[2]).toBe(10);
+    expect(root.querySelector(".tasting")?.classList.contains("instant")).toBe(mode !== "normal");
+    if (mode === "normal") {
+      vi.advanceTimersByTime(900);
+      expect(sound.mock.calls.filter(([kind]) => kind === "tap")).toHaveLength(3);
+    } else {
+      expect(sound.mock.calls.filter(([kind]) => kind === "tap")).toHaveLength(0);
+    }
     expect(root.querySelector(".verdict")?.textContent).toMatch(/flour/);
     expect(button.textContent).toContain(recipe.total + "/30");
     expect(done).not.toHaveBeenCalled();
