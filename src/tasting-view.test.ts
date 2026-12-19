@@ -3,6 +3,19 @@ import { afterEach, expect, it, vi } from "vitest";
 import { record, tasting } from "./tasting";
 import { fresh, toPan } from "./state";
 import { paint } from "./decorate";
+// The detailed masks and crumb count are tested against a drawing context in bites.test.ts.
+vi.mock("./bites", () => ({
+  plate: vi.fn(
+    (
+      ctx: CanvasRenderingContext2D,
+      original: HTMLCanvasElement,
+      fraction: number,
+    ) => {
+      if (fraction < 1) ctx.drawImage(original, 0, 0);
+    },
+  ),
+}));
+import { plate } from "./bites";
 vi.mock("./decorate", () => ({ paint: vi.fn() }));
 afterEach(() => {
   vi.useRealTimers();
@@ -14,7 +27,8 @@ it.each(["skip", "normal", "short", "system"])(
   "serves one decorated drawing three times and reveals the same verdict in %s mode",
   (mode) => {
     vi.useFakeTimers();
-    if (mode === "system") vi.stubGlobal("matchMedia", () => ({ matches: true }));
+    if (mode === "system")
+      vi.stubGlobal("matchMedia", () => ({ matches: true }));
     const ctx = {
       drawImage: vi.fn(),
       save: vi.fn(),
@@ -36,10 +50,19 @@ it.each(["skip", "normal", "short", "system"])(
     const recipe = record(toPan({ ...fresh(), pan: "loaf", mix: { milk: 2 } }));
     const stop = tasting(root, recipe, done, sound, mode === "short");
     expect(root.querySelectorAll(".score-stand")).toHaveLength(3);
-    expect(Array.from(root.querySelectorAll<HTMLElement>(".score-stand")).map(
-      stand => stand.style.getPropertyValue("--arrival"),
-    )).toEqual(["0ms", "220ms", "440ms"]);
+    expect(
+      Array.from(root.querySelectorAll<HTMLElement>(".score-stand")).map(
+        (stand) => stand.style.getPropertyValue("--arrival"),
+      ),
+    ).toEqual(["0ms", "220ms", "440ms"]);
     expect(paint).toHaveBeenCalledTimes(1);
+    expect(plate).toHaveBeenCalledWith(
+      ctx,
+      expect.any(HTMLCanvasElement),
+      0,
+      true,
+      recipe,
+    );
     expect(root.querySelectorAll(".guest canvas")).toHaveLength(3);
     expect(
       new Set(ctx.drawImage.mock.calls.slice(0, 3).map((args) => args[0])).size,
@@ -51,16 +74,31 @@ it.each(["skip", "normal", "short", "system"])(
     expect(root.querySelector(".guest-1 .bubble")?.textContent).toBe(
       "Really gross!",
     );
-    expect(root.querySelector(".guest-2 .tucker-words")?.textContent).toBe("More, please!");
+    expect(root.querySelector(".guest-2 .tucker-words")?.textContent).toBe(
+      "More, please!",
+    );
     expect(root.querySelectorAll(".guest-2 .thought-dot")).toHaveLength(3);
     expect(sound).toHaveBeenCalledWith("bark");
     expect(recipe.scores[2]).toBe(10);
-    expect(root.querySelector(".tasting")?.classList.contains("instant")).toBe(mode !== "normal");
+    expect(plate).toHaveBeenCalledWith(
+      ctx,
+      expect.any(HTMLCanvasElement),
+      1,
+      true,
+      recipe,
+    );
+    expect(root.querySelector(".tasting")?.classList.contains("instant")).toBe(
+      mode !== "normal",
+    );
     if (mode === "normal") {
       vi.advanceTimersByTime(900);
-      expect(sound.mock.calls.filter(([kind]) => kind === "tap")).toHaveLength(3);
+      expect(sound.mock.calls.filter(([kind]) => kind === "tap")).toHaveLength(
+        3,
+      );
     } else {
-      expect(sound.mock.calls.filter(([kind]) => kind === "tap")).toHaveLength(0);
+      expect(sound.mock.calls.filter(([kind]) => kind === "tap")).toHaveLength(
+        0,
+      );
     }
     expect(root.querySelector(".verdict")?.textContent).toMatch(/flour/);
     expect(button.textContent).toContain(recipe.total + "/30");

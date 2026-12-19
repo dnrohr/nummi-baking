@@ -33,7 +33,8 @@ export function collectionView(
   const shelf = el("div", "magic-shelf");
   const detail = el("section", "magic-note");
   detail.setAttribute("aria-live", "polite");
-  const latest = recipes.find((r) => r.discovery)?.discovery;
+  const latest =
+    recipes.find((r) => r.discovery)?.discovery ?? found.keys().next().value;
   const cards = secrets.map((secret, index) => {
     const recipe = found.get(secret.id);
     const item = button("", "magic-card" + (recipe ? "" : " mystery"), () =>
@@ -50,7 +51,8 @@ export function collectionView(
       marks: [],
       discovery: secret.id,
     };
-    const art = picture(shape);
+    // Show the collectible art even if the first successful bake predates this update.
+    const art = picture({ ...shape, discovery: secret.id });
     art.setAttribute("aria-hidden", "true");
     item.append(
       art,

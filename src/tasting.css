@@ -197,6 +197,9 @@
   left: 4.5%;
   pointer-events: none;
 }
+.tasting[data-food="cake"] .guest canvas {
+  bottom: 14.7%;
+}
 .guest .bubble {
   position: absolute;
   top: 2.3%;

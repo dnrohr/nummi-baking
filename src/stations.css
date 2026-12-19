@@ -13,23 +13,16 @@
 .prize:after {
   content: "✦";
   position: absolute;
-  top: 35%;
-  left: 75%;
+  top: 25%;
+  left: 3%;
   pointer-events: none;
-  font-size: 4cqw;
+  font-size: 3cqw;
   color: #fffbc9;
-  text-shadow:
-    0 0 1cqw #ffa600,
-    12cqw 10cqw #fff18e,
-    -18cqw 0 #fff18e,
-    -55cqw 4cqw #fffce1;
+  text-shadow: 0 0 1cqw #ffa600, 91cqw 15cqw #fff18e, 74cqw -11cqw #fff18e, 26cqw 35cqw #96376c;
   animation: shine 1s infinite alternate;
 }
 @keyframes shine {
-  to {
-    scale: 1.06;
-    opacity: 0.4;
-  }
+  to { opacity: 0.4; }
 }
 .kitchen,
 .cupboard,

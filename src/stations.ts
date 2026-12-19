@@ -1,7 +1,6 @@
 import home from "../art/home.png";
 import tools from "../art/appliances.png";
 import pans from "../art/baking-pans.png";
-import reward from "../art/pixie-dust.png";
 import { ingredient, ids, title } from "./ingredients";
 import { type Batch, select } from "./state";
 import { avatar, type Look } from "./avatar";
@@ -31,13 +30,8 @@ function spot(
     "left:" + x + "%;top:" + y + "%;width:" + w + "%;height:" + h + "%";
   root.append(b);
 }
-export function cover(root: HTMLElement, go: Go, prize = false) {
-  root.style.backgroundImage = 'url("' + (prize ? reward : home) + '")';
-  if (prize) {
-    spot(root, "Done", () => go("book"), 80, 82, 19, 14);
-    root.classList.add("prize");
-    return;
-  }
+export function cover(root: HTMLElement, go: Go) {
+  root.style.backgroundImage = 'url("' + home + '")';
   spot(root, "Dress Up", () => go("wardrobe"), 0, 6, 14, 24);
   spot(root, "Bake!", () => go("kitchen"), 63, 76, 36, 23);
 }
@@ -110,6 +104,7 @@ export function kitchen(root: HTMLElement, batch: Batch, look: Look, go: Go) {
   }
   stage.append(
     button("Home", () => go("home"), "sweet back"),
+    button("Trophy Shelf", () => go("trophies"), "sweet trophy-link"),
     button("Recipe book", () => go("book"), "sweet history"),
     button("Appliances", () => go("equipment"), "sweet apparatus"),
     button("Recipe hints", () => go("hints"), "sweet hint"),

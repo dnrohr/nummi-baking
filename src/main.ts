@@ -1,4 +1,6 @@
 import "./game.css";
+import { earnedIds, newPrizes, type Prizes } from "./achievements";
+import { trophyShelf, celebration } from "./trophies";
 import { loadGame } from "./storage";
 import {
   fresh,
@@ -45,6 +47,7 @@ async function play() {
   document.addEventListener("visibilitychange", () =>
     audio.pause(document.hidden || menu.open),
   );
+  let prizes: Prizes = { badges: [] };
   let batch = fresh(),
     creation: Creation,
     route = "",
@@ -70,7 +73,8 @@ async function play() {
         cover(root, go);
         break;
       case "wardrobe":
-        returnTo = previous === "kitchen" ? "kitchen" : "home";
+        returnTo =
+          previous === "kitchen" || previous === "trophies" ? previous : "home";
         wardrobe(
           root,
           profile.look,
@@ -80,10 +84,14 @@ async function play() {
             go(returnTo);
           },
           () => go(returnTo),
+          earnedIds(profile.recipes),
         );
         break;
       case "kitchen":
         kitchen(root, batch, profile.look, go);
+        break;
+      case "trophies":
+        trophyShelf(root, profile.recipes, go);
         break;
       case "book":
         bookView(
@@ -141,21 +149,22 @@ async function play() {
         cleanup = decorate(root, creation, () => go("tasting"), sound);
         break;
       case "tasting": {
-        const recipe = record(creation),
-          first = addRecipe(profile.recipes, recipe);
+        const recipe = record(creation, profile.recipes);
+        prizes = newPrizes(profile.recipes, recipe);
+        addRecipe(profile.recipes, recipe);
         save();
         batch = fresh();
         cleanup = tasting(
           root,
           recipe,
-          () => go(first ? "prize" : "book"),
+          () => go(prizes.badges.length || prizes.secret ? "prize" : "book"),
           sound,
           profile.reduced,
         );
         break;
       }
       case "prize":
-        cover(root, go, true);
+        celebration(root, prizes, profile.recipes[0], () => go("book"));
         sound("chime");
         break;
       default:
