@@ -1,0 +1,326 @@
+.sweet.trophy-link {
+  position: absolute;
+  top: 3%;
+  right: 29%;
+  background: linear-gradient(#f9edff, #d8acff);
+  box-shadow:
+    inset 0 0 0 0.22cqw #fff5d3,
+    0 0.32cqw #873d7b,
+    0 0.56cqw 0.27cqw #79371b4f;
+}
+.trophy-room,
+.celebration {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  background:
+    linear-gradient(#79345c44, #90224e52),
+    url("./art/bakery.png") center/100% 100%;
+  text-align: center;
+}
+.trophy-room:before {
+  content: "";
+  position: absolute;
+  inset: 7% 3.1% 4%;
+  z-index: -1;
+  background:
+    repeating-linear-gradient(90deg, #ffffff0d 0 1cqw, transparent 1cqw 2cqw),
+    linear-gradient(#d45878, #ff9ea1 45%, #bc475d 46%, #ff9ea1);
+  border-radius: 3cqw;
+  border: 0.32cqw solid #83373b;
+  box-shadow:
+    inset 0 0 0 0.3cqw #ffe692,
+    inset 0 0 0 0.85cqw #ed9244,
+    inset 0 0 3cqw 1cqw #752b48,
+    0 0.5cqw #ac5227;
+}
+.trophy-room .book-banner {
+  padding: 0.55cqw 4cqw;
+}
+.trophy-tally {
+  position: absolute;
+  right: 10%;
+  top: 4.5%;
+  font-size: 1.45cqw;
+  padding: 0.6cqw 1.4cqw;
+  border-radius: 2cqw;
+  color: #fff;
+  background: #7c255b;
+  border: 0.18cqw solid #ffdd92;
+}
+.badge-rack {
+  position: absolute;
+  inset: 13% 5% 20%;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.badge-rack:before,
+.badge-rack:after {
+  position: absolute;
+  content: "";
+  z-index: -1;
+  bottom: 0;
+  left: -0.4%;
+  width: 100.8%;
+  height: 1.55cqw;
+  border-radius: 1cqw;
+  border: 0.19cqw solid #89362e;
+  background: linear-gradient(#fff1a2, #ffbd58 35%, #f88934 37%, #cd5c2c);
+  box-shadow: 0 0.6cqw 1cqw #85364078;
+}
+.badge-rack:before {
+  bottom: 50%;
+}
+.award {
+  align-self: end;
+  justify-self: center;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 94%;
+  background: transparent;
+  border: 0;
+  color: #75273f;
+  gap: 0.2cqw;
+  padding: 0 0 0.65cqw;
+  border-radius: 4cqw;
+  min-width: 0;
+}
+.award b {
+  background: linear-gradient(#fff6cf, #ffda8d);
+  border: 0.16cqw solid #ab4833;
+  padding: 0.55cqw 0.1cqw 1.1cqw;
+  width: 100%;
+  border-radius: 1.2cqw;
+  box-shadow: 0 0.3cqw #ae4223;
+  font-size: 1.4cqw;
+  letter-spacing: -0.04em;
+}
+.award-count {
+  font-size: 1.09cqw;
+  position: relative;
+  min-width: 58%;
+  padding: 0.23cqw 0.45cqw;
+  background: linear-gradient(
+    to right,
+    #f9a3c7 var(--progress),
+    #fff3d9 var(--progress)
+  );
+  border: 0.15cqw solid #963554;
+  border-radius: 1cqw;
+  margin-top: -1cqw;
+}
+.earned .award-count {
+  background: linear-gradient(#e3ffee, #93efc6);
+  color: #175859;
+  border-color: #2f8783;
+}
+.medal {
+  position: relative;
+  width: 9.4cqw;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 35% 20%,
+    #fffdf1,
+    #fff19d 40%,
+    #ffc235 72%,
+    #a64116
+  );
+  border: 0.19cqw solid #9f4c22;
+  box-shadow:
+    inset 0 0 0 0.28cqw #ffed83,
+    inset 0 0 0 0.47cqw #d48124,
+    inset 0 0 0 0.64cqw #fffabc,
+    0 0.3cqw #ab5426,
+    0 0.48cqw 0.5cqw #75203675;
+  flex-shrink: 0;
+}
+.medal:before,
+.medal:after {
+  content: "✦";
+  position: absolute;
+  color: #fffce9;
+  text-shadow:
+    0 0.13cqw #dd911a,
+    0 0 0.3cqw #ffa900;
+  font-size: 1.9cqw;
+  left: 7%;
+  top: 3%;
+}
+.medal:after {
+  top: auto;
+  left: auto;
+  right: 4%;
+  bottom: 9%;
+  font-size: 1.5cqw;
+}
+.medal > svg,
+.medal > span {
+  display: block;
+  width: 82% !important;
+  filter: drop-shadow(0 0.16cqw 0.07cqw #7c432852);
+}
+.medal-tucker > svg,
+.medal-unicorn > svg,
+.medal-collector > svg,
+.medal-scientist > svg {
+  transform: scale(1.36);
+}
+.medal-master > svg {
+  transform: scale(1.15);
+}
+.award:not(.earned) .medal {
+  filter: grayscale(0.88) sepia(0.25);
+  opacity: 0.88;
+}
+.award[aria-pressed="true"] .medal {
+  outline: 0.42cqw solid #fff3bb;
+  box-shadow: 0 0 2cqw 0.55cqw #fff891;
+  opacity: 1;
+}
+.award[aria-pressed="true"] b {
+  background: #fffefa;
+}
+.trophy-note {
+  display: flex;
+  position: absolute;
+  inset: 81.5% 6% 6%;
+  align-items: center;
+  justify-content: space-between;
+  text-align: left;
+  background: #fff3d6;
+  padding: 0.4cqw 2cqw;
+  border-radius: 2cqw;
+  border: 0.21cqw solid #b54e47;
+  box-shadow: inset 0 0 0 0.18cqw #ffd36d;
+}
+.trophy-note b {
+  font-size: 1.72cqw;
+}
+.trophy-note p {
+  font-size: 1.4cqw;
+  color: #9b326c;
+  margin: 0.38cqw 0 0;
+}
+.trophy-note button {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+}
+.trophy-note svg {
+  width: 2cqw;
+}
+.celebration {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse, #ffdca67a, #722964a9),
+    url("./art/bakery.png") center/100% 100%;
+}
+.celebration-panel {
+  position: relative;
+  min-width: 55%;
+  max-width: 94%;
+  background: radial-gradient(#fff9e9, #ffdda4);
+  border: 0.35cqw solid #952e46;
+  border-radius: 3.8cqw;
+  box-shadow:
+    inset 0 0 0 0.32cqw #fff8d4,
+    inset 0 0 0 0.62cqw #ffb448,
+    0 0.6cqw #a5422c,
+    0 1cqw 2cqw #60214c80;
+  padding: 0 3cqw 1.6cqw;
+  margin-top: 2cqw;
+}
+.celebration-panel h2 {
+  margin: -3cqw auto 1.5cqw;
+  background: linear-gradient(#fa80be, #d1387a);
+  color: white;
+  text-shadow: 0 0.15cqw #831248;
+  border-color: #a72c5d;
+}
+.celebration-panel p {
+  font-size: 1.48cqw;
+  margin: 1.3cqw auto 1cqw;
+}
+.celebration-panel .resume {
+  min-width: 18cqw;
+}
+.prize-group {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1cqw;
+}
+.new-secret {
+  display: grid;
+  gap: 0.5cqw;
+  width: 28cqw;
+  font-size: 1.86cqw;
+  align-items: center;
+}
+.new-secret .recipe-picture {
+  height: 19cqw;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  overflow: hidden;
+}
+.new-secret img,
+.new-secret canvas {
+  min-width: 0;
+}
+.new-badges {
+  display: grid;
+  gap: 0.5cqw;
+  max-height: 31cqw;
+  padding: 0.65cqw;
+  overflow-y: auto;
+  scrollbar-width: thin;
+}
+.new-badge {
+  display: flex;
+  align-items: center;
+  gap: 1cqw;
+  padding: 0.45cqw 2cqw 0.45cqw 0.5cqw;
+  background: #fffaea;
+  border-radius: 5cqw 1cqw 1cqw 5cqw;
+  animation: pop 0.44s backwards;
+  border: 0.14cqw solid #edab59;
+  text-align: left;
+}
+.new-badge .medal {
+  width: 8cqw;
+}
+.new-badge b,
+.new-badge div > span {
+  display: block;
+}
+.new-badge b {
+  font-size: 1.85cqw;
+}
+.new-badge div > span {
+  font-size: 1.35cqw;
+  color: #982e6a;
+  margin-top: 0.25cqw;
+}
+.new-badges:has(:nth-child(4)) .medal {
+  width: 5.4cqw;
+}
+.new-badges:has(:nth-child(5)) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.new-badge:nth-child(2) {
+  animation-delay: 0.12s;
+}
+.new-badge:nth-child(3) {
+  animation-delay: 0.24s;
+}
+.new-badge:nth-child(n + 4) {
+  animation-delay: 0.36s;
+}
