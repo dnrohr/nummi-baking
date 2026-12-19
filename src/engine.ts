@@ -55,7 +55,7 @@ function amount(mix: Mix, ...ids: string[]): number {
   }, 0);
 }
 
-function ingredients(mix: Mix) {
+export function ingredients(mix: Mix) {
   const cream = amount(mix, 'cream');
   const yogurt = amount(mix, 'yogurt');
   const flour = amount(mix, 'flour', 'moonFlour');

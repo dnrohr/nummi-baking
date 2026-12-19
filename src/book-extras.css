@@ -1,0 +1,394 @@
+.recipe-book-scene .book-secrets,
+.recipe-book-scene .book-compare,
+.recipe-book-scene .return-book {
+  position: absolute;
+  top: 3%;
+  height: 8%;
+  font-size: 1.55cqw !important;
+  padding-inline: 1.45cqw;
+}
+.book-secrets,
+.return-book {
+  left: 4%;
+}
+.book-compare {
+  right: 10%;
+}
+.recipe-book-scene .book-secrets {
+  background: linear-gradient(#b391ed, #6a359b);
+  color: #fff8d8;
+  border-color: #5b2659;
+  box-shadow:
+    inset 0 0 0 0.16cqw #e5bbff,
+    0 0.26cqw #672257;
+}
+.book-secrets svg {
+  fill: #ffdb58;
+  stroke: #a5571c;
+}
+.book-extra {
+  position: absolute;
+  inset: 0;
+  font-size: 1.5cqw;
+}
+.book-banner {
+  width: max-content;
+  margin: 1.5cqw auto 0;
+  background: linear-gradient(#fff8d6, #ffcf77);
+  font-size: 3cqw;
+  letter-spacing: -0.04em;
+  padding: 0.6cqw 3cqw;
+  border: 0.26cqw solid #97412a;
+  border-radius: 3cqw;
+  box-shadow:
+    inset 0 0 0 0.23cqw #fff7da,
+    0 0.4cqw #c5733b,
+    0 0.8cqw 1cqw #50202955;
+  color: #6e224d;
+  text-shadow: 0 0.13cqw #fff4cc;
+}
+.magic-library {
+  isolation: isolate;
+  background: linear-gradient(#512a7490, #45206e45);
+}
+.magic-library:before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 4% 2% 5%;
+  border: 0.48cqw solid #a55246;
+  border-radius: 5cqw 5cqw 2.4cqw 2.4cqw;
+  background:
+    radial-gradient(ellipse at 50% 68%, #d697db, transparent 72%),
+    radial-gradient(#fff4af 0.09cqw, transparent 0.16cqw) 0 0/4cqw 5cqw,
+    radial-gradient(#ffc1d8 0.12cqw, transparent 0.2cqw) 0 0/7cqw 7cqw,
+    linear-gradient(#48206d, #a067c3);
+  box-shadow:
+    inset 0 0 0 0.4cqw #ffda85,
+    inset 0 0 4cqw 1cqw #3b1256,
+    0 0.5cqw #783c43;
+}
+.found-count {
+  margin: 1cqw auto;
+  color: #fff9d6;
+  text-align: center;
+  letter-spacing: 0.09em;
+  font-size: 1.25cqw;
+  text-transform: uppercase;
+}
+.magic-shelf {
+  position: absolute;
+  inset: 21% 4.3% 43%;
+  display: flex;
+  gap: 1.1cqw;
+  padding: 0 1.3cqw 1cqw;
+}
+.magic-shelf:after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -0.5cqw;
+  height: 1.3cqw;
+  border: 0.2cqw solid #913745;
+  border-radius: 1cqw;
+  background: linear-gradient(#fff5b0, #ffca67 38%, #f59841 39%, #d16938);
+  box-shadow: 0 0.6cqw 1cqw #451e73a6;
+}
+.magic-card {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 1fr 4.5cqw;
+  gap: 0.5cqw;
+  padding: 0.45cqw 0.27cqw 0.75cqw;
+  border-radius: 50% 50% 1cqw 1cqw;
+  background: linear-gradient(#f4d5ff5c, #faabda2b);
+  border: 0.21cqw solid #f9ccff91;
+  color: #6f3052;
+}
+.magic-card[aria-pressed="true"] {
+  background: linear-gradient(#ffe092, #ff9cc9);
+  border-color: #fff9b7;
+  box-shadow:
+    0 0 1.1cqw #ffc444,
+    inset 0 0.5cqw #fff3;
+}
+.magic-card .recipe-picture {
+  background: none;
+  box-shadow: none;
+  border: 0;
+  align-self: end;
+  height: 100%;
+  min-width: 0;
+  position: relative;
+  padding: 0;
+}
+.magic-card .recipe-picture:before {
+  content: "";
+  position: absolute;
+  width: 91%;
+  height: 31%;
+  bottom: 3%;
+  background: radial-gradient(#b3c6d5, #f9f4de 55%, #7be8e2 59%, #0fb9ba);
+  border: 0.18cqw solid #7c444c;
+  border-radius: 50%;
+  box-shadow: 0 0.35cqw #3197a4;
+}
+.magic-card canvas,
+.magic-card img {
+  position: relative;
+  min-width: 0;
+  filter: drop-shadow(0 0.25cqw 0.14cqw #7136556e);
+}
+.magic-card > span {
+  display: grid;
+  place-items: center;
+  border-radius: 2cqw;
+  padding: 0.2cqw 0.35cqw;
+  background: #fff2d4;
+  border: 0.16cqw solid #be6b47;
+  font-size: 1.38cqw;
+  line-height: 1.08;
+  box-shadow: 0 0.2cqw #94423a;
+}
+.mystery canvas {
+  filter: brightness(0) invert(17%) sepia(72%) saturate(1081%)
+    hue-rotate(236deg) drop-shadow(0 0 0.25cqw #ffdcf1);
+}
+.mystery .recipe-picture:after {
+  content: "?";
+  color: #ffe7be;
+  font-size: 4.2cqw;
+  position: absolute;
+  top: 35%;
+  text-shadow: 0 0.2cqw #63275b;
+}
+.magic-note,
+.comparison-tip {
+  background: linear-gradient(#fffae9, #ffe2ae);
+  border: 0.28cqw solid #9c443c;
+  border-radius: 2cqw;
+  box-shadow:
+    0 0.4cqw #ac5846,
+    inset 0 0 0 0.25cqw #ffcc83;
+  position: absolute;
+  inset: 63% 6% 9%;
+  display: flex;
+  gap: 2cqw;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1cqw 2.4cqw;
+}
+.magic-note small {
+  font-size: 1.15cqw;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #98476b;
+}
+.magic-note h3 {
+  margin: 0.6cqw 0;
+  font-size: 2.05cqw;
+  line-height: 1.11;
+  overflow-wrap: anywhere;
+}
+.magic-note p {
+  margin: 0;
+  font-size: 1.32cqw;
+}
+.magic-pair {
+  display: flex;
+  gap: 1cqw;
+  flex-shrink: 0;
+}
+.magic-pair > div {
+  display: grid;
+  place-items: center;
+  width: 10cqw;
+  font-size: 1.15cqw;
+  text-align: center;
+}
+.magic-pair span {
+  width: 7.8cqw !important;
+}
+.magic-found {
+  min-width: 0;
+  flex: 1;
+}
+.magic-found h3 {
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.magic-measures {
+  display: flex;
+  gap: 0.45cqw;
+  flex-wrap: wrap;
+  overflow: auto;
+  max-height: 6.2cqw;
+}
+.magic-measures > span {
+  display: flex;
+  gap: 0.25cqw;
+  align-items: center;
+  background: #fff7d9;
+  border-radius: 1cqw;
+  padding: 0.2cqw 0.65cqw;
+  font-size: 1.15cqw;
+}
+.magic-measures span[aria-hidden] {
+  width: 2.15cqw !important;
+}
+.magic-note button,
+.comparison-tip button,
+.bake-card button {
+  height: auto;
+  font-size: 1.55cqw !important;
+  padding: 0.75cqw 1.35cqw;
+  flex-shrink: 0;
+}
+.comparison {
+  background: linear-gradient(#7020514d, #92224835);
+}
+.comparison-pages {
+  position: absolute;
+  inset: 16% 3% 19%;
+  display: grid;
+  grid-template-columns: 31% 38% 31%;
+  background: #ffefcd;
+  border: 0.35cqw solid #9f492d;
+  border-radius: 2cqw;
+  box-shadow:
+    0 0.45cqw #a65437,
+    inset 0 0 0 0.24cqw #ffcd77;
+  overflow: hidden;
+}
+.bake-card,
+.comparison-middle {
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.65cqw;
+  padding: 1.3cqw;
+  text-align: center;
+}
+.bake-card select {
+  display: block;
+  width: 100%;
+  padding: 0.6cqw;
+  border: 0.16cqw solid #aa633a;
+  border-radius: 0.85cqw;
+  background: #fff9e1;
+  font: inherit;
+  color: #742558;
+  text-overflow: ellipsis;
+}
+.bake-card .recipe-picture {
+  background: radial-gradient(ellipse at 50% 52%, #fff9df, #ffcba8);
+  overflow: hidden;
+}
+.bake-card:last-child .recipe-picture {
+  background: radial-gradient(ellipse at 50% 52%, #fff9df, #aee8de);
+}
+.compare-facts {
+  display: grid;
+  gap: 0.2cqw;
+  font-size: 1.22cqw;
+}
+.compare-facts b {
+  font-size: 1.85cqw;
+  color: #983764;
+}
+.compare-scores {
+  display: flex;
+  justify-content: space-around;
+  font-size: 1.2cqw;
+}
+.bake-card button {
+  align-self: center;
+  margin-bottom: 0.3cqw;
+}
+.comparison-middle {
+  background: #fff9e7;
+  box-shadow: 0 0 1.8cqw #a74b2f40;
+  gap: 0.3cqw;
+}
+.comparison-middle h3 {
+  font-size: 1.95cqw;
+}
+.change-list {
+  overflow: auto;
+  scrollbar-width: thin;
+  flex: 1;
+  font-size: 1.42cqw;
+}
+.change-row,
+.ratio-row {
+  display: grid;
+  grid-template-columns: 24% 52% 24%;
+  align-items: center;
+  min-height: 4.35cqw;
+  padding: 0.35cqw 0;
+  border-bottom: 0.12cqw dashed #dfb791;
+}
+.change-row b,
+.ratio-row b {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35cqw;
+  flex-wrap: wrap;
+  font-size: 1.24cqw;
+}
+.change-row small {
+  width: 100%;
+  font-size: 1cqw;
+  line-height: 1;
+  color: #8a5744;
+}
+.change-list span[aria-hidden] {
+  width: 2.45cqw !important;
+}
+.changed {
+  background: #ffe5b7;
+  border-radius: 0.8cqw;
+}
+.changed span:last-child {
+  color: #ad1858;
+}
+.ratio-row {
+  grid-template-columns: 32% 36% 32%;
+  min-height: 4cqw;
+}
+.ratio-bar {
+  font-size: 1.19cqw;
+  border-radius: 1cqw;
+  background: linear-gradient(
+    to left,
+    #ffacb8 var(--share),
+    #f8e4d5 var(--share)
+  );
+  padding: 0.35cqw;
+}
+.ratio-bar:last-child {
+  background: linear-gradient(
+    to right,
+    #6ae1cc var(--share),
+    #e1f3ed var(--share)
+  );
+}
+.change-list p {
+  font-size: 1.28cqw;
+  line-height: 1.18;
+}
+.comparison-tip {
+  inset: 83% 3% 2.7%;
+  padding: 0 2cqw;
+  gap: 1cqw;
+}
+.comparison-tip p {
+  margin: 0;
+  line-height: 1.15;
+  font-size: 1.55cqw;
+}
