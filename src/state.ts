@@ -13,6 +13,8 @@ export interface Mark {
   points: Point[];
 }
 export interface Creation {
+  discovery?: import("./discoveries").DiscoveryId;
+  seconds?: number;
   food: Food;
   name: string;
   stage: Stage;
@@ -23,6 +25,7 @@ export interface Creation {
   marks: Mark[];
 }
 export interface Recipe extends Creation {
+  expressions?: [string, string];
   id: string;
   scores: number[];
   comments: string[];

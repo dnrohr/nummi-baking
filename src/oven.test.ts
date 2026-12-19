@@ -121,6 +121,8 @@ describe("oven", () => {
     expect(creation.stage).toBe("underbaked");
     step(97000);
     expect(creation.stage).toBe("rising");
+    root.querySelector<HTMLButtonElement>(".oven-takeout")!.click();
+    expect(creation.seconds).toBe(11);
   });
 
   it("pauses for blur and visibility and respects a manual pause", () => {

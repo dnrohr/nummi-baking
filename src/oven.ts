@@ -1,3 +1,4 @@
+import { finishBake } from "./discoveries";
 import "./oven.css";
 import { bakeSeconds, stageAt, type Stage } from "./engine";
 import { drawFood } from "./food";
@@ -487,6 +488,7 @@ export function oven(
   takeout.onclick = () => {
     if (stopped) return;
     creation.stage = stageAt(creation.food, elapsed);
+    finishBake(creation, elapsed);
     sound("tap");
     stop();
     done();
