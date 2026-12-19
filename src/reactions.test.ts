@@ -102,16 +102,33 @@ describe("judge reactions", () => {
 
 describe("judge artwork", () => {
   it("renders distinct overlays for every non-default pose", () => {
+    // Ignore generated paint IDs when comparing the actual shapes.
+    const shapes = (art: string) => art.replace(/reaction-\d+/g, "reaction");
     const mom = ["encouragement", "amusement", "amazement"] as const;
     const annie = ["disgust", "concern", "curiosity", "amazement"] as const;
-    expect(new Set(mom.map((pose) => reactionArt(0, pose))).size).toBe(3);
-    expect(new Set(annie.map((pose) => reactionArt(1, pose))).size).toBe(4);
+    expect(new Set(mom.map((pose) => shapes(reactionArt(0, pose)))).size).toBe(
+      3,
+    );
+    expect(
+      new Set(annie.map((pose) => shapes(reactionArt(1, pose)))).size,
+    ).toBe(4);
     expect(reactionArt(0, "delight")).toBe("");
     expect(reactionArt(1, "approval")).toBe("");
     for (const pose of annie) {
       const art = reactionArt(1, pose);
-      expect(art).toContain("reaction-gaze");
+      expect(art).not.toMatch(/reaction-gaze|clipPath|iris|brow/);
       expect(art).toContain("aria-hidden");
+    }
+  });
+
+  it("keeps Annie’s original smile for amazement and anchors the other mouths to the same tilt", () => {
+    const happy = reactionArt(1, "amazement");
+    expect(happy).toContain("annie-sparkles");
+    expect(happy).not.toContain("annie-mouth");
+    for (const pose of ["disgust", "concern", "curiosity"] as const) {
+      expect(reactionArt(1, pose)).toContain(
+        'class="annie-mouth" transform="translate(375 355) rotate(11)"',
+      );
     }
   });
 

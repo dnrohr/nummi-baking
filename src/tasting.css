@@ -72,24 +72,6 @@
 .reacted .reaction-art {
   opacity: 1;
 }
-.reaction-gaze {
-  translate: 0 0;
-}
-.reacted .reaction-gaze {
-  animation: glance 5.8s ease-in-out infinite;
-}
-@keyframes glance {
-  0%,
-  37%,
-  58%,
-  100% {
-    translate: 0 0;
-  }
-  41%,
-  53% {
-    translate: var(--gaze, 3px) 1px;
-  }
-}
 .munch .guest-art {
   animation: munch 0.38s ease-in-out 3;
 }
@@ -321,7 +303,7 @@
 .tasting.instant .verdict {
   animation: none;
 }
-.tasting.instant :is(.guest-art, .reaction-gaze, .tucker-paw) {
+.tasting.instant :is(.guest-art, .tucker-paw) {
   animation: none !important;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -329,7 +311,6 @@
   .tasting .bubble,
   .tasting .verdict,
   .tasting .guest-art,
-  .tasting .reaction-gaze,
   .tasting .tucker-paw {
     animation: none !important;
   }

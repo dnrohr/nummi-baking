@@ -25,6 +25,53 @@ export function tuckerArt(): string {
     <g class="tucker-paw tucker-paw-right" clip-path="url(#${id}-right)">${image}</g>
   </svg>`;
 }
+
+// The eye line and smile both tilt about 11 degrees in the original sheet.
+// Keep the eyes, brows, nose and blush in the artwork. Only replace the smile.
+function annieArt(expression: AnnieExpression, id: string) {
+  if (expression === "approval") return "";
+  const spark = (x: number, y: number, size: number) =>
+    `<path transform="translate(${x} ${y}) scale(${size})" d="M0 -1 Q.12 -.15 .8 0 Q.12 .15 0 1 Q-.12 .15 -.8 0 Q-.12 -.15 0 -1Z" stroke="#ef9620" stroke-width=".07" fill="#fffbc4"/>`;
+  if (expression === "amazement") {
+    return `<g class="annie-sparkles">${spark(344, 294, 7)}${spark(436, 314, 7)}${spark(282, 246, 14)}${spark(493, 267, 16)}${spark(505, 245, 7)}</g>`;
+  }
+
+  const mouth = `url(#${id}-mouth)`;
+  const shine = `<path d="M-8 13 Q-2 16 5 14" stroke="#fff3d4" stroke-width="2.3" opacity=".85" fill="none" stroke-linecap="round"/>`;
+  const mouths = {
+    curiosity: `
+      <ellipse cy="1" rx="12" ry="15.5" fill="#ea724c"/>
+      <ellipse rx="10.4" ry="12.5" stroke="#932e19" stroke-width="1.8" fill="${mouth}"/>
+      <path d="M-7 -8 Q0 -15 7 -8 Q1 -6 -7 -8" fill="#fff4e1"/>
+      <path d="M-8 6 Q0 -2 8 6 Q1 17 -8 6" fill="#ff8878"/>${shine}`,
+    concern: `
+      <path d="M-26 6 Q0 -18 26 6 Q0 0 -26 6" fill="#e7774e"/>
+      <path d="M-26 5 Q0 -16 26 5 Q0 -6 -26 5Z" fill="#671d18" stroke="#8b2d1a" stroke-width="1.8" stroke-linejoin="round"/>
+      <path d="M-14 2 Q0 0 14 2 Q0 10 -14 2" fill="#f48a64"/>
+      <path d="M-6 3 L0 3" stroke="#ffe7c2" stroke-width="2" stroke-linecap="round"/>`,
+    disgust: `
+      <path d="M-33 6 C-24 -8 -15 -12 -5 -8 Q0 -6 6 -8 C18 -12 26 -6 33 6 Q29 14 18 12 Q0 8 -18 12 Q-29 14 -33 6Z" fill="#e76c4c"/>
+      <path d="M-32 6 C-23 -7 -15 -10 -6 -6 Q0 -4 6 -6 C16 -10 24 -7 32 6 Q29 11 18 9 Q0 5 -18 9 Q-28 11 -32 6Z" fill="${mouth}" stroke="#6d2014" stroke-width="2"/>
+      <path d="M-26 3 Q-18 -8 -7 -4 Q0 -1 7 -4 Q18 -8 26 3 Q0 0 -26 3" fill="#fff9ea"/>
+      <path d="M-25 6 Q1 2 25 6 Q15 7 1 5 Q-15 7 -25 6" fill="#ffd7bf"/>`,
+  };
+  const sweat =
+    expression === "disgust"
+      ? `
+    <g transform="translate(492 241) rotate(-12)">
+      <path d="M0 -16 C-2 -6 -11 0 -11 8 A11 11 0 0 0 11 8 C11 0 2 -6 0 -16Z" fill="#70daff" stroke="#3a6994" stroke-width="2"/>
+      <path d="M-5 4 Q-9 10 -3 13" stroke="white" stroke-width="3" stroke-linecap="round" fill="none"/>
+    </g>`
+      : "";
+  return `<defs>
+    <linearGradient id="${id}-cheeks" x2="0" y2="1"><stop stop-color="#ffb77b"/><stop offset=".53" stop-color="#ffc187"/><stop offset="1" stop-color="#ffbb7e"/></linearGradient>
+  </defs>
+  <g class="annie-mouth" transform="translate(375 355) rotate(11)">
+    <path d="M-48 -18 Q-35 -23 -18 -15 Q0 -12 18 -15 Q48 -25 53 -14 Q49 10 26 27 Q0 53 -26 26 Q-48 6 -48 -18Z" fill="url(#${id}-cheeks)" filter="url(#${id}-soft)"/>
+    ${mouths[expression]}
+  </g>${sweat}`;
+}
+
 /** Layered facial details in the same 724px coordinate space as the judge art. */
 export function reactionArt(
   person: 0 | 1,
@@ -43,61 +90,10 @@ export function reactionArt(
     </radialGradient>
     <linearGradient id="${id}-lip" x2="0" y2="1"><stop stop-color="#aa3e39"/><stop offset=".55" stop-color="#e26454"/><stop offset="1" stop-color="#ff9b76"/></linearGradient>
     <linearGradient id="${id}-mouth" x2=".15" y2="1"><stop stop-color="#621b22"/><stop offset=".6" stop-color="#942d31"/><stop offset="1" stop-color="#d75b51"/></linearGradient>
-    <linearGradient id="${id}-iris" x2=".2" y2="1"><stop stop-color="#122b16"/><stop offset=".38" stop-color="#267320"/><stop offset=".68" stop-color="#55b526"/><stop offset=".85" stop-color="#9ae52c"/><stop offset="1" stop-color="#32761d"/></linearGradient>
-    <linearGradient id="${id}-white" x2=".15" y2="1"><stop stop-color="#d7c7be"/><stop offset=".3" stop-color="#fff4df"/><stop offset=".85" stop-color="#fff9e9"/><stop offset="1" stop-color="#f6d0c4"/></linearGradient>
-    <linearGradient id="${id}-brow" x2=".2" y2="1"><stop stop-color="#bb4b13"/><stop offset=".48" stop-color="#8d330c"/><stop offset="1" stop-color="#d16a21"/></linearGradient>
     <filter id="${id}-soft" x="-25%" y="-35%" width="150%" height="170%"><feGaussianBlur stdDeviation="3.5"/></filter>
   </defs>`;
   const skin = (d: string) =>
     `<path d="${d}" fill="${u("skin")}" filter="${u("soft")}"/>`;
-  const eye = (
-    x: number,
-    y: number,
-    rotate: number,
-    side: number,
-    style: AnnieExpression,
-  ) => {
-    const h =
-      style === "disgust"
-        ? 0.64
-        : style === "concern"
-          ? 0.83
-          : style === "amazement"
-            ? 1.09
-            : 0.94;
-    const gaze =
-      style === "disgust"
-        ? 8
-        : style === "curiosity"
-          ? 7
-          : style === "concern"
-            ? 3
-            : 0;
-    const clip = `${id}-eye-${side}`;
-    const outline =
-      "M-32 1 C-29 -22 -12 -31 8 -27 C25 -23 34 -9 34 5 C27 21 11 27 -6 25 C-20 23 -30 15 -32 1Z";
-    return `<g transform="translate(${x} ${y}) rotate(${rotate}) scale(1 ${h})">
-      <defs><clipPath id="${clip}"><path d="${outline}"/></clipPath></defs>
-      <path d="${outline}" fill="${u("white")}" stroke="#864a36" stroke-width="2.6"/>
-      <g clip-path="url(#${clip})">
-        <g class="reaction-gaze" style="--gaze:${side === 0 ? 3 : -3}px" transform="translate(${gaze} 2)">
-          <ellipse rx="17" ry="22" fill="#1a3515" stroke="#292919" stroke-width="2"/>
-          <ellipse rx="15" ry="20" fill="${u("iris")}"/>
-          ${Array.from({ length: 14 }, (_, i) => {
-            const a = (i * Math.PI * 2) / 14;
-            return `<path d="M${Math.cos(a) * 10} ${Math.sin(a) * 14} L${Math.cos(a) * 14} ${Math.sin(a) * 19}" stroke="${i % 2 ? "#b2e85a" : "#36732e"}" stroke-width="1.4" opacity=".7"/>`;
-          }).join("")}
-          <ellipse cy="-3" rx="8.7" ry="13.5" fill="#101b10"/>
-          <ellipse cx="-5" cy="-11" rx="5.5" ry="6.5" fill="#fffdf2"/>
-          <circle cx="6" cy="-4" r="2.9" fill="#fffde7"/>
-          <ellipse cx="2" cy="15" rx="5" ry="2.4" fill="#d6f477" opacity=".8"/>
-        </g>
-      </g>
-      <path d="M-32 1 C-29 -22 -12 -31 8 -27 C25 -23 32 -10 34 2" fill="none" stroke="#37231e" stroke-width="5.5" stroke-linecap="round"/>
-      <path transform="scale(${side === 1 ? -1 : 1} 1)" d="M-28 -10 Q-38 -11 -42 -20 Q-37 -16 -29 -17 M-22 -19 Q-32 -23 -33 -30 Q-27 -23 -19 -24 M-13 -25 Q-20 -30 -20 -35 Q-15 -28 -9 -27" fill="#38231e" stroke="#38231e" stroke-width="2.3" stroke-linejoin="round"/>
-      <path d="M-25 18 Q-6 32 16 23" fill="none" stroke="#c87353" stroke-width="2.2" stroke-linecap="round"/>
-    </g>`;
-  };
   let art = "";
   if (person === 0) {
     art += skin(
@@ -120,61 +116,7 @@ export function reactionArt(
         <path d="M408 349 L416 347" stroke="#ffc0a3" stroke-width="3" stroke-linecap="round"/>`;
     }
   } else {
-    const style = expression as AnnieExpression;
-    art += skin(
-      "M286 242 Q304 231 333 236 Q365 236 381 260 Q394 296 375 321 Q347 333 315 319 Q290 310 286 283Z",
-    );
-    art += skin(
-      "M395 267 Q411 250 441 253 Q471 254 488 276 Q496 311 484 333 Q464 349 433 344 Q404 341 397 318Z",
-    );
-    art += skin(
-      "M296 213 Q306 198 330 200 Q354 200 370 218 L370 230 Q342 228 321 230 L298 232Z",
-    );
-    art += skin(
-      "M401 235 Q413 220 432 222 Q455 226 479 247 L480 266 Q460 267 442 259 L414 249Z",
-    );
-    art += eye(339, 281, -5, 0, style) + eye(442, 301, 7, 1, style);
-    const brows: Record<AnnieExpression, [number, number]> = {
-      disgust: [8, -9],
-      concern: [-7, 8],
-      curiosity: [-11, 5],
-      approval: [0, 0],
-      amazement: [-9, -8],
-    };
-    const [a, b] = brows[style];
-    const brow = (
-      x: number,
-      y: number,
-      angle: number,
-    ) => `<g transform="translate(${x} ${y}) rotate(${angle})">
-      <path d="M-33 5 Q-18 -13 4 -11 Q23 -8 33 6 Q11 -1 -3 0 Q-20 0 -33 5Z" fill="${u("brow")}" stroke="#9b3d13" stroke-width="1.8"/>
-      <path d="M-23 0 Q-3 -8 15 -3" fill="none" stroke="#ef8a30" stroke-width="2" stroke-linecap="round"/>
-    </g>`;
-    art += brow(332, 219, a) + brow(443, 248, b + 13);
-    art += skin(
-      "M317 340 Q333 327 349 331 Q376 338 402 334 Q426 330 437 343 Q430 366 413 383 Q390 396 367 391 Q342 386 327 369Z",
-    );
-    if (style === "disgust") {
-      art += `<path d="M335 359 Q353 341 371 347 Q390 357 415 351 Q399 372 377 371 Q354 365 335 359Z" fill="${u("lip")}"/>
-        <path d="M337 359 Q355 344 373 352 Q392 362 413 352 Q398 369 378 365 Q358 359 337 359Z" fill="${u("mouth")}" stroke="#9b4130" stroke-width="2"/>
-        <path d="M346 354 Q359 347 373 352 Q392 360 408 354 Q383 365 363 355Z" fill="#fff0dc"/>`;
-    } else if (style === "concern") {
-      art += `<path d="M341 366 Q371 331 410 362 Q393 374 369 374 Q352 372 341 366Z" fill="${u("lip")}"/>
-        <path d="M345 364 Q372 338 405 360 Q390 356 374 357 Q358 356 345 364Z" fill="${u("mouth")}" stroke="#8f392f" stroke-width="2"/>
-        <path d="M364 369 Q377 373 391 368" fill="none" stroke="#ffc29a" stroke-width="2.8" stroke-linecap="round"/>`;
-    } else if (style === "amazement") {
-      art += `<g transform="rotate(8 377 358)">
-        <path d="M338 340 Q377 352 414 340 Q409 382 377 385 Q350 382 338 340Z" fill="${u("lip")}"/>
-        <path d="M341 342 Q375 351 411 342 Q402 377 377 379 Q353 376 341 342Z" fill="${u("mouth")}" stroke="#72222a" stroke-width="2.4"/>
-        <path d="M345 344 Q379 352 407 344 L403 351 Q377 358 350 351Z" fill="#fffceb"/>
-        <path d="M358 368 Q377 357 397 368 Q377 387 358 368Z" fill="#ff787a"/>
-      </g>`;
-    } else {
-      art += `<ellipse cx="377" cy="358" rx="13" ry="16" fill="${u("lip")}"/>
-        <ellipse cx="377" cy="357" rx="9" ry="11" fill="${u("mouth")}" stroke="#973f32" stroke-width="2"/>
-        <path d="M371 349 Q377 344 384 349 L382 353 Q377 351 372 353Z" fill="#fff2df"/>
-        <ellipse cx="378" cy="363" rx="5" ry="4" fill="#f47c74"/>`;
-    }
+    art = annieArt(expression as AnnieExpression, id);
   }
   return `<svg class="reaction-art" viewBox="0 0 724 724" aria-hidden="true" focusable="false">${defs}${art}</svg>`;
 }
