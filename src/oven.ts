@@ -1,7 +1,7 @@
 import { finishBake } from "./discoveries";
 import "./oven.css";
 import { bakeSeconds, stageAt, type Stage } from "./engine";
-import { drawFood } from "./food";
+import { ovenFood, mishap } from "./mishap";
 import type { Creation } from "./state";
 
 const labels: Record<Stage, string> = {
@@ -407,7 +407,9 @@ export function oven(
   foodLayer.height = 800;
   const foodCtx = foodLayer.getContext("2d");
   foodCtx?.scale(2, 2);
-  let foodKey = "";
+  let foodKey = "",
+    played = false;
+  const prefersShort = window.matchMedia?.("(prefers-reduced-motion: reduce)");
   let elapsed = 0,
     last: number | null = null,
     raf = 0,
@@ -435,23 +437,39 @@ export function oven(
     if (ctx && foodCtx) {
       // Cache the detailed texture while drawing the steam and movement each frame.
       const ratio = elapsed / bakeSeconds[creation.food];
+      const reduced = !!root.closest(".reduced") || !!prefersShort?.matches;
+      const animated = creation.disaster && !reduced;
+      if (animated && stage === "rising" && !played) {
+        const cue = mishap(creation.food, ratio).sound;
+        if (cue) {
+          sound(cue);
+          played = true;
+        }
+      }
       const key =
         creation.stage +
+        String(reduced) +
         ":" +
-        (creation.stage === "rising" ? Math.floor(ratio * 80) : 0);
+        (creation.stage === "rising"
+          ? Math.floor(elapsed * (animated ? 24 : 5))
+          : 0);
       if (key !== foodKey) {
         foodKey = key;
         foodCtx.clearRect(0, 0, 600, 400);
-        drawFood(foodCtx, {
-          food: creation.food,
-          pan: creation.pan,
-          stage: creation.stage,
-          disaster: creation.disaster,
-          magic: creation.magic,
-          mix: creation.mix,
-          time: elapsed,
-          progress: ratio,
-        });
+        ovenFood(
+          foodCtx,
+          {
+            food: creation.food,
+            pan: creation.pan,
+            stage: creation.stage,
+            disaster: creation.disaster,
+            magic: creation.magic,
+            mix: creation.mix,
+            time: elapsed,
+            progress: ratio,
+          },
+          reduced,
+        );
       }
       drawWindow(ctx, creation, elapsed, foodLayer);
     }

@@ -152,3 +152,28 @@ describe("oven", () => {
     expect(done).not.toHaveBeenCalled();
   });
 });
+
+it("plays the disaster cue once and preserves early removal time", () => {
+  const c = { ...makeCreation(), disaster: "Crater Cake" };
+  stop = oven(root, c, done, sound).stop;
+  step(0);
+  step(10600);
+  step(13200);
+  step(13400);
+  expect(sound.mock.calls.filter(([name]) => name === "plop")).toHaveLength(1);
+  root.querySelector<HTMLButtonElement>(".oven-takeout")!.click();
+  expect(c.seconds).toBeCloseTo(13.4);
+  expect(c.stage).toBe("rising");
+});
+it("suppresses dramatic motion and extra audio with short animations", () => {
+  root.classList.add("reduced");
+  const c = { ...makeCreation(), disaster: "Crater Cake" };
+  stop = oven(root, c, done, sound).stop;
+  step(0);
+  step(13400);
+  expect(sound).not.toHaveBeenCalledWith("plop");
+  expect(drawFood).toHaveBeenLastCalledWith(
+    expect.anything(),
+    expect.objectContaining({ disaster: "Crater Cake", stage: "rising" }),
+  );
+});

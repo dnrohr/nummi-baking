@@ -12,6 +12,9 @@ export interface FoodSpec {
   /** Seconds elapsed and position on the oven timer, respectively. */
   time?: number;
   progress?: number;
+  /** Transient oven effects, never applied to a saved plate. */
+  spread?: number;
+  holdGlitter?: boolean;
 }
 
 type Shape = 'oval' | 'heart' | 'rect' | 'loaf' | 'dome' | 'puddle' | 'cloud' | 'crescent' | 'balloon' | 'bundt';
@@ -1159,6 +1162,12 @@ export function drawFood(ctx: CanvasRenderingContext2D, spec: FoodSpec): void {
   const c = (spec.discovery && secret(spec, spec.discovery) && secretCrust[spec.discovery])
     || (spec.food === 'bread' && breadCrust[spec.stage]) || palettes[spec.stage];
   const ps = pieces(spec);
+  if (spec.spread) for (const q of ps) {
+    q.x += (300 - q.x) * spec.spread * .32;
+    q.rx *= 1 + .32 * spec.spread;
+    q.ry *= 1 + .19 * spec.spread;
+    q.depth *= 1 - .6 * spec.spread;
+  }
   const craterCake = isDisaster(spec, 'cratercake') && spec.food === 'cake';
   const volcanoes = isDisaster(spec, 'cupcakevolcanoes') && spec.food === 'cupcakes';
   ctx.save();
@@ -1214,7 +1223,7 @@ export function drawFood(ctx: CanvasRenderingContext2D, spec: FoodSpec): void {
       disasterFace(ctx, q.x, q.y, q.rx * .20);
     }
     if (volcanoes) volcano(ctx, q);
-    if (isDisaster(spec, 'glittermuffin') && spec.food === 'muffins') glitterBurst(ctx, q, spec);
+    if (!spec.holdGlitter && isDisaster(spec, 'glittermuffin') && spec.food === 'muffins') glitterBurst(ctx, q, spec);
   }
   ctx.restore();
 }
