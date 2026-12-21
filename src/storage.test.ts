@@ -52,7 +52,9 @@ it("allows play without persistent storage and reports save failures", async () 
   const fail = vi.fn(),
     game = await loadGame(fail);
   game.profile.look.d = 2;
-  game.save();
+  const continued = vi.fn();
+  expect(await game.save(continued)).toBe(false);
+  expect(continued).not.toHaveBeenCalled();
   expect(fail).toHaveBeenCalled();
   expect(game.profile.look.d).toBe(2);
 });

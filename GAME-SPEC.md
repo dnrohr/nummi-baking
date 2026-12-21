@@ -1,5 +1,5 @@
 # Unicorn Baking
-**Game design specification · Version 2 · Discoveries, comparisons and trophies**
+**Game design specification · Version 3 · Tucker, family requests and the bakery window**
 
 A family baking game for touchscreens and computers. The player invents a recipe, watches what their choices do, and brings the result to three judges who know them well.
 
@@ -8,6 +8,40 @@ A family baking game for touchscreens and computers. The player invents a recipe
 A child tries making cookies with three scoops of flour, two pats of butter and a scoop of sugar. She pulls them out while they're still pale. Annie notices the gooey middle, Mom finds something to praise, and Tucker leaves a single crumb. She names the recipe “Cookie Soup,” taps **Bake Again**, and changes just the oven time. Now she can see what made the difference.
 
 A funny disaster is worth keeping. A perfect score is a treat. Neither is required to keep playing.
+
+## Version 3
+
+### Living batter and oven antics
+
+Players can see dry crumbs, thick dough, soft dough, smooth batter or runny batter. The game weighs milk, eggs and fat relative to flour using the same substitutions as the recipe simulator. Egg color, butter shine, dissolving crystals, candy and magic carry through mixing and pouring. The scoop counts, recipe families and scoring rules stay the same.
+
+During the rise, Crater Cake caves in, Balloon Bread inflates, Cookie Puddle spreads, Cupcake Volcanoes erupt and Glitter Muffin showers stars. The oven clock controls the animation and cue, including pause and early removal. Short animations keep the final illustration and skip the extra motion and sound.
+
+Use [Tucker’s approved longer-legged design](art/tucker-poses.png) and [his six poses](src/art/tucker.png). He walks, rests and wags in the kitchen, peeks over the counter, follows the pour with his head, sniffs by the oven and reacts to a disaster or a ready bake. He never blocks a tap or affects judging.
+
+### Optional family requests
+
+Choose one note from the kitchen board. Read its hint and accept, switch or return to free play while keeping the bowl. The active note persists across reloads. Check it once at judging, after any discovery and decoration. Show the result alongside new badges and discoveries. A miss leaves the request active with its hint. Success closes the request, including on a replay. Give one [sticker](src/art/stickers.png) per distinct success.
+
+| Judge | Request | Goal | Sticker |
+|---|---|---|---|
+| Mom | With love | Heart pan cake | Pink heart |
+| Mom | Birthday party | Cupcakes with sprinkles mixed in | Birthday present |
+| Mom | Pretty as a flower | Muffins with a decoration | Flower |
+| Annie | Perfect crunch | Golden cookies on a sheet | Cookie |
+| Annie | Rise and shine | Golden loaf pan bread with yeast | Golden loaf |
+| Annie | Impress me! | Cake with 10 from Annie | Sparkling star |
+| Tucker | Biggest cookie EVER | Ordinary cookies in a round cake pan | Giant cookie |
+| Tucker | Up, up and away! | Balloon Bread | Balloon |
+| Tucker | BOOM! | Cupcake Volcanoes | Volcano |
+
+Only the last two requests accept disasters. Free baking and the existing trophies stay available independently.
+
+### Shop window
+
+Three stands in the [illuminated storefront](src/art/window.png) show intact saved creations and their current names. Every recipe is eligible. Select a recipe from its book page and preview the target stand. Confirm to place or replace, or cancel without changing the window. A move to an occupied stand swaps the two displayed treats. Removing a treat clears only that stand.
+
+The saved player record adds `completedChallenges`, `activeChallenge` and `displaySlots`. Older saves start with no stickers or request and three empty stands. Keep all earlier recipe and wardrobe data. A stand holds a recipe ID, so a rename updates its card and a new recipe cannot displace it. Check a full restart, offline reload, failed save, rename, swap, cancel and removal on a landscape phone.
 
 ## Discoveries, comparisons and trophies
 

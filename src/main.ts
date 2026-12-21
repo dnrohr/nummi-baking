@@ -1,3 +1,4 @@
+import { shopWindow } from "./window";
 import { requests, reminder } from "./requests";
 import { checkRequest, requestById } from "./challenges";
 import "./game.css";
@@ -7,6 +8,7 @@ import { loadGame } from "./storage";
 import {
   fresh,
   type Creation,
+  type Recipe,
   replay,
   toPan,
   addRecipe,
@@ -50,6 +52,7 @@ async function play() {
     audio.pause(document.hidden || menu.open),
   );
   let prizes: Prizes = { badges: [] };
+  let chosen: Recipe | undefined;
   let batch = fresh(),
     creation: Creation,
     route = "",
@@ -96,10 +99,11 @@ async function play() {
         requests(
           root,
           profile,
-          (id) => {
+          async (id) => {
             profile.activeChallenge = id;
-            save();
-            go("kitchen");
+            root.inert = true;
+            await save();
+            if (root.isConnected) go("kitchen");
           },
           () => go("kitchen"),
         );
@@ -107,11 +111,29 @@ async function play() {
       case "trophies":
         trophyShelf(root, profile.recipes, go);
         break;
-      case "book":
+      case "window":
+        shopWindow(
+          root,
+          profile.recipes,
+          profile.displaySlots,
+          previous === "book" ? chosen : undefined,
+          async (slots) => {
+            profile.displaySlots = slots;
+            await save();
+          },
+          (r) => {
+            chosen = r;
+            go("book");
+          },
+          () => go("kitchen"),
+        );
+        break;
+      case "book": {
+        let renamePending: Promise<boolean> | undefined;
         bookView(
           root,
           profile.recipes,
-          0,
+          previous === "window" && chosen ? profile.recipes.indexOf(chosen) : 0,
           () => go("home"),
           (r) => {
             if (
@@ -124,10 +146,18 @@ async function play() {
           },
           (r, name, committed) => {
             r.name = name;
-            save(committed);
+            renamePending = save(committed);
+          },
+          async (r) => {
+            root.inert = true;
+            await renamePending;
+            if (!root.isConnected) return;
+            chosen = r;
+            go("window");
           },
         );
         break;
+      }
       case "fridge":
       case "pantry":
         cupboard(root, batch, go, route === "fridge", unlocked(), sound);

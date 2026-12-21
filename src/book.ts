@@ -22,6 +22,7 @@ export function bookView(
   home: () => void,
   again: (r: Recipe) => void,
   rename: (r: Recipe, name: string, committed?: () => void) => void,
+  display?: (r?: Recipe) => void,
 ): void {
   let current = Math.max(
     0,
@@ -62,6 +63,10 @@ export function bookView(
       scene.append(empty);
       const footer = el("footer", "recipe-book-footer");
       footer.append(button("Home", "recipe-book-action", home, "home"));
+      if (display)
+        footer.append(
+          button("Shop window", "recipe-book-action", () => display()),
+        );
       scene.append(footer, collection);
       return;
     }
@@ -226,6 +231,22 @@ export function bookView(
         "bake",
       ),
     );
+    if (display)
+      actions.prepend(
+        button("Shop window", "recipe-book-action", () => {
+          saveName();
+          display();
+        }),
+        button(
+          "Display in Window",
+          "recipe-book-action pin-treat",
+          () => {
+            saveName();
+            display(r);
+          },
+          "star",
+        ),
+      );
     footer.append(nav, actions);
     scene.append(footer);
   };

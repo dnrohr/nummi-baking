@@ -6,6 +6,13 @@ Choose ingredients, experiment with their proportions, and share the result with
 
 See the [approved design and illustrated screen references](GAME-SPEC.md).
 
+## New in Version 3
+
+- Watch the dough change as you stir. Add milk to loosen it or flour to thicken it, then watch it fall into the pan. Tucker peeks up when ingredients land and sniffs the air by the oven.
+- Open **Requests** in the kitchen. Tap a note for a hint and **Take request** to start. Each of the nine requests earns its own sticker once. An unfinished request stays open until you finish it, switch requests or choose **Free play** on the board. Choosing a request keeps your current bowl.
+- For a spectacular disaster, try Tucker’s **BOOM!** request. Follow the cupcake hints with two pinches of baking powder instead of one. Watch the oven during the rising stage.
+- Tap **Display in Window** in the recipe book, pick a stand and confirm the preview. Open **Shop window** to see the three favorites. Tap a treat to read or rename its recipe. Choose **Rearrange** to move, swap or remove a treat. Removing a treat keeps its recipe.
+
 ## Play locally
 
 Use Node.js 24 and npm. From this folder in PowerShell, run the following commands.
@@ -37,7 +44,7 @@ npm.cmd run preview
 
 Open [the production preview](http://127.0.0.1:4193/) while connected to the local server. Let the first page finish loading and caching before going offline. Install from the browser menu if supported. For deployment serve the contents of `dist/` over HTTPS. The service worker is enabled only in the production build.
 
-Saves stay in IndexedDB in the current browser profile and site. A different host or port has a separate book. Original localStorage saves are imported on first launch at their original address. Keep using that address to find old recipes. Clearing site data removes local saves. There is no account or cloud backup.
+Requests, stickers and display choices share the same local save as the recipe book. Saves stay in IndexedDB in the current browser profile and site. A different host or port has a separate book. Original localStorage saves are imported on first launch at their original address. Keep using that address to find old recipes. Clearing site data removes local saves. There is no account or cloud backup.
 
 ## Publishing updates
 
@@ -51,12 +58,14 @@ npx.cmd playwright install chromium --only-shell
 npm.cmd run test:browser
 ```
 
-The first command runs Vitest, TypeScript and a production build. Browser tests exercise the production preview, including offline reload, wardrobe persistence, measuring, pause, the first perfect score, saved names, replay and a phone-sized disaster. They run locally. No GitHub Actions workflow is configured.
+The first command runs Vitest, TypeScript and a production build. Browser tests exercise the production preview, including offline reload, wardrobe persistence, measuring, pause, the first perfect score, saved names, replay a phone-sized disaster and an offline request and window round. They run locally. No GitHub Actions workflow is configured.
 
 ## Project guide
 
-- `art/` contains the original designs. `src/art/` contains independently layered assets. The title, equipment and pan shelf use the approved illustrations directly.
+- `art/` contains the original designs. `src/art/` contains independently layered assets. The title, equipment and pan shelf use the approved illustrations directly. See the [Version 3 artwork and prompts](art/v3-prompts.md).
 - `src/engine.ts` holds proportions, timing and judging. `src/state.ts` defines batches, creations and recipes. `src/storage.ts` handles saves.
 - `src/main.ts` connects stations. `src/avatar.ts` composes the baker. `src/counter.ts`, `src/transfer.ts` and `src/oven.ts` animate the bake.
 - `src/food.ts` and `src/decorate.ts` render the creation. `src/bites.ts` removes bites only from copies of the serving. `src/book.ts` keeps the original intact.
 - `src/discoveries.ts` recognizes special combinations. `src/achievements.ts` derives progress from saved recipes, and `src/compare.ts` compares ingredients and baking outcomes.
+- `src/batter.ts` provides the shared bowl and pan appearance. `src/mishap.ts` renders disasters from the oven clock. `src/companion.ts` controls Tucker before judging.
+- `src/challenges.ts` checks only the active request at judging. `src/display.ts` previews three recipe IDs without changing the saved order.

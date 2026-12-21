@@ -1,0 +1,212 @@
+.sweet.window-link {
+  position: absolute;
+  top: 3%;
+  left: 34%;
+  background: linear-gradient(#e0fff7, #66e7d8);
+}
+.shop-window {
+  position: absolute;
+  inset: 0;
+  background: #f69274 url("./art/window.png") center/100% 100%;
+  text-align: center;
+}
+.shop-window .book-banner {
+  margin: 1.4cqw auto;
+}
+.shop-book {
+  position: absolute;
+  right: 10%;
+  top: 3%;
+}
+.stands {
+  position: absolute;
+  display: flex;
+  inset: 26% 4.7% 17%;
+  gap: 1%;
+  align-items: stretch;
+}
+.stand {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 4cqw;
+  color: #803550;
+  --accent: #4bcfc2;
+  --deep: #168991;
+}
+.stand:nth-child(2) {
+  --accent: #ef79a5;
+  --deep: #b83376;
+}
+.stand:nth-child(3) {
+  --accent: #b9a3ff;
+  --deep: #7651bc;
+}
+.pedestal,
+.plate,
+.pedestal:after,
+.plate:after {
+  position: absolute;
+  display: block;
+  content: "";
+  border: 0.18cqw solid #9e492d;
+  border-radius: 50%;
+}
+.pedestal {
+  bottom: 13%;
+  left: 25%;
+  width: 50%;
+  height: 10%;
+  background: linear-gradient(#fffbd9, var(--accent) 60%, var(--deep));
+  box-shadow:
+    0 0.36cqw #e98e32,
+    0 0.55cqw #ad5730,
+    0 0.8cqw 0.7cqw #93412688,
+    inset 0 0.22cqw white;
+}
+.pedestal:after {
+  inset: -170% 32% 22%;
+  border-radius: 20% 20% 46% 46%;
+  background: linear-gradient(
+    90deg,
+    var(--deep),
+    var(--accent) 15%,
+    #fffccd 34%,
+    var(--accent) 67%,
+    var(--deep)
+  );
+  border-bottom: 0;
+}
+.plate {
+  bottom: 26%;
+  left: 2%;
+  width: 96%;
+  height: 29%;
+  background: linear-gradient(#fff4bc, #fffef3 72%, #ffcf8d);
+  box-shadow:
+    inset 0 0 0 0.34cqw #ffd56e,
+    inset 0 0 0 0.46cqw #d8883a,
+    0 0.42cqw #ffdb72,
+    0 0.76cqw var(--accent),
+    0 1.1cqw var(--deep),
+    0 1.26cqw #854635;
+}
+.plate:after {
+  inset: 13% 7%;
+  border-color: #da974755;
+  background: radial-gradient(#eaac7f, #ffe6ab55 65%, #fffdf2);
+}
+.stand .recipe-picture {
+  position: absolute;
+  inset: 3% -1% auto;
+  width: 102%;
+  height: auto;
+  aspect-ratio: 1.5;
+  box-shadow: none;
+  background: none;
+  border: none;
+  padding: 0;
+  filter: drop-shadow(0 0.45cqw 0.4cqw #a1472a3d);
+}
+.stand .recipe-picture img {
+  border-radius: 2cqw;
+}
+.empty-stand {
+  position: absolute;
+  top: 33%;
+  left: 37%;
+  width: 26%;
+  aspect-ratio: 1;
+  border: 0.26cqw dashed #c35e42;
+  border-radius: 50%;
+  background: #fff7d6db;
+  font: 900 5cqw/7cqw system-ui;
+  color: #ad3e42;
+  box-shadow: 0 0.28cqw 0.4cqw #80441345;
+}
+.stand:disabled .empty-stand {
+  display: none;
+}
+.name-card {
+  position: absolute;
+  bottom: 1.5%;
+  left: 9%;
+  width: 82%;
+  height: 17%;
+  display: grid;
+  place-items: center;
+  padding: 0 0.7cqw;
+  border-radius: 0.6cqw;
+  border: 0.2cqw solid #ae511e;
+  background: linear-gradient(#fffef3, #fff0bd);
+  box-shadow:
+    inset 0 0 0 0.16cqw #ffedba,
+    inset 0 0 0 0.27cqw #efb354,
+    0 0.34cqw #c05b28,
+    0 0.55cqw 0.37cqw #813b3866;
+  transform: perspective(25cqw) rotateX(10deg);
+  font:
+    700 2cqw/1 "Segoe Print",
+    "Comic Sans MS",
+    "Chalkboard SE",
+    cursive;
+  overflow-wrap: anywhere;
+}
+.name-card.long {
+  font-size: 1.39cqw;
+}
+.stand.preview .name-card,
+.stand:hover:not(:disabled) .name-card {
+  outline: 0.36cqw solid #fff9cf;
+  box-shadow: 0 0 2cqw #fff9cf;
+}
+.shop-actions {
+  position: absolute;
+  inset: 85.5% 5% 1%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1.3cqw;
+}
+.shop-actions button {
+  flex: none;
+}
+.window-help {
+  font-size: 1.55cqw;
+  max-width: 55cqw;
+  overflow-wrap: anywhere;
+  background: #006055f5;
+  border: 0.18cqw solid #ffe0a1;
+  color: #fffdeb;
+  padding: 0.65cqw 1.6cqw;
+  border-radius: 1.3cqw;
+  box-shadow: 0 0.25cqw #00493e;
+}
+.recipe-book-scene .recipe-book-action.pin-treat {
+  background: linear-gradient(#e2fff5, #72e9d4);
+}
+
+/* Letterbox the flatter bakes down onto the front of the plate. */
+.stand[data-food="cookies"] .recipe-picture {
+  top: 15%;
+}
+.stand[data-food="cookies"] .plate {
+  height: 35%;
+}
+.stand[data-food="cookies"] .recipe-picture img {
+  height: 80%;
+}
+@media (max-width: 740px) {
+  .recipe-book-footer {
+    left: 2%;
+    right: 2%;
+  }
+  .recipe-book-footer .recipe-book-action {
+    padding: 0.5cqw 0.7cqw;
+    font-size: 1.53cqw !important;
+    min-height: 4.8cqw;
+  }
+}

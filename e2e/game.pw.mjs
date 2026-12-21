@@ -321,3 +321,78 @@ test("version one recipes earn credit without renaming old bakes or rewriting no
   await tap(p, "Bake Again");
   await expect(btn(p, "Add Edible Stars")).toContainText("0 / 1");
 });
+
+test("a family request survives a restart and the window keeps a named bake offline", async ({
+  page: p,
+  context,
+}) => {
+  await p.setViewportSize({ width: 844, height: 390 });
+  await tap(p, "Bake!");
+  await tap(p, "Requests");
+  await tap(p, "Biggest cookie EVER");
+  await tap(p, "Take request");
+  await expect(p.locator(".request-reminder")).toContainText("giant cookie");
+  await p.reload();
+  await tap(p, "Bake!");
+  await expect(p.locator(".request-reminder")).toContainText("giant cookie");
+  await tap(p, "Recipe hints");
+  await p.locator(".guide").filter({ hasText: "Cookies" }).tap();
+  for (const name of [
+    "Flour",
+    "Flour",
+    "Flour",
+    "Butter",
+    "Butter",
+    "Sugar",
+    "Salt",
+  ])
+    await tap(p, "Add " + name);
+  await expect(p.locator(".dog-counter")).toHaveClass(/curious/);
+  await p.locator(".ms-tool").tap();
+  await tap(p, "Blender");
+  await tap(p, "Tap to stir");
+  await expect(p.getByText("Thick dough")).toBeVisible();
+  await tap(p, "Pick a pan");
+  await tap(p, "Cake Pan");
+  await tap(p, "Pour batter");
+  await tap(p, "Bake!");
+  await expect(p.locator(".request-reminder")).toContainText("giant cookie");
+  await expect(p.locator(".dog-oven")).toHaveAttribute("data-pose", "sniff");
+  await expect(p.getByText("Golden and ready")).toBeVisible({ timeout: 22000 });
+  await tap(p, "Take Out");
+  await tap(p, "Done");
+  await p.locator(".tasting.scored").waitFor();
+  await p.locator(".show-results").tap();
+  await expect(p.locator(".request-reward.new")).toContainText("Giant cookie");
+  await tap(p, "Done");
+  await p.getByLabel("Recipe name").fill("Tucker’s snack");
+  await tap(p, "Display in Window");
+  await tap(p, "Left stand · Empty");
+  await tap(p, "Display");
+  await tap(p, "Rearrange");
+  await tap(p, "Left stand · Tucker’s snack");
+  await tap(p, "Right stand · Empty");
+  await tap(p, "Move");
+  await tap(p, "Right stand · Tucker’s snack");
+  await p.getByLabel("Recipe name").fill("Extra large");
+  await tap(p, "Shop window");
+  await expect(btn(p, "Right stand · Extra large")).toBeVisible();
+  await context.setOffline(true);
+  await p.reload();
+  await tap(p, "Bake!");
+  await tap(p, "Requests");
+  await expect(p.locator(".sticker-count")).toHaveText("1 / 9 stickers");
+  await tap(p, "Kitchen");
+  await tap(p, "Shop window");
+  await tap(p, "Rearrange");
+  await tap(p, "Right stand · Extra large");
+  await tap(p, "Remove");
+  await tap(p, "Cancel");
+  await tap(p, "Rearrange");
+  await tap(p, "Right stand · Extra large");
+  await tap(p, "Remove");
+  await tap(p, "Remove");
+  await expect(btn(p, "Right stand · Empty")).toBeVisible();
+  await tap(p, "Recipe book");
+  await expect(p.getByLabel("Recipe name")).toHaveValue("Extra large");
+});

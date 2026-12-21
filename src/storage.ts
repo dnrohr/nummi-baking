@@ -1,3 +1,4 @@
+import { slotsFor, type Slots } from "./display";
 import { loadRequests, type RequestProgress } from "./challenges";
 import { defaultLook, normalizeLook, type Look } from "./avatar";
 import type { Recipe } from "./state";
@@ -6,6 +7,7 @@ import type { Food, Stage } from "./engine";
 export interface Profile extends RequestProgress {
   look: Look;
   recipes: Recipe[];
+  displaySlots: Slots;
   music: boolean;
   effects: boolean;
   reduced: boolean;
@@ -15,6 +17,7 @@ export function initial(): Profile {
     ...loadRequests({}),
     look: { ...defaultLook },
     recipes: [],
+    displaySlots: [null, null, null],
     music: true,
     effects: true,
     reduced: false,
@@ -82,19 +85,30 @@ export function importOriginal(): Profile {
 export async function loadGame(onError: () => void) {
   let db: IDBDatabase | undefined;
   let profile = importOriginal();
-  function save(committed?: () => void) {
-    if (!db) {
-      onError();
-      return;
-    }
-    try {
-      const tx = db.transaction("bakery", "readwrite");
-      tx.onabort = onError;
-      if (committed) tx.oncomplete = committed;
-      tx.objectStore("bakery").put(profile, "player");
-    } catch {
-      onError();
-    }
+  // Navigation that advertises a saved change waits for this transaction.
+  // Storage errors are recoverable, since play can continue in memory.
+  function save(committed?: () => void): Promise<boolean> {
+    return new Promise((resolve) => {
+      const failure = () => {
+        onError();
+        resolve(false);
+      };
+      if (!db) {
+        failure();
+        return;
+      }
+      try {
+        const tx = db.transaction("bakery", "readwrite");
+        tx.objectStore("bakery").put(profile, "player");
+        tx.onabort = failure;
+        tx.oncomplete = () => {
+          resolve(true);
+          committed?.();
+        };
+      } catch {
+        failure();
+      }
+    });
   }
   try {
     db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -114,6 +128,7 @@ export async function loadGame(onError: () => void) {
         ...profile,
         ...saved,
         ...loadRequests(saved),
+        displaySlots: slotsFor(saved.displaySlots, saved.recipes),
         look: normalizeLook(saved.look),
       };
     else save();

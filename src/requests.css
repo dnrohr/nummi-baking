@@ -1,13 +1,8 @@
-.sweet.requests-link,
-.sweet.window-link {
+.sweet.requests-link {
   position: absolute;
   top: 3%;
   left: 18%;
   background: linear-gradient(#fff6f8, #ffaac0);
-}
-.sweet.window-link {
-  left: 34%;
-  background: linear-gradient(#e0fff7, #66e7d8);
 }
 .requests {
   position: absolute;

@@ -105,6 +105,7 @@ export function kitchen(root: HTMLElement, batch: Batch, look: Look, go: Go) {
   }
   stage.append(
     button("Home", () => go("home"), "sweet back"),
+    button("Shop window", () => go("window"), "sweet window-link"),
     button("Requests", () => go("requests"), "sweet requests-link"),
     button("Trophy Shelf", () => go("trophies"), "sweet trophy-link"),
     button("Recipe book", () => go("book"), "sweet history"),
