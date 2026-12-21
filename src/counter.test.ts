@@ -353,3 +353,20 @@ describe("mixing station", () => {
     expect(stirDelta(0, 1)).toBe(1);
   });
 });
+
+it("undo restores a fully blended batch after adding milk and visiting the kitchen", () => {
+  const batch = fresh();
+  batch.selected = ["flour", "milk"];
+  batch.tool = "Blender";
+  cleanup = counter(root, batch, go, sound);
+  click("Add Flour");
+  click("Tap to stir");
+  click("Add Milk");
+  expect(batch.progress).toBe(0);
+  cleanup();
+  cleanup = counter(root, batch, go, sound);
+  click("Undo");
+  expect(batch.progress).toBe(100);
+  expect(root.textContent).toContain("Dry crumbs");
+  expect(batch.mix).toEqual({ flour: 1 });
+});

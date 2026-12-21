@@ -1,4 +1,5 @@
-import { analyze, type Mix, type Pan } from "./engine";
+import { batterAppearance, batterDetails } from "./batter";
+import { type Mix, type Pan } from "./engine";
 
 export const bowlSpace = { x: 278, y: 197, rx: 218, ry: 87 };
 export const landing = 0.8;
@@ -782,29 +783,22 @@ function portionArt(
 export function drawContents(
   ctx: CanvasRenderingContext2D,
   portions: readonly Portion[],
-  pan: Pan,
+  _pan: Pan,
   now: number,
 ) {
   if (!portions.length) return;
   const { x, y, rx, ry } = bowlSpace;
   const mix: Mix = {};
   for (const p of portions) mix[p.id] = (mix[p.id] || 0) + 1;
-  const result = analyze(mix, pan);
+  const b = batterAppearance(mix);
   const progress = portions.reduce((n, p) => n + p.blend, 0) / portions.length;
-  const tones: Record<string, [string, string]> = {
-    bread: ["#f0d79b", "#c89457"],
-    cookies: ["#f8d695", "#cf9255"],
-    cake: ["#ffec9c", "#e7a856"],
-    cupcakes: ["#ffec9c", "#e7a856"],
-    muffins: ["#efd29b", "#d29d65"],
-  };
   ctx.save();
   ctx.beginPath();
   ctx.ellipse(x, y, rx, ry, 0, 0, tau);
   ctx.clip();
   if (progress > 0.005) {
-    const [light, dark] = tones[result.food],
-      spread = 0.4 + 0.6 * progress;
+    const { light, dark } = b,
+      spread = (0.4 + 0.6 * progress) * (0.73 + 0.0675 * b.level);
     const g = ctx.createRadialGradient(x - 45, y - 35, 8, x, y, rx);
     g.addColorStop(0, light);
     g.addColorStop(1, dark);
@@ -822,10 +816,19 @@ export function drawContents(
     );
     ctx.fillStyle = g;
     ctx.fill();
+    batterDetails(
+      ctx,
+      b,
+      x,
+      y + 24 * (1 - progress),
+      rx * spread,
+      ry * spread,
+      progress,
+    );
     ctx.translate(x, y);
     ctx.scale(1, ry / rx);
     ctx.strokeStyle = "#fff5c999";
-    ctx.lineWidth = 5 + 4 * progress;
+    ctx.lineWidth = b.level === 4 ? 3 : 6 + 8 * progress;
     ctx.lineCap = "round";
     ctx.beginPath();
     for (let i = 0; i <= 80; i++) {
@@ -833,6 +836,14 @@ export function drawContents(
         r = (1 - i / 95) * rx * spread * 0.83;
       if (!i) ctx.moveTo(Math.cos(a) * r, Math.sin(a) * r);
       else ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+    }
+    ctx.globalAlpha *= b.magic ? 0.83 : b.gloss;
+    if (b.magic) {
+      const ribbon = ctx.createLinearGradient(-rx, 0, rx, 0);
+      ["#cd67ff", "#ff6b9c", "#ffca50", "#51ddbe", "#769bff"].forEach((c, i) =>
+        ribbon.addColorStop(i / 4, c),
+      );
+      ctx.strokeStyle = ribbon;
     }
     ctx.stroke();
     ctx.restore();
@@ -880,25 +891,7 @@ export function drawContents(
     portionArt(ctx, p.id, 0, 0, now + p.slot * 130);
     ctx.restore();
   }
-  if (
-    progress > 0.45 &&
-    !result.disaster &&
-    (result.food === "cookies" || result.food === "muffins")
-  ) {
-    ctx.save();
-    ctx.globalAlpha = ease((progress - 0.45) / 0.55);
-    for (let i = 0; i < 26; i++)
-      oval(
-        ctx,
-        x + Math.sin(i * 9.4) * rx * 0.82,
-        y + Math.cos(i * 5.3) * ry * 0.73,
-        2 + (i % 3),
-        1.5 + (i % 2),
-        result.food === "cookies" ? "#ae7745" : "#ba8957",
-      );
-    ctx.restore();
-  }
-  if (result.magic && progress > 0.2) {
+  if (b.magic && progress > 0.2) {
     ctx.save();
     ctx.globalAlpha = ease((progress - 0.2) / 0.65);
     for (let i = 0; i < 12; i++) {
@@ -909,4 +902,5 @@ export function drawContents(
     ctx.restore();
   }
   ctx.restore();
+  return b;
 }

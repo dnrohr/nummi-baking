@@ -1,5 +1,6 @@
 import counterImage from "../art/counter.png";
-import { analyze, measures } from "./engine";
+import { batterAppearance } from "./batter";
+import { measures } from "./engine";
 import { ingredient, title } from "./ingredients";
 import {
   drawContents,
@@ -158,6 +159,10 @@ function ellipse(
 }
 
 // Keep the visual history with the batch when the player visits another room.
+const undoHistory = new WeakMap<
+  Batch,
+  { id: string; value: number; progress: number; portions: Portion[] }[]
+>();
 const visualBatches = new WeakMap<Batch, Portion[]>();
 function portionsFor(batch: Batch): Portion[] {
   let portions = visualBatches.get(batch);
@@ -265,6 +270,7 @@ function drawMixingTool(
   angle: number,
   time: number,
   opacity: number,
+  level: number,
 ) {
   const x = cx + Math.cos(angle) * rx * 0.56;
   const y = cy + Math.sin(angle) * ry * 0.56;
@@ -273,9 +279,29 @@ function drawMixingTool(
   // The ripples stay on the batter while the utensil moves around the bowl.
   for (let i = 0; i < 2; i++) {
     ctx.beginPath();
-    ctx.ellipse(x, y + 5, 18 + i * 12, 7 + i * 4, 0, 0, tau);
+    if (level >= 3)
+      ctx.ellipse(
+        x,
+        y + 5,
+        18 + i * (level === 4 ? 20 : 12),
+        7 + i * 4,
+        0,
+        0,
+        tau,
+      );
+    else
+      ctx.ellipse(
+        cx,
+        cy,
+        rx * 0.56 + i * 7,
+        ry * 0.56 + i * 4,
+        0,
+        angle - 1.4,
+        angle,
+      );
+    ctx.lineCap = "round";
     ctx.strokeStyle = i ? "#fff1b680" : "#fff6d6c0";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = level < 3 ? 9 - level * 2 : 2;
     ctx.stroke();
   }
   ctx.translate(x, y);
@@ -523,8 +549,16 @@ function drawBowl(
   tool: { angle: number; opacity: number } | null,
 ) {
   ctx.clearRect(0, 0, 540, 320);
-  drawContents(ctx, portions, batch.pan, now);
-  if (tool) drawMixingTool(ctx, batch.tool, tool.angle, now, tool.opacity);
+  const look = drawContents(ctx, portions, batch.pan, now);
+  if (tool)
+    drawMixingTool(
+      ctx,
+      batch.tool,
+      tool.angle,
+      now,
+      tool.opacity,
+      look?.level ?? 3,
+    );
 }
 
 /** Render the mixing station. The returned cleanup cancels animation and removes its UI. */
@@ -609,7 +643,8 @@ export function counter(
   let raf = 0,
     disposed = false;
   let motion: ToolMotion | null = null;
-  const history: string[] = [];
+  const history = undoHistory.get(batch) ?? [];
+  undoHistory.set(batch, history);
   const hasMix = () => Object.values(batch.mix).some((v) => v > 0);
   const announce = (message: string) => {
     live.textContent = message;
@@ -671,7 +706,7 @@ export function counter(
     fill.style.width = progress + "%";
     track.setAttribute("aria-valuenow", String(Math.round(progress)));
     const texture =
-      hasMix() && progress >= 100 ? analyze(batch.mix, batch.pan).texture : "";
+      hasMix() && progress >= 100 ? batterAppearance(batch.mix).label : "";
     statusText.textContent = !hasMix()
       ? "Choose ingredients to start."
       : progress >= 100
@@ -714,11 +749,21 @@ export function counter(
     const old = batch.mix[id] || 0,
       value = Math.max(0, old + by);
     if (value === old) return;
+    if (remember) {
+      // Bound snapshots for long experiments, including earlier blend and flight states.
+      if (history.length >= 60) history.shift();
+      history.push({
+        id,
+        value: old,
+        progress: batch.progress,
+        portions: portions.map((p) => ({ ...p })),
+      });
+    }
     if (value) batch.mix[id] = value;
     else delete batch.mix[id];
     batch.progress = 0;
     motion = null;
-    if (remember) history.push((by > 0 ? "+" : "-") + id);
+
     if (by > 0) {
       const origin = sourcePoint(
         root,
@@ -764,7 +809,15 @@ export function counter(
   function undo() {
     const last = history.pop();
     if (last) {
-      change(last.slice(1), last[0] === "+" ? -1 : 1, false);
+      if (last.value) batch.mix[last.id] = last.value;
+      else delete batch.mix[last.id];
+      batch.progress = last.progress;
+      portions.splice(0, portions.length, ...last.portions);
+      motion = null;
+      announce("Last measure undone.");
+      renderLists();
+      updateStatus();
+      repaint();
       return;
     }
     const id = Object.keys(batch.mix)

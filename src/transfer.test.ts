@@ -1,5 +1,6 @@
 /** @vitest-environment jsdom */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { batterAppearance } from './batter';
 import { drawTransfer, transfer } from './transfer';
 import type { Creation } from './state';
 
@@ -40,7 +41,7 @@ describe('pan filling station', () => {
   it('draws every pan in empty, filling and overflow states', () => {
     for (const pan of ['round', 'heart', 'loaf', 'sheet', 'tin'] as const)
       for (const amount of [0, .4, .92, 1.17])
-        expect(() => drawTransfer(context(), pan, amount, true, amount === .4, 20)).not.toThrow();
+        expect(() => drawTransfer(context(), pan, amount, batterAppearance({moonFlour:1,milk:2}), amount === .4, 20)).not.toThrow();
   });
 
   it('fills with one tap, then allows baking', () => {

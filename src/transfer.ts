@@ -1,3 +1,4 @@
+import { batterAppearance, batterDetails, type BatterAppearance } from "./batter";
 import type { Creation } from './state';
 import type { Pan } from './engine';
 import './transfer.css';
@@ -92,11 +93,11 @@ function panMetal(ctx: CanvasRenderingContext2D, pan: Pan) {
 function wells(): [number, number][] {
   return [[207, 227], [333, 220], [459, 227], [207, 293], [333, 289], [459, 293]];
 }
-function batterColor(ctx: CanvasRenderingContext2D, x: number, y: number, a: number, magic: boolean) {
+function batterColor(ctx: CanvasRenderingContext2D, x: number, y: number, a: number, look: BatterAppearance) {
   const g = ctx.createLinearGradient(x - a, y - a * .3, x + a, y + a * .4);
-  const colors = magic
+  const colors = look.magic
     ? ['#ff8eba', '#ffbe83', '#ffe27b', '#86ddaa', '#65cde5', '#b58de9']
-    : ['#e8a95e', '#f7cf85', '#ffe4a6', '#f3c378', '#d99a4b'];
+    : [look.dark,look.light,look.light,look.dark];
   colors.forEach((c, i) => g.addColorStop(i / (colors.length - 1), c));
   return g;
 }
@@ -110,7 +111,7 @@ function batterDetail(ctx: CanvasRenderingContext2D, x: number, y: number, a: nu
     glow(ctx, xx - .3, yy - .3, r * .61, r * .19, 'rgba(255,249,199,.66)');
   }
 }
-function poured(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, magic: boolean) {
+function poured(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, look: BatterAppearance) {
   if (amount <= 0) return;
   const a = Math.min(1, amount / .94);
   if (pan === 'tin') {
@@ -118,27 +119,28 @@ function poured(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, magic: 
       const fraction = Math.max(0, Math.min(1, a * 1.26 - i * .052));
       if (!fraction) return;
       const p = oval(x, y + 5 * (1 - fraction), 46 * Math.sqrt(fraction), 24 * Math.sqrt(fraction));
-      fill(ctx, p, batterColor(ctx, x, y, 50, magic));
-      ctx.save(); ctx.clip(p); batterDetail(ctx, x, y, 45, 23, 912 + i); ctx.restore();
+      fill(ctx, p, batterColor(ctx, x, y, 50, look));
+      ctx.save(); ctx.clip(p); batterDetail(ctx, x, y, 45, 23, 912 + i); batterDetails(ctx,look,x,y,45,23,1); ctx.restore();
       stroke(ctx, p, 'rgba(255,231,157,.60)', 1.5);
     });
   } else {
     const spread = .15 + .81 * Math.sqrt(a);
     const p = contour(pan, spread, 18 * (1 - a));
     ctx.save(); ctx.clip(contour(pan, .955));
-    fill(ctx, p, batterColor(ctx, 333, 265, 220, magic));
+    fill(ctx, p, batterColor(ctx, 333, 265, 220, look));
     ctx.save(); ctx.clip(p);
     batterDetail(ctx, 333, 265, 219, 101, 651);
+    batterDetails(ctx,look,333,265,219,101,1);
     const shine = new Path2D();
     shine.moveTo(167, 257); shine.bezierCurveTo(208, 201, 269, 195, 329, 201);
-    stroke(ctx, shine, 'rgba(255,250,207,.53)', 5);
+    stroke(ctx, shine, 'rgba(255,250,207,'+look.gloss+')', 5);
     ctx.restore(); stroke(ctx, p, 'rgba(255,226,145,.54)', 2); ctx.restore();
   }
 }
-function overflow(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, magic: boolean) {
+function overflow(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, look: BatterAppearance) {
   const a = Math.min(1, (amount - 1.02) / .22);
   if (a <= 0) return;
-  const g = batterColor(ctx, 333, 355, 220, magic);
+  const g = batterColor(ctx, 333, 355, 220, look);
   for (const [i, x] of [178, 292, 421, 485].entries()) {
     const y = pan === 'sheet' ? 361 : 366 - Math.abs(x - 333) * .13;
     const h = (12 + (i % 3) * 10) * a;
@@ -149,7 +151,7 @@ function overflow(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, magic
     if (a > .7 && i % 2 === 0) glow(ctx, x + 2, y + h + 11, 6 * a, 2.5 * a, '#edbc72');
   }
 }
-function bowl(ctx: CanvasRenderingContext2D, amount: number, magic: boolean) {
+function bowl(ctx: CanvasRenderingContext2D, amount: number, look: BatterAppearance) {
   ctx.save(); ctx.translate(692, 100); ctx.rotate(-.39);
   const body = new Path2D();
   body.moveTo(-104, 0); body.bezierCurveTo(-94, 54, -68, 78, -18, 82);
@@ -170,16 +172,29 @@ function bowl(ctx: CanvasRenderingContext2D, amount: number, magic: boolean) {
   fill(ctx, inside, inner);
   ctx.save(); ctx.clip(inside);
   const remaining = Math.max(.07, 1 - amount * .72);
-  fill(ctx, oval(0, 9 * (1 - remaining), 96 * Math.sqrt(remaining), 26 * Math.sqrt(remaining)), batterColor(ctx, 0, 0, 97, magic));
+  fill(ctx, oval(0, 9 * (1 - remaining), 96 * Math.sqrt(remaining), 26 * Math.sqrt(remaining)), batterColor(ctx, 0, 0, 97, look));
   ctx.restore(); stroke(ctx, inside, '#ffe79c', 2);
   ctx.restore();
 }
-function stream(ctx: CanvasRenderingContext2D, phase: number, magic: boolean) {
+function stream(ctx: CanvasRenderingContext2D, phase: number, look: BatterAppearance) {
+  if (look.level < 3) {
+    const n=look.level===0?15:4;
+    for(let i=0;i<n;i++){
+      const t=(phase*.00185+i/n)%1;
+      const x=594-261*t, y=137+118*t*t+Math.sin(i*9)*8;
+      const r=look.level===0?5+i%4:17+Math.sin(i*14)*3;
+      const drop=oval(x,y,r,r*.8);
+      fill(ctx,drop,batterColor(ctx,x,y,r,look));
+      stroke(ctx,drop,look.dark,1.6);
+      glow(ctx,x-r*.26,y-r*.35,r*.4,r*.14,'#fff2c2');
+    }
+    return;
+  }
   const p = new Path2D(); p.moveTo(594, 137);
   p.bezierCurveTo(535, 145, 490, 161, 438, 183);
   p.bezierCurveTo(390, 202, 362, 217, 333, 255);
-  stroke(ctx, p, '#d2964f', 17);
-  stroke(ctx, p, batterColor(ctx, 456, 180, 140, magic), 13);
+  stroke(ctx, p, look.dark, look.level===4 ? 10 : 18);
+  stroke(ctx, p, batterColor(ctx, 456, 180, 140, look), look.level===4 ? 7 : 15);
   stroke(ctx, p, 'rgba(255,246,189,.60)', 3.5);
   for (let i = 0; i < 3; i++) {
     const t = ((phase * .0017 + i / 3) % 1);
@@ -189,12 +204,12 @@ function stream(ctx: CanvasRenderingContext2D, phase: number, magic: boolean) {
 }
 
 /** Draw the filling station on an 840 by 440 logical canvas. */
-export function drawTransfer(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, magic: boolean, pouring: boolean, phase: number) {
+export function drawTransfer(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, look: BatterAppearance, pouring: boolean, phase: number) {
   ctx.save();
-  panMetal(ctx, pan); poured(ctx, pan, amount, magic);
-  overflow(ctx, pan, amount, magic);
-  bowl(ctx, amount, magic);
-  if (pouring) stream(ctx, phase, magic);
+  panMetal(ctx, pan); poured(ctx, pan, amount, look);
+  overflow(ctx, pan, amount, look);
+  bowl(ctx, amount, look);
+  if (pouring) stream(ctx, phase, look);
   ctx.restore();
 }
 
@@ -215,6 +230,7 @@ export function transfer(root: HTMLElement, creation: Creation, done: () => void
   const status = scene.querySelector<HTMLElement>('.transfer-status span')!;
   let amount = 0, pouring = false, frame = 0;
   let last = 0, closed = false, previousStatus = '';
+  const look = batterAppearance(creation.mix);
   const target = creation.disaster ? 1.17 : .92;
   const ready = () => amount >= target;
   const update = (now: number) => {
@@ -230,7 +246,7 @@ export function transfer(root: HTMLElement, creation: Creation, done: () => void
     bake.disabled = !ready(); pour.disabled = pouring || ready();
     if (ctx) {
       ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 840, 440);
-      drawTransfer(ctx, creation.pan, amount, creation.magic, pouring, now);
+      drawTransfer(ctx, creation.pan, amount, look, pouring, now);
     }
   };
   const tick = (now: number) => {
