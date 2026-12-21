@@ -1,3 +1,4 @@
+import { requestReward } from "./requests";
 import { trophies, type Trophy, type Prizes } from "./achievements";
 import { wearableRewards } from "./avatar";
 import { rewardIcon } from "./reward-art";
@@ -92,13 +93,16 @@ export function celebration(
   const heading = el(
     "h2",
     "book-banner",
-    prizes.secret
-      ? "New discovery!"
-      : prizes.badges.length === 1
-        ? "New badge!"
-        : "New badges!",
+    prizes.request
+      ? prizes.request.request.name
+      : prizes.secret
+        ? "New discovery!"
+        : prizes.badges.length === 1
+          ? "New badge!"
+          : "New badges!",
   );
   const group = el("div", "prize-group");
+  if (prizes.request) group.append(requestReward(prizes.request));
   if (prizes.secret) {
     const box = el("div", "new-secret");
     box.append(picture(recipe), el("strong", "", recipe.name));
@@ -122,6 +126,11 @@ export function celebration(
   );
   if (prizes.secret)
     hint.textContent = "Find your secret recipe in the Magical Collection.";
+  if (prizes.request)
+    hint.textContent =
+      prizes.request.outcome === "retry"
+        ? "Your request is still open. Bake again or choose Free play in Requests."
+        : "See your stickers on the Requests board in the kitchen.";
   panel.append(heading, group, hint, button("Done", "sweet resume", done));
   scene.append(panel);
   root.replaceChildren(scene);

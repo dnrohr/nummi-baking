@@ -1,3 +1,5 @@
+import { requests, reminder } from "./requests";
+import { checkRequest, requestById } from "./challenges";
 import "./game.css";
 import { earnedIds, newPrizes, type Prizes } from "./achievements";
 import { trophyShelf, celebration } from "./trophies";
@@ -90,6 +92,18 @@ async function play() {
       case "kitchen":
         kitchen(root, batch, profile.look, go);
         break;
+      case "requests":
+        requests(
+          root,
+          profile,
+          (id) => {
+            profile.activeChallenge = id;
+            save();
+            go("kitchen");
+          },
+          () => go("kitchen"),
+        );
+        break;
       case "trophies":
         trophyShelf(root, profile.recipes, go);
         break;
@@ -151,13 +165,19 @@ async function play() {
       case "tasting": {
         const recipe = record(creation, profile.recipes);
         prizes = newPrizes(profile.recipes, recipe);
+        prizes.request = checkRequest(profile, recipe);
         addRecipe(profile.recipes, recipe);
         save();
         batch = fresh();
         cleanup = tasting(
           root,
           recipe,
-          () => go(prizes.badges.length || prizes.secret ? "prize" : "book"),
+          () =>
+            go(
+              prizes.request || prizes.badges.length || prizes.secret
+                ? "prize"
+                : "book",
+            ),
           sound,
           profile.reduced,
         );
@@ -170,6 +190,7 @@ async function play() {
       default:
         throw Error("Unknown room " + next);
     }
+    reminder(root, profile, route);
   }
   function resume() {
     menu.close();
@@ -199,6 +220,16 @@ async function play() {
       update();
       menu.append(toggle);
     }
+    const active = requestById(profile.activeChallenge);
+    if (active)
+      menu.append(
+        button("Cancel request · " + active.name, () => {
+          profile.activeChallenge = null;
+          save();
+          game.querySelector(".request-reminder")?.remove();
+          resume();
+        }),
+      );
     menu.append(button("Resume", resume, "sweet resume"));
     if (route !== "home")
       menu.append(

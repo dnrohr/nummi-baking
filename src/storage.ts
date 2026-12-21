@@ -1,8 +1,9 @@
+import { loadRequests, type RequestProgress } from "./challenges";
 import { defaultLook, normalizeLook, type Look } from "./avatar";
 import type { Recipe } from "./state";
 import { ids, title } from "./ingredients";
 import type { Food, Stage } from "./engine";
-export interface Profile {
+export interface Profile extends RequestProgress {
   look: Look;
   recipes: Recipe[];
   music: boolean;
@@ -11,6 +12,7 @@ export interface Profile {
 }
 export function initial(): Profile {
   return {
+    ...loadRequests({}),
     look: { ...defaultLook },
     recipes: [],
     music: true,
@@ -108,7 +110,12 @@ export async function loadGame(onError: () => void) {
       req.onerror = () => reject();
     });
     if (saved && Array.isArray(saved.recipes))
-      profile = { ...profile, ...saved, look: normalizeLook(saved.look) };
+      profile = {
+        ...profile,
+        ...saved,
+        ...loadRequests(saved),
+        look: normalizeLook(saved.look),
+      };
     else save();
   } catch {
     db?.close();

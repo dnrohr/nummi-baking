@@ -105,6 +105,7 @@ export function earnedIds(recipes: readonly Recipe[]) {
     .map((t) => t.id);
 }
 export interface Prizes {
+  request?: import("./challenges").RequestResult;
   badges: Trophy[];
   secret?: DiscoveryId;
 }

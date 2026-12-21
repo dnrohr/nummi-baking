@@ -1,0 +1,252 @@
+.sweet.requests-link,
+.sweet.window-link {
+  position: absolute;
+  top: 3%;
+  left: 18%;
+  background: linear-gradient(#fff6f8, #ffaac0);
+}
+.sweet.window-link {
+  left: 34%;
+  background: linear-gradient(#e0fff7, #66e7d8);
+}
+.requests {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  background:
+    linear-gradient(#96294436, #55232a63),
+    url("./art/bakery.png") center/cover;
+}
+.requests .book-banner {
+  margin: 1cqw auto 0;
+}
+.sticker-count {
+  position: absolute;
+  right: 9%;
+  top: 3%;
+  background: #fff8de;
+  border-radius: 3cqw;
+  padding: 0.8cqw 1.2cqw;
+  font-size: 1.5cqw;
+  border: 0.2cqw solid #bd6c32;
+}
+.notes {
+  position: absolute;
+  inset: 14% 3% 20%;
+  display: flex;
+  gap: 2cqw;
+  padding: 1.3cqw 2cqw 2cqw;
+  background:
+    radial-gradient(#a052292b 0.1cqw, transparent 0.13cqw) 0 0/0.54cqw 0.62cqw,
+    linear-gradient(135deg, #ce7844, #f6bc70, #cf753e);
+  border: 0.32cqw solid #7d3b26;
+  box-shadow:
+    inset 0 0 0 0.28cqw #ffe2a7,
+    inset 0 0 0 0.9cqw #cb6732,
+    inset 0 0 1cqw 1cqw #78351d99,
+    0 0.46cqw #773332;
+  border-radius: 2cqw;
+}
+.notes-col {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  grid-template-rows: 5.3cqw repeat(3, minmax(0, 1fr));
+  gap: 1.1cqw;
+  --paper: #ffe2eb;
+  --edge: #de3674;
+}
+.notes-col.Annie {
+  --paper: #e6e2ff;
+  --edge: #6953c3;
+}
+.notes-col.Tucker {
+  --paper: #d5fff1;
+  --edge: #087d77;
+}
+.notes h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: auto;
+  gap: 0.6cqw;
+  background: var(--edge);
+  color: white;
+  font-size: 2cqw;
+  border-radius: 4cqw;
+  padding-right: 2cqw;
+  border: 0.17cqw solid #fff9dc;
+  box-shadow: 0 0.22cqw #70282475;
+}
+.portrait {
+  width: 5cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 0.15cqw solid white;
+  background: #fff1c8 url("./art/judges.png") 5.8% 6%/410% auto;
+}
+.Annie .portrait {
+  background-position: 50% 34%;
+  background-size: 435% auto;
+}
+.Tucker .portrait {
+  background-size: 560% auto;
+  background-position: 90% 57%;
+}
+.note {
+  position: relative;
+  color: #692a40;
+  display: flex;
+  text-align: left;
+  align-items: center;
+  gap: 0.7cqw;
+  padding: 0.5cqw 0.7cqw;
+  transform: rotate(-1deg);
+  background: linear-gradient(110deg, #fffdf6, var(--paper));
+  border: 0.22cqw solid #fffaec;
+  border-radius: 0.7cqw;
+  box-shadow: 0 0.4cqw 0.4cqw #6c331559;
+}
+.note:nth-child(odd) {
+  transform: rotate(1deg);
+}
+.note:before {
+  content: "";
+  position: absolute;
+  top: -0.45cqw;
+  left: 50%;
+  background: radial-gradient(
+    circle at 33% 27%,
+    white 0%,
+    var(--edge) 42%,
+    #803154
+  );
+  width: 1.1cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: 0.1cqw 0.25cqw 0.2cqw #833b4266;
+}
+.note[aria-pressed="true"] {
+  border-color: var(--edge);
+  box-shadow:
+    0 0 0 0.21cqw white,
+    0 0.5cqw 0.5cqw #783e26a6;
+  transform: none;
+}
+.note.active:after {
+  content: "✓";
+  position: absolute;
+  right: -0.5cqw;
+  top: -0.65cqw;
+  color: white;
+  background: #08866e;
+  border-radius: 50%;
+  width: 2.15cqw;
+  line-height: 2.15cqw;
+  text-align: center;
+  font-size: 1.6cqw;
+}
+.note b,
+.note small {
+  display: block;
+}
+.note b {
+  font-size: 1.55cqw;
+  color: var(--edge);
+  letter-spacing: -0.03em;
+}
+.note small {
+  font-size: 1.23cqw;
+  margin-top: 0.3cqw;
+  line-height: 1.18;
+}
+.sticker {
+  display: block;
+  flex: none;
+  width: 6.2cqw;
+  aspect-ratio: 1;
+  background: url("./art/stickers.png") 0 0/300% 300% no-repeat;
+  filter: drop-shadow(0.1cqw 0.2cqw 0.1cqw #78281050);
+}
+.note:not(.earned) .sticker {
+  filter: grayscale(1);
+  opacity: 0.4;
+}
+.request-actions {
+  position: absolute;
+  inset: 82% 3% 2%;
+  background: linear-gradient(#fffbed, #ffdfaa);
+  border: 0.24cqw solid #913451;
+  border-radius: 2cqw;
+  display: flex;
+  align-items: center;
+  padding: 1cqw 2cqw;
+  gap: 1cqw;
+  box-shadow: 0 0.28cqw #953423;
+}
+.request-actions div {
+  flex: 1;
+  text-align: left;
+  font-size: 1.45cqw;
+}
+.request-actions b {
+  display: block;
+  font-size: 1.8cqw;
+  margin-bottom: 0.4cqw;
+}
+.request-reminder {
+  pointer-events: none;
+  display: flex;
+  gap: 0.5cqw;
+  align-items: center;
+  position: absolute;
+  top: 2%;
+  left: 10%;
+  width: 22%;
+  border: 0.17cqw solid #b65a43;
+  background: #fff8de;
+  border-radius: 1.3cqw;
+  box-shadow: 0 0.2cqw 0.3cqw #71293466;
+  padding: 0.25cqw 0.6cqw;
+  font-size: 1.18cqw;
+}
+.request-reminder .sticker {
+  width: 3cqw;
+}
+[data-screen="kitchen"] .request-reminder {
+  top: 12.8%;
+  left: 41%;
+  width: auto;
+  max-width: 54%;
+  padding-block: 0.1cqw;
+}
+[data-screen="kitchen"] .request-reminder .sticker {
+  width: 2.6cqw;
+}
+[data-screen="transfer"] .request-reminder,
+[data-screen="decorate"] .request-reminder {
+  left: 2%;
+}
+.request-reward {
+  display: grid;
+  justify-items: center;
+  gap: 0.65cqw;
+  width: 21cqw;
+  font-size: 1.42cqw;
+}
+.request-reward .sticker {
+  width: 12cqw;
+}
+.request-reward.retry .sticker {
+  filter: grayscale(1);
+  opacity: 0.6;
+}
+.request-reward b {
+  font-size: 2cqw;
+}
+.prize-group:has(.request-reward) .new-badges {
+  grid-template-columns: 1fr;
+}
+.prize-group:has(.request-reward) .new-secret {
+  width: 22cqw;
+}
