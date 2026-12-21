@@ -1,4 +1,5 @@
 import { companion } from "./companion";
+import { appearance } from "./appearance";
 import { batterAppearance, batterDetails, type BatterAppearance } from "./batter";
 import type { Creation } from './state';
 import type { Pan } from './engine';
@@ -13,7 +14,7 @@ const panNames: Record<Pan, string> = {
 function oval(x: number, y: number, a: number, b: number): Path2D {
   const p = new Path2D(); p.ellipse(x, y, a, b, 0, 0, tau); return p;
 }
-function contour(pan: Pan, scale = 1, dy = 0): Path2D {
+export function contour(pan: Pan, scale = 1, dy = 0): Path2D {
   const p = new Path2D(), x = 333, y = 265 + dy;
   const a = (pan === 'loaf' ? 167 : 228) * scale;
   const b = (pan === 'loaf' ? 91 : 105) * scale;
@@ -83,16 +84,16 @@ function panMetal(ctx: CanvasRenderingContext2D, pan: Pan) {
   ctx.restore();
   if (pan === 'tin') {
     for (const [x, y] of wells()) {
-      const cavity = oval(x, y, 50, 27);
+      const cavity = oval(x, y, 72, 37);
       const g = ctx.createLinearGradient(x, y - 27, x, y + 27);
       g.addColorStop(0, '#075e72'); g.addColorStop(.55, '#147e87'); g.addColorStop(1, '#50b8ac');
       fill(ctx, cavity, g); stroke(ctx, cavity, '#a4e9cf', 2);
-      stroke(ctx, oval(x, y + 1, 41, 20), 'rgba(3,78,93,.32)', 2);
+      stroke(ctx, oval(x, y + 1, 65, 30), 'rgba(3,78,93,.32)', 2);
     }
   }
 }
 function wells(): [number, number][] {
-  return [[207, 227], [333, 220], [459, 227], [207, 293], [333, 289], [459, 293]];
+  return [[207, 227], [459, 227], [333, 303]];
 }
 function batterColor(ctx: CanvasRenderingContext2D, x: number, y: number, a: number, look: BatterAppearance) {
   const g = ctx.createLinearGradient(x - a, y - a * .3, x + a, y + a * .4);
@@ -112,16 +113,16 @@ function batterDetail(ctx: CanvasRenderingContext2D, x: number, y: number, a: nu
     glow(ctx, xx - .3, yy - .3, r * .61, r * .19, 'rgba(255,249,199,.66)');
   }
 }
-function poured(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, look: BatterAppearance) {
+function poured(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, look: BatterAppearance, portions:number) {
   if (amount <= 0) return;
   const a = Math.min(1, amount / .94);
-  if (pan === 'tin') {
+  if (pan === 'tin' || (pan==='sheet' && portions>1)) {
     wells().forEach(([x, y], i) => {
       const fraction = Math.max(0, Math.min(1, a * 1.26 - i * .052));
       if (!fraction) return;
-      const p = oval(x, y + 5 * (1 - fraction), 46 * Math.sqrt(fraction), 24 * Math.sqrt(fraction));
-      fill(ctx, p, batterColor(ctx, x, y, 50, look));
-      ctx.save(); ctx.clip(p); batterDetail(ctx, x, y, 45, 23, 912 + i); batterDetails(ctx,look,x,y,45,23,1); ctx.restore();
+      const p = oval(x, y + 5 * (1 - fraction), 69 * Math.sqrt(fraction), 34 * Math.sqrt(fraction));
+      fill(ctx, p, batterColor(ctx, x, y, 70, look));
+      ctx.save(); ctx.clip(p); batterDetail(ctx, x, y, 65, 33, 912 + i); batterDetails(ctx,look,x,y,65,33,1); ctx.restore();
       stroke(ctx, p, 'rgba(255,231,157,.60)', 1.5);
     });
   } else {
@@ -205,9 +206,9 @@ function stream(ctx: CanvasRenderingContext2D, phase: number, look: BatterAppear
 }
 
 /** Draw the filling station on an 840 by 440 logical canvas. */
-export function drawTransfer(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, look: BatterAppearance, pouring: boolean, phase: number) {
+export function drawTransfer(ctx: CanvasRenderingContext2D, pan: Pan, amount: number, look: BatterAppearance, pouring: boolean, phase: number, portions=1) {
   ctx.save();
-  panMetal(ctx, pan); poured(ctx, pan, amount, look);
+  panMetal(ctx, pan); poured(ctx, pan, amount, look, portions);
   overflow(ctx, pan, amount, look);
   bowl(ctx, amount, look);
   if (pouring) stream(ctx, phase, look);
@@ -233,6 +234,7 @@ export function transfer(root: HTMLElement, creation: Creation, done: () => void
   let last = 0, closed = false, previousStatus = '';
   const tucker = companion(scene, "transfer");
   const look = batterAppearance(creation.mix);
+  const { portions } = appearance({...creation,disaster:null});
   const target = creation.disaster ? 1.17 : .92;
   const ready = () => amount >= target;
   const update = (now: number) => {
@@ -249,7 +251,7 @@ export function transfer(root: HTMLElement, creation: Creation, done: () => void
     bake.disabled = !ready(); pour.disabled = pouring || ready();
     if (ctx) {
       ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 840, 440);
-      drawTransfer(ctx, creation.pan, amount, look, pouring, now);
+      drawTransfer(ctx, creation.pan, amount, look, pouring, now, portions);
     }
   };
   const tick = (now: number) => {

@@ -15,6 +15,11 @@
 }
 .decorate-heading span { font-size: clamp(8px, .88cqw, 18px); letter-spacing: .13em; text-transform: uppercase; color: #a15e40; }
 .decorate-heading h2 { margin: .2cqw 0 0; color: #873758; font-size: clamp(20px, 3.05cqw, 62px); letter-spacing: -.045em; }
+.decorate-lesson {
+  position:absolute; top:17.7%; left:22%; width:56%; text-align:center;
+  background:#fff5d8f7; border-radius:2cqw; border:.13cqw solid #d89045;
+  padding:.25cqw; font-size:1.26cqw; pointer-events:none;
+}
 .decorate-caption {
   position: absolute; top: 14.3%; left: 30%; width: 40%; margin: 0;
   color: #6b2649; text-shadow: 0 1px #ffdbb3; text-align: center;

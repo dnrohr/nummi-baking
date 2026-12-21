@@ -1,14 +1,8 @@
-import type { DiscoveryId } from './discoveries';
+import { illustration, paintSprite, type Illustration } from './bake-art';
+import type { BakeSpec } from './appearance';
 
 /** Canvas food illustrations. All coordinates are in a 600 by 400 drawing space. */
-export interface FoodSpec {
-  food: 'cake' | 'bread' | 'cookies' | 'cupcakes' | 'muffins';
-  pan: 'round' | 'heart' | 'loaf' | 'sheet' | 'tin';
-  stage: 'raw' | 'underbaked' | 'rising' | 'perfect' | 'overbaked' | 'burnt';
-  disaster: string | null;
-  magic: boolean;
-  mix: Record<string, number>;
-  discovery?: DiscoveryId;
+export interface FoodSpec extends BakeSpec {
   /** Seconds elapsed and position on the oven timer, respectively. */
   time?: number;
   progress?: number;
@@ -32,6 +26,7 @@ const tau = Math.PI * 2;
 const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
 const disasterKey = (s: FoodSpec) => (s.disaster || '').toLowerCase().replace(/[^a-z]/g, '');
 const isDisaster = (s: FoodSpec, name: string) => disasterKey(s) === name;
+type DiscoveryId = NonNullable<BakeSpec['discovery']>;
 const secretFood: Record<DiscoveryId, FoodSpec['food']> = {
   volcano: 'cake', cloud: 'bread', moonlight: 'cookies', galaxy: 'cupcakes', treasure: 'muffins',
 };
@@ -236,6 +231,11 @@ function pieces(s: FoodSpec): Piece[] {
 /** The same upper contours used for painting, suitable for clipping icing and decorations. */
 export function topPath(spec: FoodSpec): Path2D {
   const p = new Path2D();
+  const frame = illustration(spec);
+  if (frame) {
+    for (const q of frame.pieces) p.addPath(q.top);
+    return p;
+  }
   const hole = isDisaster(spec, 'cratercake') || isDisaster(spec, 'cupcakevolcanoes');
   for (const q of pieces(spec)) p.addPath(surface(q, 0, hole));
   return p;
@@ -1157,8 +1157,83 @@ function glitterBurst(ctx: CanvasRenderingContext2D, q: Piece, s: FoodSpec) {
   disasterFace(ctx, x, q.y + q.ry * .37, q.rx * .30);
 }
 
+function paintIllustration(ctx: CanvasRenderingContext2D, s: FoodSpec, frame: Illustration) {
+  frame.pieces.forEach((part, i) => {
+    const { x, y, w, h, top } = part;
+    paintSprite(ctx, s, frame, part);
+    const q: Piece = {
+      x,
+      y: y + h * 0.42,
+      rx: w * 0.48,
+      ry: h * 0.37,
+      depth: h * 0.15,
+      shape: 'oval',
+      seed: 173 + i * 127,
+    };
+    if (!s.disaster) {
+      const mix = { ...s.mix };
+      // The illustrated secret already contains its two signature ingredients.
+      if (s.discovery === 'cloud') mix.marshmallows = 0;
+      if (s.discovery === 'treasure') mix.candy = 0;
+      mixIns(ctx, q, { ...s, mix }, top);
+      if (!s.discovery) {
+        for (const id of magicKeys) {
+          if (!has(s, id) || id === 'pixieDust') continue;
+          const single = { ...s, mix: { [id]: s.mix[id] } };
+          if (id === 'moonFlour' && s.food === 'bread') {
+            ctx.save();
+            ctx.clip(top);
+            spiral(ctx, x, y + h * 0.38, w * 0.16, h * 0.18);
+            ctx.restore();
+          } else if (id === 'rainbowMilk' && s.food === 'cake') rainbowBands(ctx, q, top);
+          else magicGlaze(ctx, q, single, top);
+        }
+      }
+    }
+    if (has(s, 'pixieDust') || s.discovery) {
+      for (let j = 0; j < 12; j++) {
+        const a = (tau * j) / 12;
+        const xx = x + w * 0.5 * Math.cos(a),
+          yy = y + h * (0.5 + 0.48 * Math.sin(a));
+        ctx.save();
+        ctx.shadowColor = '#ffc52c';
+        ctx.shadowBlur = 10;
+        sparkle(ctx, xx, yy, w * (j % 3 === 0 ? 0.037 : 0.018), j % 2 ? '#ffdf5c' : '#fffde3');
+        ctx.restore();
+      }
+    }
+    if (s.stage === 'burnt' && !s.disaster) {
+      if (!frame.cookie) {
+        const size = Math.min(w * 0.31, h * 0.48);
+        const cy = y + h * 0.58;
+        for (const side of [-1, 1]) {
+          ellipse(ctx, x + size * side * 0.43, cy, size * 0.28, size * 0.28, '#ffebc6');
+          const eye = new Path2D();
+          for (let j = 0; j <= 42; j++) {
+            const t = j / 42,
+              a = t * 11;
+            eye.lineTo(x + size * side * 0.43 + size * 0.22 * t * Math.cos(a), cy + size * 0.22 * t * Math.sin(a));
+          }
+          stroke(ctx, eye, '#421936', size * 0.05);
+        }
+        ellipse(ctx, x, cy + 0.36 * size, 0.17 * size, 0.14 * size, '#ff8e99');
+      }
+      for (const side of [-1, 1]) {
+        const curl = new Path2D();
+        const a = x + side * w * 0.19;
+        curl.moveTo(a, y + h * 0.1);
+        curl.bezierCurveTo(a - 30, y - 12, a + 26, y - 10, a, y - 28);
+        stroke(ctx, curl, 'rgba(226,217,226,.8)', w * 0.018);
+      }
+    }
+  });
+}
+
 /** Draw one food on a transparent canvas, in a 600 by 400 logical coordinate space. */
 export function drawFood(ctx: CanvasRenderingContext2D, spec: FoodSpec): void {
+  const frame=illustration(spec);
+  if(frame) return paintIllustration(ctx,spec,frame);
+  // Keep the original silhouettes and icing coordinates for pre-V4 recipes.
   const c = (spec.discovery && secret(spec, spec.discovery) && secretCrust[spec.discovery])
     || (spec.food === 'bread' && breadCrust[spec.stage]) || palettes[spec.stage];
   const ps = pieces(spec);

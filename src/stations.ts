@@ -30,6 +30,7 @@ function spot(
   b.style.cssText =
     "left:" + x + "%;top:" + y + "%;width:" + w + "%;height:" + h + "%";
   root.append(b);
+  return b;
 }
 export function cover(root: HTMLElement, go: Go) {
   root.style.backgroundImage = 'url("' + home + '")';
@@ -56,7 +57,7 @@ export function shelf(root: HTMLElement, batch: Batch, go: Go, pan: boolean) {
       "Cupcake & Muffin Tin",
     ].forEach((name, i) => {
       const [x, y, w, h] = positions[i];
-      spot(
+      const recommended = spot(
         root,
         name,
         () => {
@@ -68,6 +69,15 @@ export function shelf(root: HTMLElement, batch: Batch, go: Go, pan: boolean) {
         w,
         h,
       );
+      if (batch.suggestedPan === values[i]) {
+        recommended.style.boxShadow =
+          "inset 0 0 0 .4cqw #ffce41, 0 0 1cqw #fffcba";
+        recommended.style.borderRadius = "3cqw";
+        recommended.setAttribute(
+          "aria-description",
+          "Suggested for this recipe",
+        );
+      }
     });
   } else {
     const edges = [5, 33, 44, 60, 74, 94];
@@ -182,6 +192,7 @@ export function guide(root: HTMLElement, batch: Batch, go: Go) {
       "Free play",
       () => {
         batch.guide = undefined;
+        batch.suggestedPan = undefined;
         go("counter");
       },
       "sweet to-counter",
@@ -192,6 +203,7 @@ export function guide(root: HTMLElement, batch: Batch, go: Go) {
       title(key),
       () => {
         batch.guide = { ...hints[key] };
+        batch.suggestedPan = undefined;
         batch.selected = [
           ...new Set([...batch.selected, ...Object.keys(hints[key])]),
         ];
@@ -204,6 +216,7 @@ export function guide(root: HTMLElement, batch: Batch, go: Go) {
     c.height = 400;
     drawFood(c.getContext("2d")!, {
       food: key,
+      artVersion: 4,
       pan:
         key === "bread"
           ? "loaf"

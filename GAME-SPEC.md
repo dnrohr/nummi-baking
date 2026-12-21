@@ -1,5 +1,5 @@
 # Unicorn Baking
-**Game design specification · Version 3 · Tucker, family requests and the bakery window**
+**Game design specification · Version 4 · Discover What You Bake**
 
 A family baking game for touchscreens and computers. The player invents a recipe, watches what their choices do, and brings the result to three judges who know them well.
 
@@ -8,6 +8,33 @@ A family baking game for touchscreens and computers. The player invents a recipe
 A child tries making cookies with three scoops of flour, two pats of butter and a scoop of sugar. She pulls them out while they're still pale. Annie notices the gooey middle, Mom finds something to praise, and Tucker leaves a single crumb. She names the recipe “Cookie Soup,” taps **Bake Again**, and changes just the oven time. Now she can see what made the difference.
 
 A funny disaster is worth keeping. A perfect score is a treat. Neither is required to keep playing.
+
+## Version 4
+
+**The mix gives the food its texture and the pan gives it its shape.** Use the four existing recipe profiles and five pans. The cupcake tin turns cake batter into cupcakes. Keep the five scoring families, existing time windows, requests, unlocks and personal recipe names.
+
+| Mix | Loaf pan | Round pan | Heart pan | Cupcake tin | Baking sheet |
+|---|---|---|---|---|---|
+| Bread | Bread | Breadwheel | Love Loaf | Cupbread | Flatbread |
+| Cookies | Cookie Loaf | Giant Cookie | Sweetheart Cookie | Cupkies | Cookies |
+| Cake | Loaf Cake | Cake | Heart Cake | Cupcakes | Sheet Cake |
+| Muffins | Muffin Loaf | Muffin Round | Muffin Hearts | Muffins | Muffin Tops |
+
+### Visible experiments
+
+Show bread scoring, cookie chips, smooth sponge and craggy muffin tops across pan shapes. Use proportion differences from a hint batch to vary height, spread, moisture, browning and cracks. Scaling the whole batch preserves the result. The sheet cookie has illustrated variants for extra flour, butter, sugar or egg and reduced flour, butter or sugar. Removing the added egg returns to Classic.
+
+The oven shows the selected pan. A spoonful grows and browns on the same timer that decides the score. The six stages go from raw through burnt. Short animations keep each stage visible. Disasters retain faces and give a suggestion based on the ingredient imbalance. The five secret recipes reveal their special art on a successful golden takeout. A disaster takes precedence over a discovery. A discovery takes precedence over a Pixie Dust nickname. Ordinary magical ingredients retain their existing magical names. A saved custom name always wins.
+
+The optional **Baking Experiments** shelves are available in an empty or filled book. They use the same recipes, timing, illustrations and discovery rules as live play. Tap a mystery for a clue. Tap a revealed example to open its exact ingredient guide. Opening a guide never creates a saved bake, completes a request or changes a score.
+
+### Art and save compatibility
+
+New creations carry `artVersion: 4`. Reconstruct the intact serving from the mix, pan, time, result, decorations and discovery. Use the same silhouette for illustration, icing and hit testing. Keep earlier recipes on the original drawing path so their frosting stays where it was placed. Preserve imported pictures, notes, trophies, display slots and names. Bake Again uses the current renderer. No database migration is needed.
+
+[Artwork and prompts](art/v4-prompts.md) · [Experiment shelf preview](art/v4-experiments.png)
+
+Interactive slicing, zooming and oven temperature controls remain deferred.
 
 ## Version 3
 

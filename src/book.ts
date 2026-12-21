@@ -1,4 +1,6 @@
-import type { Recipe } from "./state";
+import type { Recipe, Creation } from "./state";
+import { experimentsView } from "./experiments";
+import { lesson } from "./appearance";
 import { ingredient, title } from "./ingredients";
 import { measures } from "./engine";
 import {
@@ -20,7 +22,7 @@ export function bookView(
   recipes: Recipe[],
   index: number,
   home: () => void,
-  again: (r: Recipe) => void,
+  again: (r: Creation) => void,
   rename: (r: Recipe, name: string, committed?: () => void) => void,
   display?: (r?: Recipe) => void,
 ): void {
@@ -53,6 +55,14 @@ export function bookView(
       "star",
     );
     let commitName = () => {};
+    const lab = button(
+      "Baking Experiments",
+      "recipe-book-action book-lab",
+      () => {
+        commitName();
+        experimentsView(scene, recipes, render, again);
+      },
+    );
     if (!r) {
       const empty = el("div", "recipe-book-empty");
       empty.append(
@@ -67,7 +77,7 @@ export function bookView(
         footer.append(
           button("Shop window", "recipe-book-action", () => display()),
         );
-      scene.append(footer, collection);
+      scene.append(footer, collection, lab);
       return;
     }
     const spread = el("div", "recipe-book-spread");
@@ -105,7 +115,7 @@ export function bookView(
       input.value = r.name;
     };
     commitName = saveName;
-    scene.append(collection);
+    scene.append(collection, lab);
     if (recipes.length > 1)
       scene.append(
         button("Compare", "recipe-book-action book-compare", () => {
@@ -129,6 +139,7 @@ export function bookView(
     if (r.magic) facts.append(el("span", "", "Magical"));
     if (r.seconds != null)
       facts.append(el("span", "", r.seconds.toFixed(1) + " s"));
+    if (r.artVersion === 4) left.append(el("div", "book-lesson", lesson(r)));
     left.append(facts);
 
     const right = el("section", "recipe-book-page recipe-book-right");

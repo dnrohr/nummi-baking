@@ -1,3 +1,4 @@
+import { changeLesson, lesson, shapeLesson, timeLessons } from "./appearance";
 import { ingredients, measures, judge } from "./engine";
 import { ids, title } from "./ingredients";
 import type { Recipe } from "./state";
@@ -48,11 +49,11 @@ export function compareTip(a: Recipe, b: Recipe) {
     if (pan)
       return a.food !== b.food
         ? "Same mix, different pan! The pan helped change what you baked."
-        : "Same recipe, different pan! Look at the shapes.";
+        : "Same recipe, different pan! " + shapeLesson(b);
     if (timing)
       return b.stage === "perfect"
         ? "Same mix! You caught the golden moment this time."
-        : "Same mix, different oven stage. Try taking it out when the oven says golden.";
+        : "Same mix, different oven stage. " + timeLessons[b.stage];
     return "Same mix, pan and oven stage! Try changing just one scoop next time.";
   }
   const left = ingredients(a.mix),
@@ -80,6 +81,11 @@ export function compareTip(a: Recipe, b: Recipe) {
         : "You used " + (to > from ? "more " : "less ") + name + ".";
   if (a.food !== b.food && !b.disaster)
     return intro + " That changed the mix enough to make " + b.food + "!";
+  if (b.artVersion === 4) {
+    if (b.disaster || b.discovery) return intro + " " + lesson(b);
+    const effect = changeLesson(id, to > from);
+    if (effect) return intro + " " + effect;
+  }
   if (b.total > a.total) return intro + " The judges liked that change!";
   if (b.total < a.total) {
     const unit = measures[id];

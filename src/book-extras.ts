@@ -1,5 +1,6 @@
 import { el, button, picture, stages, pans, units, judges } from "./book-ui";
 import { discoveries, secrets } from "./discoveries";
+import { lesson } from "./appearance";
 import { changes, compareTip, proportions } from "./compare";
 import { ingredient, title } from "./ingredients";
 import { measures, hints } from "./engine";
@@ -41,6 +42,7 @@ export function collectionView(
       select(index),
     );
     const shape = recipe ?? {
+      artVersion: 4 as const,
       name: secret.name,
       food: secret.food,
       stage: "perfect",
@@ -261,7 +263,11 @@ export function compareView(
     }
     middle.append(grid);
     spread.replaceChildren(card(0), middle, card(1));
-    note.replaceChildren(el("p", "", compareTip(a, b)));
+    const effects =
+      why && a.artVersion === 4 && b.artVersion === 4
+        ? "First bake · " + lesson(a) + "  Second bake · " + lesson(b)
+        : compareTip(a, b);
+    note.replaceChildren(el("p", "", effects));
     if (!legacy)
       note.append(
         button(why ? "Amounts" : "Why?", "recipe-book-action", () => {

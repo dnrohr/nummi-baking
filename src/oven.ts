@@ -1,3 +1,4 @@
+import { contour } from "./transfer";
 import { companion } from "./companion";
 import { finishBake } from "./discoveries";
 import "./oven.css";
@@ -216,50 +217,67 @@ function drawTray(
     ctx.strokeStyle = "#42291e";
     ctx.lineWidth = 5;
     ctx.stroke();
-    if (
-      creation.food === "cake" &&
-      creation.pan !== "sheet" &&
-      creation.pan !== "loaf"
-    ) {
-      oval(ctx, 450, 320, 319, 47, "#a58570", "#4b3023", 5);
-      oval(ctx, 450, 317, 309, 39, "#71503a", "#d6aa83", 3);
-    } else if (creation.food === "bread" && creation.pan !== "sheet") {
-      oval(ctx, 450, 319, 302, 42, "#9e7b60", "#4b3023", 5);
-    } else if (creation.food === "cupcakes" || creation.food === "muffins") {
+    if (creation.pan === "tin") {
+      ctx.save();
+      ctx.translate(450, 304);
+      ctx.scale(1.33, 0.56);
+      ctx.translate(-333, -265);
+      const tin = contour("tin");
+      ctx.fillStyle = "#309599";
+      ctx.fill(tin);
+      ctx.strokeStyle = "#ffd582";
+      ctx.lineWidth = 7;
+      ctx.stroke(tin);
+      ctx.restore();
       for (const [x, y] of [
-        [268, 310],
-        [630, 310],
-        [450, 337],
+        [284, 287],
+        [616, 287],
+        [450, 338],
       ]) {
-        oval(ctx, x, y, 118, 22, "#725038", "#d3a27b", 4);
+        oval(ctx, x, y, 125, 28, "#124758", "#ffe299", 5);
       }
+    } else if (creation.pan !== "sheet") {
+      ctx.save();
+      ctx.translate(450, 300);
+      ctx.scale(creation.pan === "loaf" ? 1.47 : 1.21, 0.58);
+      ctx.translate(-333, -265);
+      const rim = contour(creation.pan);
+      ctx.fillStyle = "#19747f";
+      ctx.fill(rim);
+      ctx.lineWidth = 9;
+      ctx.strokeStyle = "#ffdb9d";
+      ctx.stroke(rim);
+      ctx.restore();
     }
   } else {
-    if (
-      (creation.food === "cake" &&
-        creation.pan !== "sheet" &&
-        creation.pan !== "loaf") ||
-      (creation.food === "bread" && creation.pan !== "sheet")
-    ) {
+    if (!["sheet", "tin"].includes(creation.pan)) {
+      const heart = creation.pan === "heart";
+      const left = creation.pan === "loaf" ? 201 : 177;
+      const depth = heart ? 85 : 47;
       ctx.beginPath();
-      ctx.moveTo(133, 318);
-      ctx.bezierCurveTo(150, 363, 750, 363, 767, 318);
-      ctx.bezierCurveTo(758, 390, 142, 390, 133, 318);
+      ctx.moveTo(left, 298);
+      ctx.quadraticCurveTo(
+        heart ? 370 : 260,
+        298 + depth * 0.68,
+        450,
+        heart ? 348 : 331,
+      );
+      ctx.quadraticCurveTo(
+        heart ? 530 : 640,
+        298 + depth * 0.68,
+        900 - left,
+        298,
+      );
+      ctx.lineTo(900 - left - 10, 334);
+      ctx.quadraticCurveTo(450, 392, left + 10, 334);
       ctx.closePath();
-      const rim = ctx.createLinearGradient(0, 320, 0, 375);
-      rim.addColorStop(0, "#e2ba89");
-      rim.addColorStop(0.48, "#a57d59");
-      rim.addColorStop(0.8, "#8a6045");
-      rim.addColorStop(1, "#503225");
+      const rim = ctx.createLinearGradient(0, 300, 0, 365);
+      rim.addColorStop(0, "#99e2c8");
+      rim.addColorStop(0.6, "#32a9ab");
+      rim.addColorStop(1, "#0d7380");
       ctx.fillStyle = rim;
       ctx.fill();
-      ctx.strokeStyle = "#513326";
-      ctx.lineWidth = 3;
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(136, 318);
-      ctx.bezierCurveTo(150, 363, 750, 363, 764, 318);
-      ctx.strokeStyle = "#efc899";
+      ctx.strokeStyle = "#54353a";
       ctx.lineWidth = 4;
       ctx.stroke();
     }
@@ -324,14 +342,18 @@ function drawWindow(
   const rise = Math.max(0, Math.min(1, (ratio - 0.12) / 0.7));
   ctx.save();
   // Keep the base on the tray while the surface grows.
-  ctx.translate(450, 348 + 12 * (1 - rise));
+  ctx.translate(450, 349);
   const scale = 0.95 + 0.05 * rise;
-  ctx.scale(scale * 1.3, scale * 0.9);
-  ctx.translate(-300, -325 - 41 * rise);
+  ctx.scale(scale * 1.21, scale * 0.91);
+  ctx.translate(-300, -350);
   ctx.drawImage(foodLayer, 0, 0, 600, 400);
   ctx.restore();
   drawTray(ctx, creation, true);
-  drawSteam(ctx, elapsed, Math.max(0, Math.min(1, (ratio - 0.14) * 2.5)));
+  drawSteam(
+    ctx,
+    elapsed,
+    ratio >= 1.48 ? 2.8 : Math.max(0, Math.min(1, (ratio - 0.14) * 2.5)),
+  );
   // Glass reflections stay subtle enough to see the food through them.
   ctx.save();
   const glass = ctx.createLinearGradient(0, 0, 900, 440);
@@ -453,8 +475,8 @@ export function oven(
         creation.stage +
         String(reduced) +
         ":" +
-        (creation.stage === "rising"
-          ? Math.floor(elapsed * (animated ? 24 : 5))
+        (!reduced && (ratio < 0.76 || (ratio > 1.22 && ratio < 1.48))
+          ? Math.floor(elapsed * (animated ? 24 : 12))
           : 0);
       if (key !== foodKey) {
         foodKey = key;
@@ -462,6 +484,7 @@ export function oven(
         ovenFood(
           foodCtx,
           {
+            artVersion: creation.artVersion,
             food: creation.food,
             pan: creation.pan,
             stage: creation.stage,
@@ -469,7 +492,7 @@ export function oven(
             magic: creation.magic,
             mix: creation.mix,
             time: elapsed,
-            progress: ratio,
+            progress: reduced ? undefined : ratio,
           },
           reduced,
         );

@@ -32,9 +32,42 @@ const magicNames: Record<Food, string> = {
   cake: 'Rainbow Cake', bread: 'Moon Bread', cookies: 'Star Cookies',
   cupcakes: 'Fairy Cupcakes', muffins: 'Dragon Muffins',
 };
-const ordinaryNames: Record<Food, string> = {
-  cake: 'Cake', bread: 'Bread', cookies: 'Cookies', cupcakes: 'Cupcakes', muffins: 'Muffins',
+export const panNames: Record<Food, Record<Pan, string>> = {
+  bread: { loaf: 'Bread', round: 'Breadwheel', heart: 'Love Loaf', tin: 'Cupbread', sheet: 'Flatbread' },
+  cookies: {
+    loaf: 'Cookie Loaf',
+    round: 'Giant Cookie',
+    heart: 'Sweetheart Cookie',
+    tin: 'Cupkies',
+    sheet: 'Cookies',
+  },
+  cake: { loaf: 'Loaf Cake', round: 'Cake', heart: 'Heart Cake', tin: 'Cupcakes', sheet: 'Sheet Cake' },
+  cupcakes: { loaf: 'Loaf Cake', round: 'Cake', heart: 'Heart Cake', tin: 'Cupcakes', sheet: 'Sheet Cake' },
+  muffins: {
+    loaf: 'Muffin Loaf',
+    round: 'Muffin Round',
+    heart: 'Muffin Hearts',
+    tin: 'Muffins',
+    sheet: 'Muffin Tops',
+  },
 };
+const pixieNames: Record<Food, string[]> = {
+  bread: ['Lord of the Buns', 'Doughzilla', 'Roller Toaster', 'The Yeast Beast'],
+  cookies: ['The Great Cookie Escape', 'Count Crumbula', 'Chip Chip Hooray', 'The Crumb Detective'],
+  cake: ['Cake Me to the Moon', 'The Sponge Queen', 'Piece of Planet', 'The Great Cakequake'],
+  cupcakes: ['The Cupcake Caper', 'Cups of Chaos', 'Cupcake Astronauts', 'The Frosting Fairies'],
+  muffins: ['Sir Muffin von Fluff', 'Much Ado About Muffin', 'Muffin to See Here', 'Muffin Impossible'],
+};
+function pixieName(food: Food, pan: Pan, mix: Mix) {
+  const list = pixieNames[food];
+  const scale = Math.max(1, ...Object.keys(measures).map((k) => amount(mix, k)));
+  // Stable under reordering and scaling a batch.
+  const key = Object.keys(measures).reduce(
+    (n, k, i) => n + (i + 1) * Math.round((101 * amount(mix, k)) / scale),
+    Object.keys(panNames[food]).indexOf(pan),
+  );
+  return list[key % list.length];
+}
 
 export const hints: Record<Food, Mix> = {
   cake: { flour: 4, eggs: 4, butter: 4, sugar: 4, bakingPowder: 1, salt: 1 },
@@ -101,16 +134,30 @@ function classify(core: Profile, pan: Pan): Food {
   return best === 'cake' && pan === 'tin' ? 'cupcakes' : best;
 }
 
-function hasDisaster(food: Food, parts: ReturnType<typeof ingredients>): boolean {
+export function disasterTip(food: Food, parts: ReturnType<typeof ingredients>, mix?: Mix): string | null {
   const { flour, liquid, eggs, fat, sugar, leaven, addIns, sparkle } = parts;
-  if (!flour) return true;
+  if (!flour) return 'No flour! Add flour to hold the mix together.';
   const f = (n: number) => n / flour;
-  if (f(leaven) > 0.65 || f(liquid) > 2.1 || f(eggs) > 2.1 || f(fat) > 2.1 || f(sugar) > 2.1) return true;
-  if (food === 'cookies' && (f(fat) > 1.4 || f(sugar) > 1.2)) return true;
-  if (food === 'bread' && f(liquid) > 1.5) return true;
-  if (food === 'cupcakes' && f(leaven) > 0.48) return true;
-  if (food === 'muffins' && (f(sparkle) > 0.5 || f(addIns) > 1.25)) return true;
-  return false;
+  if (f(leaven) > (food === 'cupcakes' ? 0.48 : 0.65)) {
+    const kinds = mix && ['yeast', 'bakingPowder', 'bakingSoda'].filter((k) => amount(mix, k) > 0);
+    const label = kinds?.length === 1 ? kinds[0].replace(/([A-Z])/g, ' $1').toLowerCase() : 'leavening';
+    return 'Too much ' + label + '! Use fewer pinches.';
+  }
+  if (f(liquid) > (food === 'bread' ? 1.5 : 2.1)) return 'Too much liquid! Try fewer splashes.';
+  if (f(eggs) > 2.1) return 'Too many eggs! Try fewer eggs.';
+  if (f(fat) > (food === 'cookies' ? 1.4 : 2.1)) {
+    return mix && !mix.cream && !mix.yogurt
+      ? 'Too much butter! Try fewer pats.'
+      : 'Too much fat! Try less butter or cream.';
+  }
+  if (f(sugar) > (food === 'cookies' ? 1.2 : 2.1)) return 'Too much sugar! Try fewer scoops.';
+  if (food === 'muffins' && f(sparkle) > 0.5) {
+    return mix?.rainbowDust && !mix.pixieDust && !mix.edibleStars
+      ? 'Too much Rainbow Dust! Try fewer pinches.'
+      : 'Too much sparkle! Use fewer sparkly extras.';
+  }
+  if (food === 'muffins' && f(addIns) > 1.25) return 'Too many extras! Try fewer mix-ins.';
+  return null;
 }
 
 export function analyze(mix: Mix, pan: Pan): {
@@ -119,14 +166,9 @@ export function analyze(mix: Mix, pan: Pan): {
   const parts = ingredients(mix);
   const food = classify(parts.core, pan);
   const magic = amount(mix, ...magicIds) > 0;
-  const disaster = hasDisaster(food, parts) ? disasters[food] : null;
-  let name = disaster || (magic ? magicNames[food] : ordinaryNames[food]);
-  if (!disaster && !magic) {
-    if (food === 'bread' && pan === 'sheet') name = 'Flatbread';
-    if (food === 'cookies' && pan === 'round') name = 'Giant Cookie';
-    if (food === 'cake' && pan === 'heart') name = 'Heart Cake';
-    if (food === 'cake' && pan === 'loaf') name = 'Loaf Cake';
-  }
+  const disaster = disasterTip(food, parts) ? disasters[food] : null;
+  const name = disaster || (amount(mix,'pixieDust') ? pixieName(food, pan, mix)
+    : magic ? magicNames[food] : panNames[food][pan]);
   const texture = disaster ? 'Collapsed and uneven' : food === 'bread' ? 'Chewy and springy'
     : food === 'cookies' ? 'Crisp edges and a soft center'
     : food === 'muffins' ? 'Tender and fluffy' : 'Soft and fluffy';
@@ -188,10 +230,6 @@ export function judge(mix: Mix, pan: Pan, stage: Stage, decorated: boolean): {
     : 'Beautifully baked!';
   const momComment = result.disaster ? 'We can try another batch, sweetie!'
     : decorated ? 'I love your decorations!' : 'You made this yourself!';
-  const tip = !result.disaster ? null : !parts.flour ? 'Try adding flour to give the batter structure.'
-    : parts.leaven / parts.flour > 0.48 ? 'Try a smaller pinch of leavening.'
-    : parts.liquid / parts.flour > 1.5 ? 'Try using less liquid or more flour.'
-    : parts.sparkle / parts.flour > 0.5 || parts.addIns / parts.flour > 0.8 ? 'Try a smaller amount of mix-ins.'
-    : 'Try using less butter, sugar or egg compared with the flour.';
+  const tip = disasterTip(result.food, parts);
   return { scores: [mom, annie, 10], comments: [momComment, annieComment, 'More, please!'], total: mom + annie + 10, tip };
 }

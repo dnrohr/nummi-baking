@@ -1,10 +1,12 @@
-import { analyze, type Mix, type Pan, type Stage, type Food } from "./engine";
+import type { BakeSpec } from "./appearance";
+import { analyze, type Mix, type Pan } from "./engine";
 export interface Batch {
   mix: Mix;
   selected: string[];
   tool: string;
   progress: number;
   guide?: Mix;
+  suggestedPan?: Pan;
   pan: Pan;
 }
 export type Point = [number, number];
@@ -12,16 +14,8 @@ export interface Mark {
   brush: number;
   points: Point[];
 }
-export interface Creation {
-  discovery?: import("./discoveries").DiscoveryId;
-  seconds?: number;
-  food: Food;
+export interface Creation extends BakeSpec {
   name: string;
-  stage: Stage;
-  disaster: string | null;
-  mix: Mix;
-  magic: boolean;
-  pan: Pan;
   marks: Mark[];
 }
 export interface Recipe extends Creation {
@@ -57,14 +51,19 @@ export function toPan(batch: Batch): Creation {
     name,
     magic,
     disaster,
+    artVersion: 4,
     stage: "raw",
     pan: batch.pan,
     mix: { ...batch.mix },
     marks: [],
   };
 }
-export function replay(recipe: Recipe): Batch {
-  return { ...fresh({ ...recipe.mix }), pan: recipe.pan };
+export function replay(recipe: Pick<Creation, "pan" | "mix">): Batch {
+  return {
+    ...fresh({ ...recipe.mix }),
+    pan: recipe.pan,
+    suggestedPan: recipe.pan,
+  };
 }
 export function hasPixieDust(recipes: Recipe[]) {
   return recipes.some((r) => r.total === 30);

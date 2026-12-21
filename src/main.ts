@@ -1,3 +1,4 @@
+import { loadBakeArt } from "./bake-art";
 import { shopWindow } from "./window";
 import { requests, reminder } from "./requests";
 import { checkRequest, requestById } from "./challenges";
@@ -26,6 +27,7 @@ import { decorate } from "./decorate";
 import { record, tasting } from "./tasting";
 
 async function play() {
+  const artReady=loadBakeArt();
   const game = document.querySelector("main")!;
   const menu = document.querySelector("dialog")!;
   const warn = document.querySelector("output")!;
@@ -287,6 +289,7 @@ async function play() {
       openMenu();
     }
   });
+  await artReady;
   go("home");
 }
 void play();

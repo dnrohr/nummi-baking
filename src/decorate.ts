@@ -1,3 +1,4 @@
+import { lesson } from "./appearance";
 import { drawFood, topPath } from './food';
 import type { Creation, Mark, Point } from './state';
 import './decorate.css';
@@ -209,6 +210,12 @@ export function decorate(root: HTMLElement, creation: Creation, done: () => void
   if (!ctx) return () => scene.remove();
   const caption = scene.querySelector<HTMLElement>('.decorate-caption')!;
   caption.textContent = creation.name;
+  if (creation.artVersion===4) {
+    const note=document.createElement("span");
+    note.className="decorate-lesson";
+    note.textContent=lesson(creation);
+    scene.append(note);
+  }
   const colorBox = scene.querySelector('.decorate-colors')!, topperBox = scene.querySelector('.decorate-topper-tools')!;
   const editBox = scene.querySelector('.decorate-edit-tools')!, historyBox = scene.querySelector('.decorate-history')!;
   let tool: number | 'move' | 'remove' = 1, selected = -1;
@@ -281,9 +288,10 @@ export function decorate(root: HTMLElement, creation: Creation, done: () => void
     return [Math.max(0, Math.min(600, (e.clientX - rect.left) * 600 / (rect.width || 1))),
       Math.max(0, Math.min(400, (e.clientY - rect.top) * 400 / (rect.height || 1)))];
   };
+  const surface = topPath(creation);
   const onFood = (p: Point) => {
     ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
-    const inside = ctx.isPointInPath(topPath(creation), p[0], p[1]); ctx.restore(); return inside;
+    const inside = ctx.isPointInPath(surface, p[0], p[1]); ctx.restore(); return inside;
   };
   let drag: { id: number; before: Mark[]; last: Point; index: number; moving: boolean; changed: boolean } | null = null;
   const down = (e: PointerEvent) => {
@@ -314,11 +322,11 @@ export function decorate(root: HTMLElement, creation: Creation, done: () => void
     if (drag.moving) {
       if (!onFood(p)) return;
       const next = m.points.map(([x, y]) => [x + dx, y + dy] as Point);
-      if (next.some(([x, y]) => x < 0 || x > 600 || y < 0 || y > 400)) return;
+      if (next.some(point => !onFood(point))) return;
       m.points = next; drag.changed = true;
     } else if (m.brush < 11 && onFood(p)) {
       if (m.points.length < 1200) m.points.push(p);
-    } else if (m.brush >= 11) {
+    } else if (m.brush >= 11 && onFood(p)) {
       // A topper follows the pointer until it is placed.
       m.points[0] = p;
     }

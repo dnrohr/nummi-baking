@@ -33,6 +33,16 @@ beforeEach(() => {
   document.body.append(root);
   frames = new Map();
   id = 0;
+  vi.stubGlobal(
+    "Path2D",
+    class {
+      addPath() {}
+      ellipse() {}
+      moveTo() {}
+      bezierCurveTo() {}
+      closePath() {}
+    },
+  );
   vi.stubGlobal("requestAnimationFrame", (fn: FrameRequestCallback) => {
     frames.set(++id, fn);
     return id;

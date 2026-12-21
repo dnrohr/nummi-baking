@@ -6,7 +6,19 @@ Choose ingredients, experiment with their proportions, and share the result with
 
 See the [approved design and illustrated screen references](GAME-SPEC.md).
 
-## New in Version 3
+## New in Version 4
+
+Open **Bake! → Recipe book → Baking Experiments** even with an empty book. Choose a shelf, then tap a treat to see how it was made. **Try this recipe** puts its amounts beside an empty bowl and highlights the suggested pan. You can still change anything. Browsing examples earns no scores, stickers or discoveries.
+
+- **Pans** shows five shapes for each mix. Try bread in a cupcake tin to make Cupbread, or use cookie dough to make Cupkies.
+- **Cupcake tin** compares different mixes in one pan. **More** and **Less** let you change one cookie ingredient at a time.
+- **Oven** compares six stages. Pick **Bread vs Cake** to watch for the moments when only one is ready. Times are game seconds.
+- **Disasters** explains how to make five spectacular messes and what to change next time.
+- **Magic** gives clues until you earn each discovery. Adding Pixie Dust after your first 30/30 can give a bake an extra silly name.
+
+New recipes include a short baking tip. **Compare → Why?** shows the results alongside ingredient proportions. Earlier bakes keep their original pictures, names and decorations. Replaying one uses the new artwork.
+
+## Version 3
 
 - Watch the dough change as you stir. Add milk to loosen it or flour to thicken it, then watch it fall into the pan. Tucker peeks up when ingredients land and sniffs the air by the oven.
 - Open **Requests** in the kitchen. Tap a note for a hint and **Take request** to start. Each of the nine requests earns its own sticker once. An unfinished request stays open until you finish it, switch requests or choose **Free play** on the board. Choosing a request keeps your current bowl.
@@ -64,6 +76,7 @@ The first command runs Vitest, TypeScript and a production build. Browser tests 
 
 - `art/` contains the original designs. `src/art/` contains independently layered assets. The title, equipment and pan shelf use the approved illustrations directly. See the [Version 3 artwork and prompts](art/v3-prompts.md).
 - `src/engine.ts` holds proportions, timing and judging. `src/state.ts` defines batches, creations and recipes. `src/storage.ts` handles saves.
+- `src/appearance.ts` derives portions, texture and tips. `src/bake-art.ts` loads the [Version 4 artwork](art/v4-prompts.md) and derives icing masks from sprite transparency. `src/experiments.ts` uses the game engine to build the examples.
 - `src/main.ts` connects stations. `src/avatar.ts` composes the baker. `src/counter.ts`, `src/transfer.ts` and `src/oven.ts` animate the bake.
 - `src/food.ts` and `src/decorate.ts` render the creation. `src/bites.ts` removes bites only from copies of the serving. `src/book.ts` keeps the original intact.
 - `src/discoveries.ts` recognizes special combinations. `src/achievements.ts` derives progress from saved recipes, and `src/compare.ts` compares ingredients and baking outcomes.

@@ -1,0 +1,293 @@
+.experiment {
+  position: absolute;
+  inset: 0;
+  background: #fc75aa url("./art/experiments-v4.webp") center/100% 100%;
+  color: #4d2147;
+}
+.experiment > h2 {
+  position: absolute;
+  left: 30%;
+  width: 40%;
+  top: 10.6%;
+  height: 7.4%;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font:
+    italic 900 2.65cqw/1 "Trebuchet MS",
+    sans-serif;
+  text-shadow: 0 0.13cqw white;
+}
+.experiment .sweet,
+.experiment-detail .sweet,
+.experiment select {
+  font-size: 1.49cqw;
+  font-weight: 900;
+  line-height: 1.1;
+  padding: 0.78cqw 1.14cqw;
+}
+.experiment > .sweet,
+.experiment select {
+  position: absolute;
+  top: 4%;
+  left: 2.2%;
+  display: flex;
+  align-items: center;
+  gap: 0.35cqw;
+}
+.experiment svg,
+.experiment-detail svg {
+  width: 1.6cqw;
+  height: 1.6cqw;
+  vertical-align: middle;
+}
+.experiment select {
+  left: auto;
+  right: 8.3%;
+  background: #fff4d7;
+  color: #56254a;
+  border: 0.2cqw solid #8c4069;
+  border-radius: 1.5cqw;
+  width: 20.2cqw;
+  text-align: center;
+  cursor: pointer;
+}
+.experiment select[hidden] {
+  display: none;
+}
+.experiment-rows {
+  position: absolute;
+  inset: 20% 7.2% 9%;
+  display: grid;
+  grid-template-rows: 48% 48%;
+  gap: 4%;
+}
+.experiment-row {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 1cqw;
+}
+.experiment-card {
+  display: grid;
+  grid-template-rows: 74% 26%;
+  padding: 0;
+  flex: 1;
+  min-width: 0;
+  max-width: 35cqw;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+.experiment-card:hover .experiment-dish {
+  translate: 0 -0.25cqw;
+}
+.experiment-dish {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  isolation: isolate;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+.experiment-dish::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  bottom: 0;
+  left: 6%;
+  width: 88%;
+  height: 32%;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    #009593 22%,
+    #00ccbe 60%,
+    #6efff1 68%,
+    #0db5b6 73%
+  );
+  box-shadow:
+    0 0.3cqw #0a838d,
+    0 0.52cqw #185867,
+    0 0.8cqw 0.5cqw #84232e99;
+}
+.experiment .recipe-picture,
+.experiment-art .recipe-picture {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  box-shadow: none;
+  background: none;
+}
+.experiment .recipe-picture canvas,
+.experiment-art canvas {
+  filter: drop-shadow(0 0.22cqw 0.16cqw #692b2552);
+}
+.experiment-dish:has(> b) .recipe-picture:last-child {
+  align-self: end;
+  height: 89%;
+}
+.experiment-dish b {
+  font-size: 2.4cqw;
+  color: gold;
+  text-shadow: 0 0.15cqw #872139;
+}
+.experiment-dish:has(> b) .recipe-picture:first-child {
+  flex: 0.7;
+  align-self: end;
+  height: 80%;
+}
+.experiment-dish:has(.recipe-picture + .recipe-picture) .recipe-picture {
+  scale: 1.1;
+  align-self: end;
+  height: 82%;
+}
+.undiscovered {
+  filter: brightness(0) invert(19%) sepia(23%) saturate(1374%)
+    hue-rotate(247deg);
+}
+.experiment-dish b.race-ready {
+  position: absolute;
+  top: 3%;
+  right: 6%;
+  background: #37883b;
+  font-size: 1.55cqw;
+  border: 0.18cqw solid white;
+  border-radius: 50%;
+  width: 2cqw;
+  height: 2cqw;
+  line-height: 1.65cqw;
+  color: white;
+  text-shadow: none;
+}
+.experiment-tag {
+  z-index: 1;
+  justify-self: center;
+  align-self: start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6cqw;
+  width: 97%;
+  height: 100%;
+  border: 0.17cqw solid #9a4634;
+  border-radius: 3cqw;
+  background: linear-gradient(#fffbee, #ffeaba);
+  box-shadow:
+    inset 0 0 0 0.19cqw #ffc23a,
+    0 0.27cqw #a53b22,
+    0 0.39cqw 0.33cqw #78273966;
+}
+.experiment-tag > [aria-hidden] {
+  width: 3cqw !important;
+}
+.experiment-tag strong,
+.experiment-tag small {
+  display: block;
+  line-height: 1.17;
+}
+.experiment-tag strong {
+  font:
+    italic 900 1.78cqw/1.13 "Trebuchet MS",
+    sans-serif;
+  letter-spacing: -0.055cqw;
+}
+.experiment-tag small {
+  font-size: 1.29cqw;
+}
+.experiment .golden .experiment-tag {
+  border-color: #258449;
+  box-shadow:
+    inset 0 0 0 0.23cqw #7bef59,
+    0 0 1cqw #fcff93;
+}
+.experiment nav {
+  display: flex;
+  position: absolute;
+  bottom: 1.3%;
+  left: 0;
+  width: 100%;
+  justify-content: center;
+  gap: 0.75cqw;
+}
+.experiment nav .sweet {
+  padding: 0.75cqw 1.45cqw;
+}
+.experiment nav [aria-pressed="true"],
+.experiment-actions button:nth-child(2) {
+  background: linear-gradient(#c6fff2, #51d5bf);
+  color: #134e55;
+  border-color: #216869;
+  box-shadow:
+    inset 0 0 0 0.16cqw white,
+    0 0.25cqw #0e7376;
+}
+.experiment-detail {
+  position: absolute;
+  z-index: 3;
+  inset: 12% 11% 10%;
+  display: grid;
+  grid-template-columns: 43% 57%;
+  grid-template-rows: 82% 18%;
+  align-items: center;
+  padding: 2cqw;
+  background: linear-gradient(#fffae5, #ffe6b3);
+  border: 0.36cqw solid #a44958;
+  box-shadow:
+    inset 0 0 0 0.32cqw #feba54,
+    0 0 0 100vmax #491d4c99;
+  border-radius: 3cqw;
+  font-size: 1.58cqw;
+}
+.experiment-words h2 {
+  font-size: 2.6cqw;
+  margin: 0;
+}
+.experiment-detail .experiment-words .race-hint {
+  font-size: 1.3cqw;
+  color: #764079;
+}
+.experiment-words p {
+  margin: 0.85cqw 0;
+}
+.experiment-words strong {
+  color: #216869;
+}
+.experiment-words ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: 0.9cqw 0 0;
+  padding: 0;
+  gap: 0.35cqw;
+}
+.experiment-words li {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  font-size: 1.38cqw;
+}
+.experiment-words li span {
+  width: 3.1cqw !important;
+}
+.experiment-art {
+  display: flex;
+  height: 100%;
+  flex-direction: column;
+}
+.experiment-art .recipe-picture {
+  min-height: 0;
+}
+.experiment-actions {
+  grid-column: 1/-1;
+  display: flex;
+  justify-content: center;
+  gap: 1.6cqw;
+}
+.experiment-actions svg {
+  margin-right: 0.5cqw;
+}

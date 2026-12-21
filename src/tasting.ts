@@ -1,3 +1,4 @@
+import { lesson } from "./appearance";
 import { judge } from "./engine";
 import type { Creation, Recipe } from "./state";
 import { plate } from "./bites";
@@ -88,7 +89,10 @@ export function tasting(
   paint(saved.getContext("2d")!, r);
   const labels = ["Mom", "Annie", "Tucker"];
   const expressions = savedExpressions(r);
-  const tip = judge(r.mix, r.pan, r.stage, !!r.marks.length).tip;
+  const tip =
+    r.artVersion === 4 && r.disaster
+      ? lesson(r)
+      : judge(r.mix, r.pan, r.stage, !!r.marks.length).tip;
   scene.innerHTML =
     labels
       .map(

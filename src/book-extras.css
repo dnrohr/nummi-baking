@@ -12,7 +12,25 @@
   left: 4%;
 }
 .book-compare {
-  right: 10%;
+  right: 8%;
+  width: 10%;
+}
+.recipe-book-scene .book-lab {
+  position: absolute;
+  top: 3%;
+  right: 19%;
+  width: 15%;
+  height: 8%;
+  padding: 0.3cqw;
+  color: #224c55;
+  background: linear-gradient(#dcfff4, #6ee2ce);
+  font-size: 1.28cqw !important;
+}
+.book-lesson {
+  color: #714068;
+  text-align: center;
+  font-size: clamp(10px, 1.18cqw, 22px);
+  line-height: 1.2;
 }
 .recipe-book-scene .book-secrets {
   background: linear-gradient(#b391ed, #6a359b);
