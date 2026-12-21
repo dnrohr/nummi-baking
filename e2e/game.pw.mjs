@@ -5,6 +5,36 @@ test.beforeEach(async ({ page: p }) => {
   await p.goto("/");
   await expect(btn(p, "Bake!")).toBeVisible();
 });
+test("the title and room playlists respond to touch, pause and station changes", async ({ page: p }) => {
+  await tap(p, "Play music");
+  await tap(p, "Mute music");
+  await tap(p, "Play music");
+  await tap(p, "Dress Up");
+  await tap(p, "Pause");
+  const song = p.getByRole("button", { name: /Next song/ });
+  await expect(song).toContainText("Ribbon Waltz");
+  await song.tap();
+  await expect(song).toContainText("Sneaker Parade");
+  await song.tap();
+  await expect(song).toContainText("Starlight Satin");
+  await tap(p, "Resume");
+  await tap(p, "Done");
+  await expect(btn(p, "Mute music")).toBeVisible();
+  await tap(p, "Bake!");
+  await tap(p, "Pause");
+  await expect(song).toContainText("Whisk It!");
+  await song.tap();
+  await expect(song).toContainText("Buttercup Café");
+  await tap(p, "Resume");
+  await tap(p, "Fridge");
+  await tap(p, "Pause");
+  await expect(song).toContainText("Buttercup Café");
+  await song.tap();
+  await expect(song).toContainText("Tucker’s Tiptoe");
+  await tap(p, "Music · On");
+  await expect(song).toBeHidden();
+  await expect(btn(p, "Sound effects · On")).toBeVisible();
+});
 test("wardrobe and sound settings survive an offline restart", async ({
   page: p,
   context,

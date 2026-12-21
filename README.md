@@ -6,6 +6,18 @@ Choose ingredients, experiment with their proportions, and share the result with
 
 See the [approved design and illustrated screen references](GAME-SPEC.md).
 
+## Music
+
+Tap **♫ ▶** on the title screen to listen to **Rainbow on the Rise**. You can also jump straight into the game. Music starts after your first tap or click.
+
+| Scene | Music |
+|---|---|
+| Dress Up | Ribbon Waltz, Sneaker Parade, Starlight Satin |
+| Cooking | Whisk It!, Buttercup Café, Tucker’s Tiptoe |
+| Judging | The Last Crumb builds to a drumroll. Three bells accompany the scorecards. |
+
+The two playlists rotate automatically. Open **Pause** to see the current title, choose **Next song** and resume, or switch music and sound effects on or off independently. The same song continues across kitchen stations. Skipping the tasting goes straight to the musical finish.
+
 ## New in Version 4
 
 Open **Bake! → Recipe book → Baking Experiments** even with an empty book. Choose a shelf, then tap a treat to see how it was made. **Try this recipe** puts its amounts beside an empty bowl and highlights the suggested pan. You can still change anything. Browsing examples earns no scores, stickers or discoveries.
@@ -78,6 +90,7 @@ The first command runs Vitest, TypeScript and a production build. Browser tests 
 - `src/engine.ts` holds proportions, timing and judging. `src/state.ts` defines batches, creations and recipes. `src/storage.ts` handles saves.
 - `src/appearance.ts` derives portions, texture and tips. `src/bake-art.ts` loads the [Version 4 artwork](art/v4-prompts.md) and derives icing masks from sprite transparency. `src/experiments.ts` uses the game engine to build the examples.
 - `src/main.ts` connects stations. `src/avatar.ts` composes the baker. `src/counter.ts`, `src/transfer.ts` and `src/oven.ts` animate the bake.
+- `src/score.ts` contains original melodies, arrangements and judging cues. `src/music.ts` schedules them and `src/instruments.ts` synthesizes the instruments in the browser, including offline.
 - `src/food.ts` and `src/decorate.ts` render the creation. `src/bites.ts` removes bites only from copies of the serving. `src/book.ts` keeps the original intact.
 - `src/discoveries.ts` recognizes special combinations. `src/achievements.ts` derives progress from saved recipes, and `src/compare.ts` compares ingredients and baking outcomes.
 - `src/batter.ts` provides the shared bowl and pan appearance. `src/mishap.ts` renders disasters from the oven clock. `src/companion.ts` controls Tucker before judging.

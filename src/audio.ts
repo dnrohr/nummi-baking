@@ -1,5 +1,12 @@
+import { frequency } from "./instruments";
+import { musicPlayer } from "./music";
+import { soundtrack, type MusicScene } from "./score";
+
 export interface BakeryAudio {
   unlock(): void;
+  scene(next: MusicScene): void;
+  nextSong(): void;
+  songName(): string;
   settings(music: boolean, effects: boolean): void;
   sound(kind: string): void;
   pause(paused: boolean): void;
@@ -22,18 +29,13 @@ const effects: Record<string, readonly Note[]> = {
   sparkle: [[79, 0, .12], [83, .06, .15], [88, .13, .25]],
   chime: [[72, 0, .22], [76, .1, .22], [79, .2, .25], [84, .32, .38]],
 };
-const melody = [72, 0, 76, 79, 76, 0, 74, 72, 69, 0, 72, 76, 74, 0, 67, 0,
-  72, 0, 76, 79, 81, 79, 76, 0, 74, 76, 72, 69, 67, 0, 72, 0];
-const bass = [48, 45, 53, 55, 48, 45, 53, 55];
-const frequency = (midi: number) => 440 * Math.pow(2, (midi - 69) / 12);
-
 /** Creates a quiet, gesture-unlocked synthesizer with independent music and effects. */
 export function createAudio(): BakeryAudio {
   let ctx: AudioContext | undefined;
-  let musicBus: GainNode | undefined, effectsBus: GainNode | undefined;
+  let effectsBus: GainNode | undefined;
+  let player: ReturnType<typeof musicPlayer> | undefined;
+  let scene: MusicScene = "home";
   let music = true, fx = true, paused = false;
-  let timer: ReturnType<typeof setInterval> | undefined;
-  let next = 0, step = 0;
 
   const tone = (midi: number, at: number, duration: number, volume: number, type: OscillatorType, bus: GainNode, bark = false) => {
     if (!ctx) return;
@@ -48,34 +50,15 @@ export function createAudio(): BakeryAudio {
     osc.onended = () => { osc.disconnect(); amp.disconnect(); };
     osc.start(at); osc.stop(at + duration + .025);
   };
-  const tick = () => {
-    if (!ctx || !musicBus || paused || !music) return;
-    if (next < ctx.currentTime) next = ctx.currentTime + .035;
-    while (next < ctx.currentTime + .16) {
-      const note = melody[step % melody.length];
-      if (note) tone(note, next, .25, .12, 'sine', musicBus);
-      if (step % 4 === 0) {
-        const low = bass[Math.floor(step / 4) % bass.length];
-        tone(low, next, .42, .10, 'triangle', musicBus);
-        tone(low + 7, next + .12, .22, .035, 'sine', musicBus);
-      }
-      next += .285; step = (step + 1) % melody.length;
-    }
-  };
   const update = () => {
-    if (!ctx || !musicBus || !effectsBus) return;
-    const now = ctx.currentTime;
-    musicBus.gain.setTargetAtTime(music && !paused ? .18 : 0, now, .025);
-    effectsBus.gain.setTargetAtTime(fx && !paused ? .24 : 0, now, .025);
-    if (music && !paused && timer === undefined) {
-      next = now + .035;
-      tick();
-      timer = setInterval(tick, 80);
-    } else if ((!music || paused) && timer !== undefined) {
-      clearInterval(timer); timer = undefined;
-    }
+    if (!ctx || !effectsBus) return;
+    player?.enable(music && !paused);
+    effectsBus.gain.setTargetAtTime(fx && !paused ? .24 : 0, ctx.currentTime, .025);
   };
   return {
+    scene(next) { scene = next; player?.scene(next); },
+    nextSong() { player?.next(); },
+    songName() { return player?.name() ?? soundtrack[scene][0].name; },
     unlock() {
       if (!ctx) {
         if (typeof window === 'undefined') return;
@@ -83,11 +66,17 @@ export function createAudio(): BakeryAudio {
         if (!AudioCtor) return;
         try {
           ctx = new AudioCtor();
-          musicBus = ctx.createGain(); effectsBus = ctx.createGain();
-          musicBus.gain.value = 0; effectsBus.gain.value = 0;
-          musicBus.connect(ctx.destination); effectsBus.connect(ctx.destination);
+          effectsBus = ctx.createGain();
+          effectsBus.gain.value = 0;
+          effectsBus.connect(ctx.destination);
+          player = musicPlayer(ctx);
+          player.scene(scene);
           update();
-        } catch { ctx = undefined; musicBus = undefined; effectsBus = undefined; return; }
+        } catch {
+          if (ctx) void ctx.close().catch(() => {});
+          ctx = undefined; effectsBus = undefined; player = undefined;
+          return;
+        }
       }
       if (ctx.state === 'suspended') void ctx.resume().catch(() => {});
     },
@@ -101,9 +90,9 @@ export function createAudio(): BakeryAudio {
     },
     pause(p) { paused = p; update(); },
     stop() {
-      if (timer !== undefined) { clearInterval(timer); timer = undefined; }
+      player?.enable(false);
       const old = ctx;
-      ctx = undefined; musicBus = undefined; effectsBus = undefined; next = 0; step = 0;
+      ctx = undefined; player = undefined; effectsBus = undefined;
       if (old && old.state !== 'closed') void old.close().catch(() => {});
     },
   };

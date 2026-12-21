@@ -196,6 +196,8 @@ The linked pictures establish the intended look. Treat each changing part as a s
 
 **Controls and comfort.** Use labeled buttons, visible focus, large touch targets and a tap alternative to gestures. Give selection and oven cues beyond color or sound. Allow independent music and effects settings, pause and a shorter animation option. Preserve the batch across rooms. Keep recipe names and saved looks on the device. If saving fails, say so and keep the round available in memory.
 
+**Music.** Let the player start the title theme with a music button or enter the game directly. Rotate three songs in Dress Up and three more throughout the kitchen, including the recipe book. Preserve the position between cooking stations and across a pause. Show the current song and offer **Next song** in the pause menu. Build suspense during the 3.2-second tasting, then play a brief musical finish with three bells timed to the cards. Skip tasting and short animations go directly to the finish. Keep Tucker’s bark and the table taps on the separate effects setting.
+
 ## How we will know it works
 
 1. Start from the original home screen. Open a fresh counter. No food appears until selected. Fetch eggs, add two, undo one and come back from the pantry. One egg remains.

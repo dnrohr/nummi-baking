@@ -48,7 +48,8 @@ it.each(["skip", "normal", "short", "system"])(
       done = vi.fn(),
       sound = vi.fn();
     const recipe = record(toPan({ ...fresh(), pan: "loaf", mix: { milk: 2 } }));
-    const stop = tasting(root, recipe, done, sound, mode === "short");
+    const music = vi.fn();
+    const stop = tasting(root, recipe, done, sound, mode === "short", music);
     expect(root.querySelectorAll(".score-stand")).toHaveLength(3);
     expect(
       Array.from(root.querySelectorAll<HTMLElement>(".score-stand")).map(
@@ -69,7 +70,14 @@ it.each(["skip", "normal", "short", "system"])(
     ).toBe(1);
     const button = root.querySelector("button")!;
     if (mode === "skip") button.click();
-    if (mode === "normal") vi.advanceTimersByTime(3400);
+    if (mode === "normal") {
+      vi.advanceTimersByTime(3199);
+      expect(music.mock.calls).toEqual([["tasting"]]);
+      vi.advanceTimersByTime(1);
+    }
+    expect(music.mock.calls).toEqual(
+      mode === "short" || mode === "system" ? [["scores"]] : [["tasting"], ["scores"]],
+    );
     expect(root.querySelector(".scored")).toBeTruthy();
     expect(root.querySelector(".guest-1 .bubble")?.textContent).toBe(
       "Really gross!",

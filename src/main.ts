@@ -37,14 +37,34 @@ async function play() {
   });
   const audio = createAudio();
   const sound = audio.sound;
+  let interacted = false;
+  const theme = button("", () => {
+    profile.music = !interacted || !profile.music;
+    interacted = true;
+    sync();
+    audio.unlock();
+    save();
+  }, "sweet theme");
+  function updateTheme() {
+    const playing = interacted && profile.music;
+    theme.textContent = playing ? "♫ Ⅱ" : "♫ ▶";
+    theme.title = playing ? "Mute music" : "Play music";
+    theme.setAttribute("aria-label", theme.title);
+  }
   const sync = () => {
     audio.settings(profile.music, profile.effects);
+    updateTheme();
     game.classList.toggle("reduced", profile.reduced);
   };
   sync();
   document.addEventListener(
     "click",
-    () => {
+    (e) => {
+      if (e.target === theme) return;
+      if (!interacted) {
+        interacted = true;
+        updateTheme();
+      }
       audio.unlock();
       sound("tap");
     },
@@ -68,6 +88,8 @@ async function play() {
     cleanup = undefined;
     pause = undefined;
     route = next;
+    if (route !== "tasting" && route !== "prize")
+      audio.scene(route === "home" || route === "wardrobe" ? route : "kitchen");
     const root = document.createElement("div");
     root.className = "scene";
     root.dataset.screen = route;
@@ -78,6 +100,7 @@ async function play() {
     switch (route) {
       case "home":
         cover(root, go);
+        root.append(theme);
         break;
       case "wardrobe":
         returnTo =
@@ -212,6 +235,7 @@ async function play() {
             ),
           sound,
           profile.reduced,
+          audio.scene,
         );
         break;
       }
@@ -234,6 +258,16 @@ async function play() {
     pause?.(true);
     audio.pause(true);
     menu.innerHTML = "<h2>Bakery break</h2>";
+    const nextSong = button("", () => {
+      audio.nextSong();
+      updateSong();
+    }, "sweet next-song");
+    function updateSong() {
+      nextSong.hidden = !profile.music || route === "home";
+      nextSong.textContent = "♫ " + audio.songName() + " · Next song ›";
+    }
+    updateSong();
+    menu.append(nextSong);
     for (const [key, name] of [
       ["music", "Music"],
       ["effects", "Sound effects"],
@@ -242,6 +276,7 @@ async function play() {
       const toggle = button("", () => {
         profile[key] = !profile[key];
         sync();
+        updateSong();
         save();
         update();
       });

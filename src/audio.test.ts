@@ -4,6 +4,7 @@ import { createAudio } from './audio';
 class Param {
   value = 0;
   setValueAtTime = vi.fn();
+  linearRampToValueAtTime = vi.fn();
   exponentialRampToValueAtTime = vi.fn();
   setTargetAtTime = vi.fn();
 }
@@ -13,14 +14,20 @@ class Gain {
 }
 class Oscillator {
   type = 'sine'; frequency = new Param(); onended: (() => void) | null = null;
+  playbackRate = new Param();
   connect = vi.fn(); disconnect = vi.fn(); start = vi.fn(); stop = vi.fn();
 }
 class MockContext {
   static instances: MockContext[] = [];
+  sampleRate = 44100;
   state = 'suspended'; currentTime = 0; destination = {};
   gains: Gain[] = []; oscillators: Oscillator[] = [];
   constructor() { MockContext.instances.push(this); }
   createGain() { const gain = new Gain(); this.gains.push(gain); return gain; }
+  createBuffer() { return {getChannelData: () => new Float32Array(32)}; }
+  createBufferSource() { return new Oscillator(); }
+  createDelay() { return {delayTime: new Param(), connect: vi.fn()}; }
+  createStereoPanner() { return {pan: new Param(), connect: vi.fn()}; }
   createOscillator() { const osc = new Oscillator(); this.oscillators.push(osc); return osc; }
   resume = vi.fn(async () => { this.state = 'running'; });
   close = vi.fn(async () => { this.state = 'closed'; });
@@ -72,6 +79,57 @@ describe('bakery audio', () => {
     const count = ctx.oscillators.length;
     audio.sound('unknown'); expect(ctx.oscillators).toHaveLength(count);
     audio.stop(); audio.stop();
+  });
+  it('rotates playlists and keeps the same transport between cooking stations', () => {
+    const audio = createAudio();
+    audio.scene('wardrobe');
+    expect(audio.songName()).toBe('Ribbon Waltz');
+    audio.unlock();
+    const ctx = MockContext.instances[0];
+    ctx.currentTime = 24;
+    vi.advanceTimersByTime(65);
+    expect(audio.songName()).toBe('Sneaker Parade');
+    audio.pause(true);
+    audio.nextSong();
+    expect(audio.songName()).toBe('Starlight Satin');
+    expect(vi.getTimerCount()).toBe(0);
+    audio.pause(false);
+    audio.scene('kitchen');
+    expect(audio.songName()).toBe('Whisk It!');
+    const count = ctx.oscillators.length;
+    audio.scene('kitchen');
+    expect(ctx.oscillators).toHaveLength(count);
+    audio.nextSong();
+    expect(audio.songName()).toBe('Buttercup Café');
+    audio.scene('wardrobe');
+    expect(audio.songName()).toBe('Ribbon Waltz');
+    audio.scene('kitchen');
+    expect(audio.songName()).toBe('Tucker’s Tiptoe');
+    expect(vi.getTimerCount()).toBe(1);
+    audio.stop();
+  });
+  it('stops scheduling after the reveal and respects music off across scenes', () => {
+    const audio = createAudio();
+    audio.unlock();
+    const ctx = MockContext.instances[0];
+    audio.settings(false, true);
+    const count = ctx.oscillators.length;
+    audio.scene('tasting');
+    audio.scene('scores');
+    expect(ctx.oscillators).toHaveLength(count);
+    audio.settings(true, false);
+    audio.scene('tasting');
+    ctx.currentTime = .4;
+    vi.advanceTimersByTime(65);
+    const roll = ctx.oscillators.length;
+    audio.scene('scores');
+    expect(ctx.oscillators.length).toBeGreaterThan(roll);
+    ctx.currentTime = 2.7;
+    vi.advanceTimersByTime(65);
+    expect(vi.getTimerCount()).toBe(0);
+    audio.scene('kitchen');
+    expect(vi.getTimerCount()).toBe(1);
+    audio.stop();
   });
   it('does nothing when Web Audio is unavailable', () => {
     vi.stubGlobal('window', {});

@@ -5,6 +5,7 @@ import { plate } from "./bites";
 import { paint } from "./decorate";
 import { savedExpressions, selectReactions } from "./reactions";
 import { reactionArt, tuckerArt } from "./reactions-art";
+import { cardSpacingMs, landingMs, tastingMs } from "./score";
 import "./tasting.css";
 export function record(
   bake: Creation,
@@ -47,7 +48,7 @@ function thoughtCloud() {
 function scoreStand(score: number, i: number) {
   const value = Math.max(0, Math.min(10, Math.round(Number(score) || 0)));
   const name = ["Mom", "Annie", "Tucker"][i];
-  return `<div class="score-stand" style="--arrival:${i * 220}ms" role="img" aria-label="${name} score ${value} out of 10">
+  return `<div class="score-stand" style="--arrival:${i * cardSpacingMs}ms" role="img" aria-label="${name} score ${value} out of 10">
     <svg viewBox="0 0 110 138" aria-hidden="true">
       <defs>
         <linearGradient id="brass-${i}" x1="0" y1="0" x2="1" y2=".8">
@@ -79,6 +80,7 @@ export function tasting(
   done: () => void,
   sound: (kind: string) => void,
   reduced: boolean,
+  music: (scene: "tasting" | "scores") => void,
 ) {
   const scene = document.createElement("section");
   scene.className = "tasting";
@@ -136,10 +138,11 @@ export function tasting(
     verdict.textContent = tip || r.name;
     action.textContent =
       (r.total === 30 ? "★ " : "") + r.total + "/30 · Recipe book";
+    music("scores");
     sound("bark");
     if (animate) {
       for (let i = 0; i < 3; i++)
-        timers.push(window.setTimeout(() => sound("tap"), 370 + i * 220));
+        timers.push(window.setTimeout(() => sound("tap"), landingMs + i * cardSpacingMs));
     }
   }
   action.onclick = () => (complete ? done() : reveal(false));
@@ -147,6 +150,7 @@ export function tasting(
     reduced || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   if (short) reveal(false);
   else {
+    music("tasting");
     const earlyTucker = !!r.disaster || r.id.charCodeAt(0) % 4 === 0;
     for (let i = 0; i < 3; i++) {
       for (let n = 1; n <= 3; n++)
@@ -164,7 +168,7 @@ export function tasting(
           ),
         );
     }
-    timers.push(window.setTimeout(() => reveal(true), 3200));
+    timers.push(window.setTimeout(() => reveal(true), tastingMs));
   }
   return stop;
 }
