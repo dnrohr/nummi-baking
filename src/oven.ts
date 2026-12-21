@@ -1,3 +1,4 @@
+import { companion } from "./companion";
 import { finishBake } from "./discoveries";
 import "./oven.css";
 import { bakeSeconds, stageAt, type Stage } from "./engine";
@@ -401,6 +402,7 @@ export function oven(
   takeout.innerHTML = mitt + "<span>Take Out</span>";
   scene.append(windowPanel, heat, status, takeout);
   root.append(scene);
+  const tucker = companion(scene, "oven");
   const ctx = canvas.getContext("2d");
   const foodLayer = document.createElement("canvas");
   foodLayer.width = 1200;
@@ -437,6 +439,7 @@ export function oven(
     if (ctx && foodCtx) {
       // Cache the detailed texture while drawing the steam and movement each frame.
       const ratio = elapsed / bakeSeconds[creation.food];
+      tucker.oven(ratio, !!creation.disaster);
       const reduced = !!root.closest(".reduced") || !!prefersShort?.matches;
       const animated = creation.disaster && !reduced;
       if (animated && stage === "rising" && !played) {

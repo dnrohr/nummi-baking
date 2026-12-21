@@ -1,3 +1,4 @@
+import { companion } from "./companion";
 import { batterAppearance, batterDetails, type BatterAppearance } from "./batter";
 import type { Creation } from './state';
 import type { Pan } from './engine';
@@ -230,10 +231,12 @@ export function transfer(root: HTMLElement, creation: Creation, done: () => void
   const status = scene.querySelector<HTMLElement>('.transfer-status span')!;
   let amount = 0, pouring = false, frame = 0;
   let last = 0, closed = false, previousStatus = '';
+  const tucker = companion(scene, "transfer");
   const look = batterAppearance(creation.mix);
   const target = creation.disaster ? 1.17 : .92;
   const ready = () => amount >= target;
   const update = (now: number) => {
+    tucker.follow(amount / target);
     const value = Math.round(amount * 100);
     meter.style.setProperty('--fill', value / 1.24 + '%');
     meter.setAttribute('aria-valuenow', String(value));

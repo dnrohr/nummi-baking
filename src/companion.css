@@ -1,0 +1,251 @@
+.companion {
+  position: absolute;
+  pointer-events: none;
+  aspect-ratio: 1;
+  isolation: isolate;
+  filter: drop-shadow(0.05cqw 0.25cqw 0.17cqw #58213155);
+}
+.dog-pose,
+.dog-body,
+.dog-tail {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 96%;
+}
+.dog-body,
+.dog-tail {
+  background: url("./art/tucker.png") 0 0/300% 200% no-repeat;
+}
+.dog-tail {
+  display: none;
+}
+.dog-kitchen {
+  width: 12cqw;
+  bottom: 0;
+  left: 4%;
+  animation: ramble 18s linear infinite;
+}
+.dog-kitchen:before,
+.dog-oven:before {
+  content: "";
+  position: absolute;
+  inset: 87% 8% 0;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, #82462a66, transparent 70%);
+}
+.dog-kitchen .dog-pose {
+  animation: step-lift 0.44s ease-in-out infinite;
+}
+
+.dog-kitchen .dog-tail {
+  display: block;
+  clip-path: polygon(0% 0%, 26% 0%, 26% 42%, 0% 42%);
+}
+.dog-kitchen .dog-body {
+  display: block;
+  clip-path: polygon(26% 0, 100% 0, 100% 100%, 0 100%, 0 41%, 26% 41%);
+}
+.dog-kitchen .dog-pose::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url("./art/tucker.png") 100% 100%/300% 200%;
+  opacity: 0;
+  animation: rest 18s steps(1) infinite;
+}
+@keyframes ramble {
+  0% {
+    left: 2%;
+    scale: 1 1;
+  }
+  29%,
+  49.99% {
+    left: 86%;
+    scale: 1 1;
+  }
+  50% {
+    left: 86%;
+    scale: -1 1;
+  }
+  79%,
+  99.99% {
+    left: 2%;
+    scale: -1 1;
+  }
+  100% {
+    left: 2%;
+    scale: 1 1;
+  }
+}
+@keyframes rest {
+  0%,
+  50% {
+    opacity: 0;
+  }
+  29%,
+  79% {
+    opacity: 1;
+  }
+}
+@keyframes walk-visibility {
+  0%,
+  50% {
+    opacity: 1;
+  }
+  29%,
+  79% {
+    opacity: 0;
+  }
+}
+@keyframes strides {
+  0% {
+    background-position: 0 0;
+  }
+  25%,
+  75% {
+    background-position: 50% 0;
+  }
+  50% {
+    background-position: 100% 0;
+  }
+}
+@keyframes step-lift {
+  50% {
+    translate: 0 -0.22cqw;
+  }
+}
+.dog-kitchen .dog-tail {
+  animation:
+    strides 0.55s steps(1) infinite,
+    walk-visibility 18s steps(1) infinite,
+    wag 0.38s ease-in-out alternate infinite;
+  transform-origin: 18% 43%;
+}
+.dog-kitchen .dog-body {
+  animation:
+    strides 0.55s steps(1) infinite,
+    walk-visibility 18s steps(1) infinite;
+}
+@keyframes wag {
+  from {
+    rotate: -5deg;
+  }
+  to {
+    rotate: 6deg;
+  }
+}
+.companion[data-pose="peek"] .dog-body {
+  background-position: 50% 100%;
+}
+.dog-counter {
+  width: 13%;
+  left: 31.4%;
+  top: 14.3%;
+  opacity: 0;
+}
+.dog-counter.curious {
+  animation: dog-peek 3.1s ease-in-out both;
+}
+@keyframes dog-peek {
+  0%,
+  100% {
+    opacity: 0;
+    translate: 0 23%;
+  }
+  15%,
+  80% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  50% {
+    rotate: -2deg;
+  }
+}
+.dog-transfer {
+  width: 15%;
+  left: 1%;
+  bottom: 24%;
+}
+.dog-transfer .dog-body {
+  transform-origin: 50% 67%;
+  rotate: var(--tilt, 0deg);
+}
+.dog-oven {
+  width: 20%;
+  left: 1%;
+  bottom: 3%;
+}
+.dog-oven .dog-body {
+  background-position: 0 100%;
+}
+.dog-oven[data-pose="sniff"] .dog-pose {
+  animation: sniff 3.2s ease-in-out infinite;
+}
+@keyframes sniff {
+  20%,
+  42% {
+    rotate: -3deg;
+    translate: 0 -1%;
+  }
+  31%,
+  55% {
+    rotate: 1deg;
+    translate: 0 0;
+  }
+}
+.dog-oven:is([data-pose="happy"], [data-pose="surprise"]) .dog-body {
+  background-position: 100% 100%;
+}
+.dog-oven[data-pose="surprise"] .dog-pose {
+  animation: spring-up 0.6s ease-out;
+}
+.dog-oven[data-pose="happy"] .dog-pose {
+  animation: step-lift 0.65s ease-in-out infinite;
+}
+.dog-oven:is([data-pose="happy"], [data-pose="surprise"]):after {
+  content: "✦";
+  position: absolute;
+  top: 5%;
+  left: 10%;
+  font-size: 3cqw;
+  color: #ffdf39;
+  text-shadow:
+    0 0.15cqw #a54c22,
+    0 0 0.7cqw white;
+}
+.dog-oven[data-pose="surprise"]:after {
+  content: "?!";
+  rotate: -18deg;
+}
+@keyframes spring-up {
+  30% {
+    translate: 0 -16%;
+    rotate: -5deg;
+  }
+  70% {
+    translate: 0 0;
+    rotate: 3deg;
+  }
+}
+main:has(+ dialog[open]) .companion,
+main:has(+ dialog[open]) .companion *,
+main:has(+ dialog[open]) .dog-pose:after {
+  animation-play-state: paused;
+}
+.reduced .companion,
+.reduced .companion *,
+.reduced .dog-pose:after {
+  animation: none !important;
+  rotate: none !important;
+}
+.reduced .dog-counter.curious {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .dog-counter.curious {
+    opacity: 1;
+  }
+  .dog-transfer .dog-body {
+    rotate: none;
+  }
+}

@@ -40,7 +40,7 @@
 }
 .worktop {
   position: absolute;
-  inset: 67% 0 0;
+  inset: 61% 0 0;
   background: url("./art/bakery.png") bottom/100% 303%;
   border-top: 0.18cqw solid #923719;
 }
@@ -49,9 +49,9 @@
   display: flex;
   gap: 2cqw;
   left: 36%;
-  top: 26%;
+  top: 21%;
   width: 60%;
-  height: 46%;
+  height: 39%;
   align-items: end;
 }
 .station,
@@ -108,7 +108,7 @@
 .sweet.apparatus,
 .sweet.closet {
   position: absolute;
-  bottom: 11%;
+  bottom: 24%;
   width: 25%;
 }
 .sweet.hint {
@@ -254,3 +254,6 @@
 .guide > span span {
   width: 3.1cqw !important;
 }
+
+.kitchen::before { content:"";position:absolute;bottom:0;left:0;right:0;height:9%;z-index:1;background:repeating-linear-gradient(100deg,transparent 0 15cqw,#b9663544 15.1cqw 15.3cqw),linear-gradient(#da733b,#ffcc74);border-top:.28cqw solid #9c4231}
+.kitchen .dog-kitchen { z-index:2 }

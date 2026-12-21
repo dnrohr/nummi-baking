@@ -1,3 +1,4 @@
+import { companion } from "./companion";
 import home from "../art/home.png";
 import tools from "../art/appliances.png";
 import pans from "../art/baking-pans.png";
@@ -110,6 +111,7 @@ export function kitchen(root: HTMLElement, batch: Batch, look: Look, go: Go) {
     button("Recipe hints", () => go("hints"), "sweet hint"),
     button("Dress Up", () => go("wardrobe"), "sweet closet"),
   );
+  companion(stage as HTMLElement, "kitchen");
   if (batch.selected.length)
     nav.lastElementChild!.append(" · " + batch.selected.length);
 }

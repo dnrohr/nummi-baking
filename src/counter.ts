@@ -1,3 +1,4 @@
+import { companion } from "./companion";
 import counterImage from "../art/counter.png";
 import { batterAppearance } from "./batter";
 import { measures } from "./engine";
@@ -587,6 +588,8 @@ export function counter(
   });
   back.style.pointerEvents = "auto";
   frame.append(back);
+  const tucker = companion(frame, "counter");
+  let landedCount = 0;
   const canvas = node("canvas", "ms-canvas");
   canvas.width = 540;
   canvas.height = 320;
@@ -685,6 +688,9 @@ export function counter(
     }
     if (tool) canvas.dataset.stirringTool = batch.tool;
     else delete canvas.dataset.stirringTool;
+    if (landed.length > landedCount && landed.some((p) => p.flight))
+      tucker.landed(now);
+    landedCount = landed.length;
     canvas.dataset.landedCount = String(landed.length);
     flightCanvas.dataset.activeFlights = String(flights.length);
     if (ctx) drawBowl(ctx, batch, landed, now, tool);
