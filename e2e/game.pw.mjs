@@ -58,7 +58,10 @@ test("wardrobe and sound settings survive an offline restart", async ({
   await tap(p, "Bracelet: Pink");
   await tap(p, "Shoes: Gold");
   await tap(p, "Done");
+  await btn(p, "Bake!").waitFor();
+  await p.reload();
   await tap(p, "Bake!");
+  await expect(p.locator(".chef .baker-avatar")).toHaveAttribute("aria-label", /blue eyes/);
   await tap(p, "Pause");
   await tap(p, "Music · On");
   await tap(p, "Sound effects · On");

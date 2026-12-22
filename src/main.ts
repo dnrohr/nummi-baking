@@ -108,10 +108,11 @@ async function play() {
         wardrobe(
           root,
           profile.look,
-          (look) => {
+          async (look) => {
+            root.inert = true;
             profile.look = look;
-            save();
-            go(returnTo);
+            await save();
+            if (root.isConnected) go(returnTo);
           },
           () => go(returnTo),
           earnedIds(profile.recipes),
