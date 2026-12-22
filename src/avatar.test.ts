@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { describe, expect, it, vi } from 'vitest';
-import { avatar, defaultLook, normalizeLook, wardrobe, hairStyles, hairColors, hats, glasses, necklaces, earrings, bracelets, shoes, wearableRewards } from './avatar';
+import { avatar, defaultLook, normalizeLook, wardrobe, hairStyles, hairColors, eyeColors, hats, glasses, necklaces, earrings, bracelets, shoes, wearableRewards } from './avatar';
 
 describe('baker illustration', () => {
   it('starts with the copper-haired star baker and returns independent looks', () => {
@@ -10,6 +10,8 @@ describe('baker illustration', () => {
     expect(b.d).toBe(3);
   });
   it('migrates original saved selections and tolerates invalid data', () => {
+    expect(normalizeLook({eyes: 'Heart'})).toMatchObject({eyes: 'Heart', eyeColor: 'Green'});
+    expect(normalizeLook({eyeColor: 'unknown'}).eyeColor).toBe('Green');
     expect(normalizeLook({d: 2, hair: 'Braids', color: 'Rainbow', hat: '🎀', eyes: '💗', neck: '💖', ears: '⭐', wrist: '💜'})).toEqual({ ...defaultLook, d: 2, hair: 'Braids', color: 'Rainbow', hat: 'Bow', eyes: 'Heart', neck: 'Heart', ears: 'Star', wrist: 'Purple' });
     expect(normalizeLook({d: 99, hair: 'bad', color: '<svg>', hat: '', eyes: ''})).toEqual({ ...defaultLook, hat: 'None', eyes: 'None' });
   });
@@ -39,6 +41,22 @@ describe('baker illustration', () => {
       for(const image of layers) expect(image.closest('g[filter], g[clip-path*="-skin"]')).toBeTruthy();
     }
     expect(contours.size).toBe(4);
+  });
+  it('keeps the original green art and tints only both irises under the eyelids', () => {
+    const filters = new Set<string>();
+    for (const eyeColor of eyeColors) {
+      const svg = avatar({...defaultLook, eyeColor, color: 'Rainbow'});
+      expect(svg.getAttribute('aria-label')).toContain(eyeColor.toLowerCase() + ' eyes');
+      if (eyeColor === 'Green') {
+        expect(svg.querySelector('.baker-irises')).toBeNull();
+        continue;
+      }
+      expect(svg.querySelectorAll('clipPath[id$="-irises"] ellipse')).toHaveLength(2);
+      expect(svg.querySelector('.baker-irises[clip-path*="-irises"] g[filter*="-iris"] image')).toBeTruthy();
+      expect(svg.querySelector('.baker-irises + .baker-lids')).toBeTruthy();
+      filters.add(svg.querySelector('filter[id$="-iris"] feColorMatrix')!.getAttribute('values')!);
+    }
+    expect(filters.size).toBe(eyeColors.length - 1);
   });
   it('restricts both alternative sneaker colors to the fabric on all four dresses', () => {
     for(const d of [0,1,2,3] as const) for(const shoes of ['Purple','Gold','Pink'] as const){
@@ -104,7 +122,9 @@ describe('wardrobe', () => {
     expect(root.querySelectorAll('[data-key="d"]')).toHaveLength(4);
     expect(root.querySelectorAll('[data-key="hair"]')).toHaveLength(4);
     expect(root.querySelectorAll('[data-key="color"]')).toHaveLength(12);
-    expect(root.querySelectorAll('.wardrobe-group')).toHaveLength(9);
+    expect(root.querySelectorAll('.wardrobe-group')).toHaveLength(10);
+    expect(root.querySelectorAll('[data-key="eyeColor"]')).toHaveLength(eyeColors.length);
+    expect(pick('eyeColor','Green').getAttribute('aria-pressed')).toBe('true');
     expect(pick('d','3').getAttribute('aria-pressed')).toBe('true');
     expect(pick('color','Rainbow').getAttribute('aria-label')).toContain('Rainbow');
     expect(root.querySelectorAll('[data-reward]')).toHaveLength(0);
@@ -150,13 +170,14 @@ describe('wardrobe', () => {
   it('updates the preview and commits a copy only on Done', () => {
     const {root, done, back, pick} = setup();
     pick('d','0').click(); pick('hair','Buns').click(); pick('color','Rainbow').click();
+    pick('eyeColor','Violet').click();
     pick('hat','Flowers').click(); pick('eyes','Heart').click(); pick('neck','Star').click();
     pick('ears','Heart').click(); pick('wrist','Pink').click(); pick('shoes','Gold').click();
     expect(done).not.toHaveBeenCalled();
     expect(root.querySelector('.wardrobe-preview svg')?.getAttribute('aria-label')).toContain('rainbow buns');
     expect(pick('d','3').getAttribute('aria-pressed')).toBe('false');
     root.querySelector<HTMLButtonElement>('[data-action="done"]')!.click();
-    expect(done).toHaveBeenCalledWith({ d: 0, hair: 'Buns', color: 'Rainbow', hat: 'Flowers', eyes: 'Heart', neck: 'Star', ears: 'Heart', wrist: 'Pink', shoes: 'Gold' });
+    expect(done).toHaveBeenCalledWith({ d: 0, hair: 'Buns', color: 'Rainbow', eyeColor: 'Violet', hat: 'Flowers', eyes: 'Heart', neck: 'Star', ears: 'Heart', wrist: 'Pink', shoes: 'Gold' });
     expect(back).not.toHaveBeenCalled();
     expect(defaultLook.d).toBe(3);
   });

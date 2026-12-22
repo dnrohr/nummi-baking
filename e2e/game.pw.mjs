@@ -51,6 +51,8 @@ test("wardrobe and sound settings survive an offline restart", async ({
     );
   }
   await tap(p, "Hairstyle: Braids");
+  await tap(p, "Eye color: Blue");
+  await expect(btn(p, "Glasses: Gold")).toHaveAttribute("aria-pressed", "true");
   await tap(p, "Headwear: Flowers");
   await tap(p, "Hair color: Teal");
   await tap(p, "Bracelet: Pink");
@@ -66,10 +68,15 @@ test("wardrobe and sound settings survive an offline restart", async ({
   await tap(p, "Bake!");
   await expect(p.locator(".chef svg").first()).toHaveAttribute(
     "aria-label",
-    /Strawberry.*teal braids/,
+    /Strawberry.*teal braids.*blue eyes/,
   );
   await expect(p.locator(".chef .baker-headband")).toBeVisible();
   await expect(p.locator(".chef .baker-bracelet")).toBeVisible();
+  await tap(p, "Dress Up");
+  await expect(btn(p, "Eye color: Blue")).toHaveAttribute("aria-pressed", "true");
+  await tap(p, "Eye color: Pink");
+  await tap(p, "Back to bakery");
+  await expect(p.locator(".chef .baker-avatar")).toHaveAttribute("aria-label", /blue eyes/);
   await tap(p, "Pause");
   await expect(btn(p, "Music · Off")).toBeVisible();
   await expect(btn(p, "Sound effects · Off")).toBeVisible();

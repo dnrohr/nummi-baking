@@ -7,6 +7,7 @@ import dressesSheet from './art/dresses.png';
 
 export const hairStyles = ['Waves', 'Braids', 'Ponytail', 'Buns'] as const;
 export const hairColors = ['Blonde', 'Copper', 'Brown', 'Cocoa', 'Black', 'Silver', 'Pink', 'Purple', 'Blue', 'Mint', 'Teal', 'Rainbow'] as const;
+export const eyeColors = ['Green', 'Blue', 'Brown', 'Hazel', 'Violet', 'Pink'] as const;
 export const hats = ['None', 'Unicorn', 'Bow', 'Flowers', 'Stars', 'Paw Print', 'Chef Hat', 'Cupcake', 'Crown'] as const;
 export const glasses = ['None', 'Gold', 'Heart', 'Star', 'Round', 'Rainbow Spiral'] as const;
 export const necklaces = ['None', 'Heart', 'Star', 'Moon'] as const;
@@ -17,6 +18,7 @@ export interface Look {
   d: 0 | 1 | 2 | 3;
   hair: typeof hairStyles[number];
   color: typeof hairColors[number];
+  eyeColor: typeof eyeColors[number];
   hat: typeof hats[number];
   eyes: typeof glasses[number];
   neck: typeof necklaces[number];
@@ -36,10 +38,10 @@ export const wearableRewards = {
   unicorn: { key: 'hat', value: 'Crown' },
 } as const satisfies Record<string, { key: keyof Look; value: string }>;
 const rewardOptions = Object.values(wearableRewards);
-export const defaultLook: Look = { d: 3, hair: 'Waves', color: 'Copper', hat: 'Unicorn', eyes: 'Gold', neck: 'None', ears: 'None', wrist: 'None', shoes: 'Purple' };
+export const defaultLook: Look = { d: 3, hair: 'Waves', color: 'Copper', eyeColor: 'Green', hat: 'Unicorn', eyes: 'Gold', neck: 'None', ears: 'None', wrist: 'None', shoes: 'Purple' };
 const dressNames = ['Strawberry', 'Cupcake', 'Cloud', 'Star'] as const;
 const optional = new Set<keyof Look>(['hat', 'eyes', 'neck', 'ears', 'wrist']);
-const options = { hair: hairStyles, color: hairColors, hat: hats, eyes: glasses, neck: necklaces, ears: earrings, wrist: bracelets, shoes };
+const options = { hair: hairStyles, color: hairColors, eyeColor: eyeColors, hat: hats, eyes: glasses, neck: necklaces, ears: earrings, wrist: bracelets, shoes };
 
 /** Accepts the original game's partial saved looks as well as current looks. */
 export function normalizeLook(value: unknown): Look {
@@ -79,6 +81,19 @@ const palette: Record<Look['color'], [string, string, string]> = {
 let serial = 0;
 
 const faceCenters = [[361, 0], [928, 0], [393, 639], [928, 639]] as const;
+// The original art uses green for iris shading and blue for the white
+// reflections. Map their difference to the chosen color, retaining both.
+const irisTint = {
+  Blue: [.12, .81, 1.42], Brown: [.86, .44, .23], Hazel: [.92, .79, .34],
+  Violet: [.91, .5, 1.39], Pink: [1.42, .44, .88],
+};
+function irisFilter(id: string, color: Look['eyeColor']) {
+  if (color === 'Green') return '';
+  const rows = irisTint[color].map(v => `0 ${v} ${1-v} 0 0`).join(' ');
+  return `<filter id="${id}-iris" color-interpolation-filters="sRGB" filterUnits="userSpaceOnUse" x="265" y="277" width="190" height="73">
+    <feColorMatrix values="${rows} 0 0 0 1 0"/>
+  </filter>`;
+}
 const dressCenters = [311, 817, 1329, 1851] as const;
 const tint: Record<Look['color'], [number, number, number]> = {
   Blonde: [18, 1, 1.18], Copper: [0, 1, 1], Brown: [-7, 1, .78], Cocoa: [-10, .83, .57],
@@ -106,6 +121,10 @@ export function avatar(input: Look): SVGSVGElement {
     ? rainbowHues.map((_, i) => i === 0 ? `<g filter="${url('rain-0')}">${faceSheet()}</g>` : `<g mask="${url(`rain-mask-${i}`)}"><g filter="${url(`rain-${i}`)}">${faceSheet()}</g></g>`).join('')
     : `<g filter="${url('hair-tint')}">${faceSheet()}</g>`;
   const head = () => recolor ? `${recolor}<g clip-path="${url('skin')}">${faceSheet()}</g>` : faceSheet();
+  const irises = l.eyeColor === 'Green' ? '' : `
+    <g class="baker-irises" clip-path="${url('irises')}">
+      <g filter="${url('iris')}">${faceSheet()}</g>
+    </g>`;
   const gold = url('gold'), pink = url('pink');
   const hat = headband(id,l.hair,l.hat);
   const frameColor = l.eyes === 'Heart' ? '#d63878' : l.eyes === 'Star' ? '#d48b25' : l.eyes === 'Round' ? '#a65bc8' : gold;
@@ -114,7 +133,7 @@ export function avatar(input: Look): SVGSVGElement {
   const earring = (x: number) => `<g stroke="#9a5124" stroke-width="3"><circle cx="${x}" cy="391" r="5" fill="${gold}"/><path d="M${x} 396 V409" fill="none"/>${l.ears === 'Heart' ? heart(x, 416, 13, pink) : star(x, 416, 15, gold)}</g>`;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 360 610'); svg.setAttribute('class', 'baker-avatar');
-  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${dressNames[l.d]} baker with ${l.color.toLowerCase()} ${l.hair.toLowerCase()} hair`);
+  svg.setAttribute('role', 'img'); svg.setAttribute('aria-label', `${dressNames[l.d]} baker with ${l.color.toLowerCase()} ${l.hair.toLowerCase()} hair and ${l.eyeColor.toLowerCase()} eyes`);
   svg.innerHTML = `<defs>${finishes(id)}
     <linearGradient id="${id}-gold" x2=".25" y2="1"><stop stop-color="#fff5a5"/><stop offset=".32" stop-color="#ffc334"/><stop offset=".58" stop-color="#ffdf72"/><stop offset="1" stop-color="#d37b12"/></linearGradient>
     <linearGradient id="${id}-pink" x2=".2" y2="1"><stop stop-color="#ffb9df"/><stop offset=".48" stop-color="#ee43a6"/><stop offset="1" stop-color="#ac187a"/></linearGradient>
@@ -122,6 +141,8 @@ export function avatar(input: Look): SVGSVGElement {
     <clipPath id="${id}-source"><rect x="${sourceX}" y="${sourceY}" width="${sourceX ? 619 : 625}" height="${sourceY ? 629 : 625}"/></clipPath>
     <clipPath id="${id}-front"><path d="M0 0 H720 V365 H511 Q499 408 455 436 Q409 466 360 468 Q309 463 263 436 Q220 411 209 365 H0Z"/></clipPath>
     <clipPath id="${id}-skin"><path d="${facePaths[l.hair]}"/></clipPath>
+    <clipPath id="${id}-irises"><ellipse cx="300.5" cy="313.5" rx="29.5" ry="31.5"/><ellipse cx="421" cy="312.5" rx="29.5" ry="31.5"/></clipPath>
+    ${irisFilter(id, l.eyeColor)}
     ${filter('hair-tint', h, s, b)}${shoeFilter(id,l.shoes)}${l.color === 'Rainbow' ? rainbowDefs : ''}
     <clipPath id="${id}-shoes"><path transform="translate(${dc-121+sneakerOffsets[l.d]/2} 592) scale(.5)" d="${sneakers}"/></clipPath>
   </defs>
@@ -134,6 +155,7 @@ export function avatar(input: Look): SVGSVGElement {
     </svg>
     <g transform="${headTransform}">
       <g clip-path="${url('front')}">${head()}</g>
+      ${irises}
       <g class="baker-lids" opacity="0">${[297,423].map(x => `<ellipse cx="${x}" cy="312" rx="58" ry="55" fill="${url('lid')}"/><path d="M${x - 32} 315 Q${x} 332 ${x + 31} 313" fill="none" stroke="#63351f" stroke-width="4" stroke-linecap="round"/>`).join('')}</g>
       ${l.ears === 'None' ? '' : l.ears === 'Golden Heart' ? rewardEarring(id,222) + rewardEarring(id,501) : earring(222) + earring(501)}${hat}${frame}
     </g>
@@ -145,6 +167,14 @@ export function avatar(input: Look): SVGSVGElement {
 
 // Small illustrated objects for the wardrobe shelves.
 function optionArt(key: keyof Look, value: string): string {
+  if (key === 'eyeColor') {
+    const id = 'eye-option-' + (++serial);
+    const filter = value === 'Green' ? '' : ` filter="url(#${id}-iris)"`;
+    return `<svg viewBox="272 282 58 63" aria-hidden="true" focusable="false">
+      <defs>${irisFilter(id, value as Look['eyeColor'])}</defs>
+      <image href="${facesSheet}" width="1254" height="1254"${filter}/>
+    </svg>`;
+  }
   if (rewardOptions.some(r => r.key === key && r.value === value)) return rewardIcon('reward-option-' + (++serial), key, value);
   if (key === 'd') {
     const dc = dressCenters[Number(value)];
@@ -185,7 +215,7 @@ function roomArt(): string {
   </svg>`;
 }
 
-const groupLabels: Record<keyof Look, string> = { d: 'Dresses', hair: 'Hairstyle', color: 'Hair color', hat: 'Headwear', eyes: 'Glasses', neck: 'Necklace', ears: 'Earrings', wrist: 'Bracelet', shoes: 'Shoes' };
+const groupLabels: Record<keyof Look, string> = { d: 'Dresses', hair: 'Hairstyle', color: 'Hair color', eyeColor: 'Eye color', hat: 'Headwear', eyes: 'Glasses', neck: 'Necklace', ears: 'Earrings', wrist: 'Bracelet', shoes: 'Shoes' };
 
 /** Opens a temporary wardrobe. Only Done sends the new look to the caller. */
 export function wardrobe(root: HTMLElement, initial: Look, onDone: (l: Look) => void, onBack: () => void, unlocked: readonly string[] = []): void {
@@ -213,7 +243,7 @@ export function wardrobe(root: HTMLElement, initial: Look, onDone: (l: Look) => 
   }).join('')}</div></section>`;
   };
   scene.innerHTML = `${roomArt()}<header class="wardrobe-header"><button type="button" class="wardrobe-back" data-action="back" aria-label="Back to bakery"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M15 5 L4 16 L15 27 V21 H28 V11 H15Z" fill="currentColor" stroke="#713718" stroke-width="2" stroke-linejoin="round"/></svg><span>Back</span></button><div class="wardrobe-sign"><span class="wardrobe-eyebrow">The baker’s studio</span><h2>Dress Up</h2></div></header>
-    <div class="wardrobe-body"><div class="wardrobe-panel wardrobe-left">${group('d', dressNames)}${group('hair', hairStyles)}${group('color', hairColors)}</div>
+    <div class="wardrobe-body"><div class="wardrobe-panel wardrobe-left">${group('d', dressNames)}${group('hair', hairStyles)}${group('color', hairColors)}${group('eyeColor', eyeColors)}</div>
     <div class="wardrobe-preview" aria-live="off"></div>
     <div class="wardrobe-panel wardrobe-right">${group('hat', hats)}${group('eyes', glasses)}${group('neck', necklaces)}${group('ears', earrings)}${group('wrist', bracelets)}${group('shoes', shoes)}</div></div>
     <footer class="wardrobe-footer"><span class="wardrobe-hint">Choose your look</span><button type="button" class="wardrobe-done" data-action="done"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 16 L12 25 L28 7" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>Done</button></footer>`;
