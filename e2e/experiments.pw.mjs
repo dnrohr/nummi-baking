@@ -73,6 +73,15 @@ test("a child can try Cupbread, decorate it, serve it, and replay offline on a p
   await tap(p, "Cupcake & Muffin Tin");
   await tap(p, "Pour batter");
   await tap(p, "Bake!");
+  await expect(p.locator(".oven-stage")).toHaveText("Baking", { timeout: 7000 });
+  await tap(p, "Take Out");
+  const early = await p.locator(".decorate-canvas").boundingBox();
+  await p.touchscreen.tap(early.x + early.width * .5, early.y + early.height * .81);
+  await expect(btn(p, "Back to Oven")).toBeDisabled();
+  await expect(p.getByText("Remove decorations to bake longer.")).toBeVisible();
+  await tap(p, "Undo");
+  await tap(p, "Back to Oven");
+  await expect(p.locator(".oven-stage")).toHaveText("Baking");
   await expect(p.getByText("Golden and ready")).toBeVisible({ timeout: 26000 });
   await tap(p, "Take Out");
   await expect(p.locator(".decorate-caption")).toHaveText("Cupbread");

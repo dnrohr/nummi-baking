@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { oven } from "./oven";
 import { drawFood } from "./food";
-import { hints } from "./engine";
+import { analyze, hints, judge } from "./engine";
 import type { Creation } from "./state";
 
 vi.mock("./food", () => ({ drawFood: vi.fn() }));
@@ -75,6 +75,53 @@ afterEach(() => {
 });
 
 describe("oven", () => {
+  it("resumes the same cake twice, counting only time in the oven", () => {
+    const c = makeCreation();
+    const takeOut = () =>
+      root.querySelector<HTMLButtonElement>(".oven-takeout")!.click();
+    stop = oven(root, c, done, sound).stop;
+    step(0);
+    step(6000);
+    takeOut();
+    expect(c.stage).toBe("underbaked");
+    stop = oven(root, c, done, sound).stop;
+    expect(root.querySelector("[role=status]")?.textContent).toBe("Baking");
+    step(56000);
+    step(70000);
+    takeOut();
+    expect(c).toMatchObject({ stage: "perfect", seconds: 20 });
+    expect(judge(c.mix, c.pan, c.stage, false).total).toBe(30);
+    stop = oven(root, c, done, sound).stop;
+    step(93000);
+    step(104000);
+    takeOut();
+    expect(c).toMatchObject({ stage: "burnt", seconds: 31 });
+    expect(sound.mock.calls.filter(([name]) => name === "ding")).toHaveLength(
+      1,
+    );
+    expect(frames.size).toBe(0);
+  });
+
+  it("loses a magical name and picture after a golden bake goes back too long", () => {
+    const c = makeCreation();
+    c.mix = { ...c.mix, sugar: 0, unicornSugar: 4, rainbowDust: 1 };
+    stop = oven(root, c, done, sound).stop;
+    step(0);
+    step(20000);
+    root.querySelector<HTMLButtonElement>(".oven-takeout")!.click();
+    expect(c.discovery).toBe("volcano");
+    stop = oven(root, c, done, sound).stop;
+    step(24000);
+    expect(drawFood).toHaveBeenLastCalledWith(
+      expect.anything(),
+      expect.objectContaining({ discovery: "volcano" }),
+    );
+    step(30000);
+    root.querySelector<HTMLButtonElement>(".oven-takeout")!.click();
+    expect(c.discovery).toBeUndefined();
+    expect(c.name).toBe(analyze(c.mix, c.pan).name);
+    expect(c.stage).toBe("overbaked");
+  });
   it("updates the food and live stage through baking without a countdown", () => {
     const creation = makeCreation();
     const screen = oven(root, creation, done, sound);
@@ -174,6 +221,10 @@ it("plays the disaster cue once and preserves early removal time", () => {
   root.querySelector<HTMLButtonElement>(".oven-takeout")!.click();
   expect(c.seconds).toBeCloseTo(13.4);
   expect(c.stage).toBe("rising");
+  stop = oven(root, c, done, sound).stop;
+  step(17000);
+  step(18100);
+  expect(sound.mock.calls.filter(([name]) => name === "plop")).toHaveLength(1);
 });
 it("suppresses dramatic motion and extra audio with short animations", () => {
   root.classList.add("reduced");

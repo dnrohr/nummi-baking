@@ -2,13 +2,18 @@ import type { judge } from "./engine";
 import type { Creation, Recipe } from "./state";
 
 export type MomExpression =
-  "encouragement" | "amusement" | "delight" | "amazement";
+  | "encouragement"
+  | "amusement"
+  | "delight"
+  | "amazement"
+  | "concern"
+  | "grimace"
+  | "queasy";
 export type AnnieExpression =
-  "disgust" | "concern" | "curiosity" | "approval" | "amazement";
+  "disgust" | "concern" | "curiosity" | "approval" | "amazement" | "queasy";
 
-// Each expression has its own pool. Comments about a specific fault use the
-// smaller, relevant pools below so the advice always describes this bake.
-const momLines: Record<MomExpression, string[]> = {
+// Older recipes can still show amusement. New batches get a taste-specific pose.
+const momLines: Record<Exclude<MomExpression, "amusement">, string[]> = {
   encouragement: [
     "You made something all your own!",
     "I love seeing you experiment!",
@@ -19,15 +24,23 @@ const momLines: Record<MomExpression, string[]> = {
     "Every new bake teaches us something.",
     "I’m proud of your bakery adventures!",
   ],
-  amusement: [
-    "Well, that’s a very creative bake!",
-    "What a surprise from the oven!",
-    "This one has quite a personality!",
-    "That’s a new shape for our bakery!",
-    "The oven had a funny idea today.",
-    "Now that’s an unforgettable batch!",
-    "I wonder what our next experiment will do.",
-    "This bake makes me smile!",
+  concern: [
+    "I love how adventurous you are!",
+    "You’ve got such creative ideas!",
+    "Let’s try one little change together.",
+    "I love baking with you!",
+  ],
+  grimace: [
+    "We can try another batch together!",
+    "We’ll get the timing next time!",
+    "I love that you gave it a go!",
+    "I’ll watch the oven with you next time!",
+  ],
+  queasy: [
+    "I’m still so proud of you!",
+    "You certainly tried something new!",
+    "I love seeing you experiment!",
+    "Let’s make the next one together!",
   ],
   delight: [
     "That’s lovely! I’d have another bite.",
@@ -52,6 +65,7 @@ const momLines: Record<MomExpression, string[]> = {
 };
 
 const annieLines: Record<AnnieExpression, string[]> = {
+  queasy: ["Really gross!"],
   disgust: [
     "Oh! That texture is a surprise.",
     "That’s a very strange bite!",
@@ -240,19 +254,22 @@ export function selectReactions(
       previous.length,
     ]),
   );
-  const mom: MomExpression = disaster
-    ? seed % 2
-      ? "encouragement"
-      : "amusement"
-    : judged.scores[0] <= 8
-      ? bake.stage === "burnt"
-        ? "amusement"
-        : "encouragement"
-      : judged.total === 30 && (bake.magic || seed % 2 === 0)
-        ? "amazement"
-        : "delight";
-  const annie: AnnieExpression =
-    disaster || judged.scores[1] <= 4
+  const taste = judged.scores[1];
+  const queasy = disaster || taste <= 3;
+  const mom: MomExpression = queasy
+    ? "queasy"
+    : bake.stage === "raw" || bake.stage === "burnt"
+      ? "grimace"
+      : taste <= 5
+        ? "concern"
+        : taste <= 7
+          ? "encouragement"
+          : taste <= 9
+            ? "delight"
+            : "amazement";
+  const annie: AnnieExpression = queasy
+    ? "queasy"
+    : taste <= 4
       ? "disgust"
       : bake.stage !== "perfect"
         ? "concern"
@@ -261,6 +278,7 @@ export function selectReactions(
           : judged.scores[1] >= 8
             ? "approval"
             : "curiosity";
+  // Mom praises the effort even when her face gives the taste away.
   let momPool = momLines[mom];
   if (
     !disaster &&
@@ -281,7 +299,7 @@ export function selectReactions(
     ];
   }
   let annieLine: string;
-  if (disaster) annieLine = "Really gross!";
+  if (annie === "queasy") annieLine = annieLines.queasy[0];
   else {
     const key = issue(judged.comments[1], bake);
     let pool = key ? advice[key] : annieLines[annie];
@@ -314,10 +332,14 @@ export function savedExpressions(r: Recipe): [MomExpression, AnnieExpression] {
   const moms: readonly string[] = [
     "encouragement",
     "amusement",
+    "concern",
+    "grimace",
+    "queasy",
     "delight",
     "amazement",
   ];
   const annies: readonly string[] = [
+    "queasy",
     "disgust",
     "concern",
     "curiosity",

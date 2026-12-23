@@ -44,7 +44,7 @@ body {
   background: #9a2558;
   color: white;
 }
-#tools .switch {
+#tools .switch:not([hidden]) {
   display: flex;
   background: #ffdcbb;
   padding: 2px;
@@ -114,6 +114,24 @@ body {
   width: 150%;
   left: -36%;
   top: -14%;
+}
+.face-pair {
+  display: flex;
+}
+.face-pair .portrait {
+  width: 15.3cqw;
+  height: 17.9cqw;
+  left: auto;
+  right: auto;
+}
+.face-pair .guest-art {
+  width: 202%;
+  left: -67%;
+  top: -12%;
+}
+.face-pair .guest-1 .guest-art {
+  left: -54%;
+  top: -15%;
 }
 .closeups .portrait {
   width: 29cqw;

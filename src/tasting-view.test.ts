@@ -49,7 +49,14 @@ it.each(["skip", "normal", "short", "system", "manual"])(
       sound = vi.fn();
     const recipe = record(toPan({ ...fresh(), pan: "loaf", mix: { milk: 2 } }));
     const music = vi.fn();
-    const stop = tasting(root, recipe, done, sound, mode === "manual" ? "manual" : mode === "short", music);
+    const stop = tasting(
+      root,
+      recipe,
+      done,
+      sound,
+      mode === "manual" ? "manual" : mode === "short",
+      music,
+    );
     expect(root.querySelectorAll(".score-stand")).toHaveLength(3);
     expect(
       Array.from(root.querySelectorAll<HTMLElement>(".score-stand")).map(
@@ -69,6 +76,8 @@ it.each(["skip", "normal", "short", "system", "manual"])(
       new Set(ctx.drawImage.mock.calls.slice(0, 3).map((args) => args[0])).size,
     ).toBe(1);
     const button = root.querySelector("button")!;
+    expect(root.querySelectorAll(".queasy-cheeks")).toHaveLength(2);
+    expect(root.querySelector(".guest-2 .queasy-drop")).toBeNull();
     if (mode === "manual") {
       vi.advanceTimersByTime(5000);
       expect(root.querySelector(".scored")).toBeNull();
@@ -77,17 +86,24 @@ it.each(["skip", "normal", "short", "system", "manual"])(
     }
     if (mode === "skip") button.click();
     if (mode === "normal") {
-      vi.advanceTimersByTime(3199);
+      vi.advanceTimersByTime(2239);
+      expect(root.querySelectorAll(".reacted .queasy-cheeks")).toHaveLength(0);
+      vi.advanceTimersByTime(180);
+      expect(root.querySelectorAll(".reacted .queasy-cheeks")).toHaveLength(1);
+      vi.advanceTimersByTime(780);
       expect(music.mock.calls).toEqual([["tasting"]]);
       vi.advanceTimersByTime(1);
     }
     expect(music.mock.calls).toEqual(
-      mode === "short" || mode === "system" || mode === "manual" ? [["scores"]] : [["tasting"], ["scores"]],
+      mode === "short" || mode === "system" || mode === "manual"
+        ? [["scores"]]
+        : [["tasting"], ["scores"]],
     );
     expect(root.querySelector(".scored")).toBeTruthy();
     expect(root.querySelector(".guest-1 .bubble")?.textContent).toBe(
       "Really gross!",
     );
+    expect(root.querySelectorAll(".reacted .queasy-mouth")).toHaveLength(2);
     expect(root.querySelector(".guest-2 .tucker-words")?.textContent).toBe(
       "More, please!",
     );

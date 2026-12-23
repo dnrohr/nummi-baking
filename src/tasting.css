@@ -72,6 +72,27 @@
 .reacted .reaction-art {
   opacity: 1;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .tasting:not(.instant) .reacted .queasy-cheeks {
+    animation: turn-green 350ms ease-out;
+  }
+  .tasting:not(.instant) .reacted .queasy-drop {
+    animation: sweat-drop 650ms ease-out;
+  }
+  .tasting:not(.instant) .reacted .queasy-mouth {
+    animation: mouth-wobble 140ms ease-in-out 3;
+  }
+}
+@keyframes turn-green {
+  from { opacity: 0; }
+}
+@keyframes sweat-drop {
+  from { transform: translateY(-16px); opacity: 0; }
+}
+@keyframes mouth-wobble {
+  25% { transform: translate(-2px, 2px); }
+  75% { transform: translate(2px, -2px); }
+}
 .munch .guest-art {
   animation: munch 0.38s ease-in-out 3;
 }

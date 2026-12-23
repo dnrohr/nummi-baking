@@ -216,7 +216,7 @@ async function play() {
         break;
       }
       case "decorate":
-        cleanup = decorate(root, creation, () => go("tasting"), sound);
+        cleanup = decorate(root, creation, () => go("tasting"), sound, () => go("oven"));
         break;
       case "tasting": {
         const recipe = record(creation, profile.recipes);

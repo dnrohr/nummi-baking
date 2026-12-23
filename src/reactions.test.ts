@@ -3,6 +3,7 @@ import { hints, judge } from "./engine";
 import { fresh, toPan, type Creation, type Recipe } from "./state";
 import { savedExpressions, selectReactions } from "./reactions";
 import { reactionArt, tuckerArt } from "./reactions-art";
+import { examples } from "./experiments";
 
 function bake(overrides: Partial<Creation> = {}): Creation {
   return {
@@ -35,18 +36,64 @@ describe("judge reactions", () => {
     const result = reactions(
       bake({ mix: { milk: 2 }, disaster: "Crater Cake" }),
     );
-    expect(result.expressions[1]).toBe("disgust");
+    expect(result.expressions).toEqual(["queasy", "queasy"]);
     expect(result.comments.slice(1)).toEqual([
       "Really gross!",
       "More, please!",
     ]);
   });
 
+  it("gives both judges green cheeks for all five disasters, even when golden", () => {
+    const disasters = examples(5, 0, []);
+    expect(new Set(disasters.map(({ bake }) => bake.disaster)).size).toBe(5);
+    for (const { bake: cake } of disasters) {
+      const result = reactions(cake);
+      expect(cake.stage).toBe("perfect");
+      expect(result.expressions).toEqual(["queasy", "queasy"]);
+      expect(result.comments.slice(1)).toEqual([
+        "Really gross!",
+        "More, please!",
+      ]);
+      expect(
+        savedExpressions({
+          ...saved(cake, result.comments),
+          expressions: result.expressions,
+        }),
+      ).toEqual(result.expressions);
+    }
+  });
+
+  it.each([
+    [1, "queasy"],
+    [3, "queasy"],
+    [4, "concern"],
+    [5, "concern"],
+    [6, "encouragement"],
+    [7, "encouragement"],
+    [8, "delight"],
+    [9, "delight"],
+    [10, "amazement"],
+  ] as const)(
+    "shows Mom's honest reaction at Annie score %i",
+    (taste, pose) => {
+      const creation = bake();
+      const judged = judge(creation.mix, creation.pan, creation.stage, false);
+      judged.scores[1] = taste;
+      const result = selectReactions(creation, judged);
+      expect(result.expressions[0]).toBe(pose);
+      expect(result.expressions[1] === "queasy").toBe(taste <= 3);
+      if (taste <= 3) expect(result.comments[1]).toBe("Really gross!");
+      expect(result.comments[0]).not.toMatch(/gross|terrible|disgusting/i);
+    },
+  );
+
   it.each(["raw", "underbaked", "rising", "overbaked", "burnt"] as const)(
     "offers relevant oven advice for %s",
     (stage) => {
       const result = reactions(bake({ stage }));
       expect(result.expressions[1]).toBe("concern");
+      if (stage === "raw" || stage === "burnt")
+        expect(result.expressions[0]).toBe("grimace");
       expect(result.comments[1]).toMatch(
         /raw|time|middle|center|bake|baking|brown|dark|crust|oven|sooner/i,
       );
@@ -138,6 +185,7 @@ describe("judge artwork", () => {
     expect(smile).toContain("translate(415 328) rotate(7)");
     expect(reactionArt(0, "amusement")).not.toContain("mom-smile");
     expect(reactionArt(0, "amazement")).not.toContain("mom-smile");
+    expect(reactionArt(0, "amazement")).toContain("mom-sparkles");
   });
 
   it("separates both of Tucker's paws for animation", () => {

@@ -156,6 +156,8 @@ test("empty counter, one measure and a disaster on a landscape phone", async ({
   await tap(p, "Done");
   await tap(p, "Skip tasting");
   await expect(p.getByText("Really gross!")).toBeVisible();
+  await expect(p.locator(".reacted .queasy-cheeks")).toHaveCount(2);
+  await expect(p.locator(".guest-2 .queasy-cheeks")).toHaveCount(0);
   await expect(p.getByText("More, please!")).toBeVisible();
   await expect(p.locator(".guest-2 .thought-dot")).toHaveCount(3);
   await expect(p.locator(".guest-2 .score-stand text")).toHaveText("10/10");
@@ -250,8 +252,14 @@ test("a new discovery earns badges, survives reload and can be compared and repl
   await tap(p, "Bake!");
   await expect(p.getByText("Golden and ready")).toBeVisible({ timeout: 22000 });
   await tap(p, "Take Out");
+  await expect(p.locator(".decorate-caption")).toHaveText("Moonlight Cookies");
+  await tap(p, "Back to Oven");
+  await expect(p.locator(".oven-stage")).toHaveText("Golden and ready");
+  await tap(p, "Take Out");
+  await expect(p.locator(".decorate-caption")).toHaveText("Moonlight Cookies");
   await tap(p, "Done");
   await expect(p.locator(".show-results")).toContainText("30/30");
+  await expect(p.locator(".guest-0 .mom-sparkles")).toHaveCount(1);
   await p.locator(".show-results").tap();
   await expect(p.locator(".prize")).toContainText("Moonlight Cookies");
   await expect(p.locator(".new-badge")).toHaveCount(4);

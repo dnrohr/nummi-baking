@@ -1,4 +1,4 @@
-import type { Food } from "./engine";
+import { analyze, type Food } from "./engine";
 import type { Creation, Recipe } from "./state";
 
 interface Secret {
@@ -55,13 +55,16 @@ export function discover(bake: Creation) {
   );
 }
 
-// The timer calls this once on removal. Passing through golden doesn't count.
+// Each takeout is provisional until serving. A second trip can lose a discovery.
 export function finishBake(bake: Creation, elapsed: number) {
   bake.seconds = elapsed;
   const secret = discover(bake);
   if (secret) {
     bake.discovery = secret.id;
     bake.name = secret.name;
+  } else if (bake.discovery) {
+    delete bake.discovery;
+    bake.name = analyze(bake.mix, bake.pan).name;
   }
 }
 

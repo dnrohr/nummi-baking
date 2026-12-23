@@ -1,4 +1,5 @@
 import { lesson } from "./appearance";
+import { mitt } from './oven-mitt';
 import { drawFood, topPath } from './food';
 import type { Creation, Mark, Point } from './state';
 import './decorate.css';
@@ -196,7 +197,7 @@ function toolIcon(i: number) {
 }
 
 /** Create a decoration workspace. The creation's marks array remains the same object. */
-export function decorate(root: HTMLElement, creation: Creation, done: () => void, sound: (kind: string) => void): () => void {
+export function decorate(root: HTMLElement, creation: Creation, done: () => void, sound: (kind: string) => void, bakeLonger?: () => void): () => void {
   const scene = document.createElement('section'); scene.className = 'decorate-scene';
   scene.innerHTML = `<header class="decorate-heading"><span>Finishing station</span><h2>Decorate</h2></header>
     <div class="decorate-stage">${stand}<canvas class="decorate-canvas" width="1200" height="800" tabindex="0" aria-label="Decorate your bake. Choose a tool, then draw or place it on the food."></canvas></div>
@@ -220,6 +221,23 @@ export function decorate(root: HTMLElement, creation: Creation, done: () => void
   const editBox = scene.querySelector('.decorate-edit-tools')!, historyBox = scene.querySelector('.decorate-history')!;
   let tool: number | 'move' | 'remove' = 1, selected = -1;
   const past: Mark[][] = [], future: Mark[][] = [];
+  const back = document.createElement('button');
+  const reason = document.createElement('span');
+  if (bakeLonger) {
+    const box = document.createElement('div');
+    box.className = 'decorate-oven';
+    back.className = 'sweet';
+    back.type = 'button';
+    back.innerHTML = mitt + '<span>Back to Oven</span>';
+    reason.id = 'oven-hint';
+    reason.setAttribute('role', 'status');
+    back.setAttribute('aria-describedby', reason.id);
+    back.onclick = () => {
+      if (creation.stage !== 'burnt' && !creation.marks.length) bakeLonger();
+    };
+    box.append(back, reason);
+    scene.append(box);
+  }
   const choices: HTMLButtonElement[] = [];
   const makeButton = (parent: Element, label: string, icon: string, action: () => void) => {
     const b = document.createElement('button'); b.type = 'button'; b.title = label; b.setAttribute('aria-label', label);
@@ -231,6 +249,10 @@ export function decorate(root: HTMLElement, creation: Creation, done: () => void
       b.classList.toggle('active', active); b.setAttribute('aria-pressed', String(active));
     });
     undo.disabled = !past.length; redo.disabled = !future.length; clear.disabled = !creation.marks.length;
+    const message = creation.stage === 'burnt' ? 'Already burnt!'
+      : creation.marks.length ? 'Remove decorations to bake longer.' : '';
+    back.disabled = !!message;
+    if (reason.textContent !== message) reason.textContent = message;
   };
   const redraw = () => {
     ctx.setTransform(2, 0, 0, 2, 0, 0); ctx.clearRect(0, 0, 600, 400); paint(ctx, creation);
@@ -310,6 +332,7 @@ export function decorate(root: HTMLElement, creation: Creation, done: () => void
       if (!onFood(p)) return;
       const before = copy(creation.marks);
       creation.marks.push({ brush: tool, points: [p] });
+      update();
       drag = { id: e.pointerId, before, last: p, index: creation.marks.length - 1, moving: false, changed: true };
     }
     canvas.setPointerCapture?.(e.pointerId); e.preventDefault(); redraw(); sound('tap');
@@ -351,6 +374,7 @@ export function decorate(root: HTMLElement, creation: Creation, done: () => void
   canvas.addEventListener('keydown', key);
   update(); redraw();
   return () => {
+    back.onclick = null;
     canvas.removeEventListener('pointerdown', down); canvas.removeEventListener('pointermove', move);
     canvas.removeEventListener('pointerup', end); canvas.removeEventListener('pointercancel', end);
     canvas.removeEventListener('keydown', key); doneButton.removeEventListener('click', finish); scene.remove();

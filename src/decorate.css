@@ -83,6 +83,23 @@
   display: flex; align-items: center; justify-content: center; gap: .3cqw;
 }
 .decorate-edit-tools svg { width: 1.45em; height: 1.45em; }
+.decorate-oven {
+  position: absolute; top: 1.5%; left: 66%; width: 25%;
+  display: grid; justify-items: center; gap: .4cqw;
+}
+.decorate-oven .sweet {
+  display: flex; align-items: center; gap: .55cqw;
+  padding: .75cqw 1.5cqw; font-size: 1.85cqw;
+  border: .2cqw solid #8d3c52; border-radius: 4cqw;
+  background: linear-gradient(#fff8dc, #ffcd69);
+  box-shadow: inset 0 0 0 .18cqw #fff9dc, 0 .26cqw #b24f32;
+}
+.decorate-oven svg { width: 3.2cqw; height: 3.2cqw; }
+.decorate-oven .sweet:disabled { filter: grayscale(.85); opacity: .91; cursor: default; }
+.decorate-oven [role=status]:not(:empty) {
+  border: .12cqw solid #b55a45; background: #fff5dc; border-radius: 1cqw;
+  font-size: 1.34cqw; padding: .22cqw .6cqw; text-align: center;
+}
 .decorate-controls .decorate-done {
   min-width: 15%; color: white; border-color: #a73567;
   background: linear-gradient(#ff8bb5, #e54a8c);

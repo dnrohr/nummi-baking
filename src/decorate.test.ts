@@ -43,6 +43,37 @@ describe('decoration workspace', () => {
     expect(c.marks[12].points).toEqual([[200, 180], [220, 190]]);
   });
 
+  it('blocks oven returns for burnt food and while a topper or frosting remains', () => {
+    const root = document.createElement('div'), c = sample(), again = vi.fn();
+    document.body.append(root);
+    const cleanup = decorate(root, c, vi.fn(), vi.fn(), again);
+    const back = () => root.querySelector<HTMLButtonElement>('.decorate-oven button')!;
+    const tap = (label: string) => root.querySelector<HTMLButtonElement>('button[aria-label="' + label + '"]')!.click();
+    const canvas = root.querySelector('canvas')!;
+    expect(back().disabled).toBe(false);
+    for (const label of ['Pink', 'Gem']) {
+      tap(label);
+      pointer(canvas, 'pointerdown', 200, 160);
+      expect(back().disabled).toBe(true);
+      pointer(canvas, 'pointerup', 200, 160);
+      back().click();
+      expect(again).not.toHaveBeenCalled();
+      tap('Undo');
+      expect(back().disabled).toBe(false);
+      tap('Redo');
+      expect(back().disabled).toBe(true);
+      tap('Clear all decorations');
+      expect(back().disabled).toBe(false);
+    }
+    back().click();
+    expect(again).toHaveBeenCalledOnce();
+    cleanup();
+    c.stage = 'burnt';
+    const finish = decorate(root, c, vi.fn(), vi.fn(), again);
+    expect(back().disabled).toBe(true);
+    finish();
+  });
+
   it('draws, moves, removes, undoes, redoes and clears in place', () => {
     const root = document.createElement('div'); document.body.append(root);
     const c = sample(), original = c.marks, done = vi.fn(), sound = vi.fn();

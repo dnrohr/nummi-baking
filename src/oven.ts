@@ -1,4 +1,5 @@
 import { contour } from "./transfer";
+import { mitt } from "./oven-mitt";
 import { companion } from "./companion";
 import { finishBake } from "./discoveries";
 import "./oven.css";
@@ -384,12 +385,6 @@ function drawWindow(
   ctx.restore();
 }
 
-const mitt = `<svg viewBox="0 0 64 64" aria-hidden="true">
-  <path d="M22 53C16 47 13 42 11 35L8 23c-2-8 6-10 10-3l4 8 4-17c2-8 15-9 22-4 10 7 12 19 8 29l-6 16-18 8z" fill="#ed73b2" stroke="#842c69" stroke-width="3" stroke-linejoin="round"/>
-  <path d="M25 17l24 25M20 28l26 25M34 8l22 23M49 13L23 44M55 25L32 53" fill="none" stroke="#ad478d" stroke-width="2"/>
-  <path d="M20 47l30 8-3 8-31-9z" fill="#fff2d6" stroke="#842c69" stroke-width="3" stroke-linejoin="round"/>
-</svg>`;
-
 /** Start baking. Time advances only while the window is visible and the game is unpaused. */
 export function oven(
   root: HTMLElement,
@@ -431,17 +426,20 @@ export function oven(
   foodLayer.height = 800;
   const foodCtx = foodLayer.getContext("2d");
   foodCtx?.scale(2, 2);
-  let foodKey = "",
-    played = false;
+  let foodKey = "";
   const prefersShort = window.matchMedia?.("(prefers-reduced-motion: reduce)");
-  let elapsed = 0,
+  let elapsed = creation.seconds ?? 0,
     last: number | null = null,
     raf = 0,
     stopped = false;
   let paused = false,
     blurred = false;
-  creation.stage = "raw";
-  status.textContent = labels.raw;
+  // Returning from the stand resumes the same batch, including any mishap.
+  let played =
+    !!creation.disaster &&
+    !!mishap(creation.food, elapsed / bakeSeconds[creation.food]).sound;
+  creation.stage = stageAt(creation.food, elapsed);
+  status.textContent = labels[creation.stage];
   const active = () => !stopped && !paused && !blurred && !document.hidden;
   function tick(now: number) {
     raf = 0;
@@ -489,6 +487,7 @@ export function oven(
             pan: creation.pan,
             stage: creation.stage,
             disaster: creation.disaster,
+            discovery: stage === "perfect" ? creation.discovery : undefined,
             magic: creation.magic,
             mix: creation.mix,
             time: elapsed,

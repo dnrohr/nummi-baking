@@ -24,6 +24,10 @@ Use warm outlines, smooth color, small highlights and expressive faces for all 2
 | Cake | Loaf Cake | Cake | Heart Cake | Cupcakes | Sheet Cake |
 | Muffins | Muffin Loaf | Muffin Round | Muffin Hearts | Muffins | Muffin Tops |
 
+### Back to Oven
+
+At the decorating stand, let the player return an undecorated bake to the same pan as often as they like until it burns. Disable the button while any frosting or topper remains. Undo, remove or clear the last decoration to enable it again. Only time in the active oven counts. Resume the stage and any disaster in progress without repeating cues. Recheck the name and discovery on every takeout. Only serving the final result saves a recipe and awards progress.
+
 ### Visible experiments
 
 Show bread scoring, cookie chips, smooth sponge and craggy muffin tops across pan shapes. Use proportion differences from a hint batch to vary height, spread, moisture, browning and cracks. Scaling the whole batch preserves the result. The sheet cookie has illustrated variants for extra flour, butter, sugar or egg and reduced flour, butter or sugar. Removing the added egg returns to Classic.
@@ -79,7 +83,7 @@ The saved player record adds `completedChallenges`, `activeChallenge` and `displ
 - **Magical Collection.** Open it from the recipe book, even before the first bake. Pick a silhouette to see a clue and two ingredients. Build the right recipe family and take it out while golden. A disaster takes priority. The judges’ scores do not affect discovery.
 - **Compare.** Select any two saved bakes. The first column is the starting point. Highlight changes in measures, pan, oven stage, appearance and scores. **Why?** shows the five main ingredient shares, including the liquid and fat contributions of cream and yogurt. A double batch keeps the same proportions. Offer one tip and let players try either recipe again.
 - **Trophy Shelf.** Show progress on ten goals in the kitchen. Use all eligible saved recipes for progress, including previous versions. Celebrate only newly earned badges and discoveries, together, after judging. Let players leave immediately with **Done**. Keep every original outfit available.
-- **Tasting.** Mom has four expressions and Annie has five. Choose a relevant comment that hasn't been used in the last three rounds when possible. Keep “Really gross!” for disasters. Show the interior at the bite edge. Tucker can sneak an early bite.
+- **Tasting.** Mom stays supportive and scores generously. Use Annie’s score for Mom’s expression. Show amazement at 10, delight at 8–9, a hesitant smile at 6–7 and concern at 4–5. Raw or burnt food gets a grimace. Every named disaster or score of 1–3 from Annie takes priority. Both judges get green cheeks, wobbly mouths and a sweat drop as they finish tasting. Mom tries to smile and Annie says “Really gross!” Choose other comments that haven't been used in the last three rounds when possible. Show the interior at the bite edge. Tucker can sneak an early bite.
 
 | Secret bake | Family | Use both |
 |---|---|---|

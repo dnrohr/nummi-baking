@@ -7,7 +7,7 @@ import { sample } from "../experiments";
 import { decorate } from "../decorate";
 import { record, tasting } from "../tasting";
 import { reactionArt } from "../reactions-art";
-import type { MomExpression } from "../reactions";
+import type { MomExpression, AnnieExpression } from "../reactions";
 
 const root = document.querySelector<HTMLElement>(".scene")!;
 const tools = document.querySelector("header")!;
@@ -82,7 +82,38 @@ function mom(revised: boolean) {
   root.replaceChildren(panel);
 }
 
-const views = ["Shelf", "Decorate", "Serve", "Scores", "Mom"] as const;
+function faces() {
+  const panel = el("section", "mom-grid");
+  panel.append(el("h2", "", "Mom & Annie’s taste test"));
+  const levels: [string, MomExpression, AnnieExpression][] = [
+    ["Perfect", "amazement", "amazement"],
+    ["Good", "delight", "approval"],
+    ["Okay", "encouragement", "curiosity"],
+    ["Poor", "concern", "disgust"],
+    ["Raw or burnt", "grimace", "concern"],
+    ["Disaster", "queasy", "queasy"],
+  ];
+  for (let start = 0; start < levels.length; start += 3) {
+    const row = el("div", "poses");
+    for (const [label, mom, annie] of levels.slice(start, start + 3)) {
+      const card = el("div", "pose");
+      const pair = el("div", "face-pair");
+      for (const i of [0, 1] as const) {
+        const crop = el("div", "portrait reacted guest-" + i);
+        const art = el("div", "guest-art");
+        art.innerHTML = reactionArt(i, i ? annie : mom);
+        crop.append(art);
+        pair.append(crop);
+      }
+      card.append(pair, el("span", "", label));
+      row.append(card);
+    }
+    panel.append(row);
+  }
+  root.replaceChildren(panel);
+}
+
+const views = ["Shelf", "Decorate", "Serve", "Scores", "Mom", "Faces"] as const;
 type View = (typeof views)[number];
 async function start() {
   await loadBakeArt();
@@ -143,7 +174,8 @@ async function start() {
     cleanup = undefined;
     view = next;
     choice.selectedIndex = index;
-    choice.disabled = view === "Shelf" || view === "Mom";
+    choice.disabled = view === "Shelf" || view === "Mom" || view === "Faces";
+    toggle.hidden = view === "Faces";
     tabs.forEach((b, i) =>
       b.setAttribute("aria-pressed", String(view === views[i])),
     );
@@ -151,6 +183,7 @@ async function start() {
     after.setAttribute("aria-pressed", String(revised));
     if (view === "Shelf") return shelf();
     if (view === "Mom") return mom(revised);
+    if (view === "Faces") return faces();
     if (view === "Decorate") {
       cleanup = decorate(
         root,
@@ -160,11 +193,10 @@ async function start() {
       );
       return;
     }
-    // Score the same ingredients both ways. Force only Mom's pose on the
-    // disaster so the fixed expression is always available for comparison.
     const recipe = record(samples[index]);
-    if (recipe.disaster) {
+    if (recipe.disaster && !revised) {
       recipe.expressions![0] = "encouragement";
+      recipe.expressions![1] = "disgust";
       recipe.comments[0] = "I love seeing you experiment!";
     }
     const served = {
