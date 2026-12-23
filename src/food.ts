@@ -1,4 +1,4 @@
-import { illustration, paintSprite, type Illustration } from './bake-art';
+import { illustration, paintSprite, paintExpression, type Illustration } from './bake-art';
 import type { BakeSpec } from './appearance';
 
 /** Canvas food illustrations. All coordinates are in a 600 by 400 drawing space. */
@@ -1202,8 +1202,9 @@ function paintIllustration(ctx: CanvasRenderingContext2D, s: FoodSpec, frame: Il
         ctx.restore();
       }
     }
+    paintExpression(ctx, s, frame, i);
     if (s.stage === 'burnt' && !s.disaster) {
-      if (!frame.cookie) {
+      if (!frame.cookie && !frame.art.treat) {
         const size = Math.min(w * 0.31, h * 0.48);
         const cy = y + h * 0.58;
         for (const side of [-1, 1]) {
@@ -1231,8 +1232,8 @@ function paintIllustration(ctx: CanvasRenderingContext2D, s: FoodSpec, frame: Il
 
 /** Draw one food on a transparent canvas, in a 600 by 400 logical coordinate space. */
 export function drawFood(ctx: CanvasRenderingContext2D, spec: FoodSpec): void {
-  const frame=illustration(spec);
-  if(frame) return paintIllustration(ctx,spec,frame);
+  const frame = illustration(spec);
+  if (frame) return paintIllustration(ctx, spec, frame);
   // Keep the original silhouettes and icing coordinates for pre-V4 recipes.
   const c = (spec.discovery && secret(spec, spec.discovery) && secretCrust[spec.discovery])
     || (spec.food === 'bread' && breadCrust[spec.stage]) || palettes[spec.stage];

@@ -18,7 +18,7 @@ export interface BakeSpec {
   disaster: string | null;
   magic: boolean;
   discovery?: DiscoveryId;
-  artVersion?: 4;
+  artVersion?: 4 | 5;
   seconds?: number;
 }
 

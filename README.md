@@ -18,7 +18,11 @@ Tap **♫ ▶** on the title screen to listen to **Rainbow on the Rise**. You ca
 
 The two playlists rotate automatically. Open **Pause** to see the current title, choose **Next song** and resume, or switch music and sound effects on or off independently. The same song continues across kitchen stations. Skipping the tasting goes straight to the musical finish.
 
-## New in Version 4
+## Kawaii treats
+
+All 20 mix and pan combinations, five magical discoveries and five disasters have new illustrations. Watch the faces appear as the dough bakes. Mom also has a new closed smile when she cheers you on. Earlier recipes keep their original pictures and icing. **Bake Again** uses the new drawings.
+
+## Baking Experiments
 
 Open **Bake! → Recipe book → Baking Experiments** even with an empty book. Choose a shelf, then tap a treat to see how it was made. **Try this recipe** puts its amounts beside an empty bowl and highlights the suggested pan. You can still change anything. Browsing examples earns no scores, stickers or discoveries.
 
@@ -88,7 +92,7 @@ The first command runs Vitest, TypeScript and a production build. Browser tests 
 
 - `art/` contains the original designs. `src/art/` contains independently layered assets. The title, equipment and pan shelf use the approved illustrations directly. See the [Version 3 artwork and prompts](art/v3-prompts.md).
 - `src/engine.ts` holds proportions, timing and judging. `src/state.ts` defines batches, creations and recipes. `src/storage.ts` handles saves.
-- `src/appearance.ts` derives portions, texture and tips. `src/bake-art.ts` loads the [Version 4 artwork](art/v4-prompts.md) and derives icing masks from sprite transparency. `src/experiments.ts` uses the game engine to build the examples.
+- `src/appearance.ts` derives portions, texture and tips. `src/treats.ts` draws the treats and positions each face. `src/bake-art.ts` derives icing masks from the drawings and retains the [Version 4 artwork](art/v4-prompts.md) for saved recipes. `src/experiments.ts` uses the game engine to build the examples. Open `/preview.html` on the development server to compare six treats and Mom’s expressions.
 - `src/main.ts` connects stations. `src/avatar.ts` composes the baker. `src/counter.ts`, `src/transfer.ts` and `src/oven.ts` animate the bake.
 - `src/score.ts` contains original melodies, arrangements and judging cues. `src/music.ts` schedules them and `src/instruments.ts` synthesizes the instruments in the browser, including offline.
 - `src/food.ts` and `src/decorate.ts` render the creation. `src/bites.ts` removes bites only from copies of the serving. `src/book.ts` keeps the original intact.

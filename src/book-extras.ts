@@ -42,7 +42,7 @@ export function collectionView(
       select(index),
     );
     const shape = recipe ?? {
-      artVersion: 4 as const,
+      artVersion: 5 as const,
       name: secret.name,
       food: secret.food,
       stage: "perfect",
@@ -264,7 +264,7 @@ export function compareView(
     middle.append(grid);
     spread.replaceChildren(card(0), middle, card(1));
     const effects =
-      why && a.artVersion === 4 && b.artVersion === 4
+      why && a.artVersion != null && b.artVersion != null
         ? "First bake · " + lesson(a) + "  Second bake · " + lesson(b)
         : compareTip(a, b);
     note.replaceChildren(el("p", "", effects));

@@ -1,0 +1,137 @@
+body {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  place-items: stretch;
+  background: #532441;
+}
+#stage {
+  display: grid;
+  place-items: center;
+  container-type: size;
+}
+#stage main {
+  width: min(100cqw, 177.77778cqh);
+}
+#tools {
+  background: #fff3d9;
+  padding: clamp(4px, 0.65vw, 10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 0.48vw, 9px);
+  font-size: clamp(10px, 1.53vw, 17px);
+  flex-wrap: wrap;
+}
+#tools button,
+#tools select {
+  border: none;
+  background: transparent;
+  color: #75304d;
+  font: inherit;
+  border-radius: 2em;
+  padding: 0.48em 0.78em;
+}
+#tools select {
+  background: #fff;
+  max-width: 17vw;
+  text-overflow: ellipsis;
+  border: 1px solid #cd916e;
+}
+#tools select:disabled {
+  display: none;
+}
+#tools button[aria-pressed="true"] {
+  background: #9a2558;
+  color: white;
+}
+#tools .switch {
+  display: flex;
+  background: #ffdcbb;
+  padding: 2px;
+  border-radius: 2em;
+  margin-right: 0.5em;
+}
+#tools .switch [aria-pressed="true"] {
+  background: #08766e;
+}
+.pick-tip {
+  position: absolute;
+  bottom: 1.45%;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #fff4d4;
+  padding: 0.48cqw 1.3cqw;
+  border-radius: 2cqw;
+  font-size: 1.5cqw;
+  box-shadow: 0 0.2cqw #a53b22;
+}
+.mom-grid {
+  height: 100%;
+  display: grid;
+  justify-items: center;
+  align-content: space-evenly;
+  background: repeating-linear-gradient(
+    90deg,
+    #ffbbcb 0 3cqw,
+    #ffcad0 3cqw 6cqw
+  );
+}
+.mom-grid h2,
+.mom-grid h3 {
+  color: #763151;
+  font-size: 2.45cqw;
+  margin: 0;
+  text-shadow: 0 0.13cqw #fff5db;
+}
+.mom-grid h3 {
+  font-size: 1.85cqw;
+}
+.poses,
+.closeups {
+  display: flex;
+  gap: 1.5cqw;
+}
+.pose {
+  border: 0.21cqw solid #ae544b;
+  border-radius: 1.6cqw;
+  box-shadow: 0 0.34cqw #b95c4a;
+  background: #ffefce;
+  overflow: hidden;
+  text-align: center;
+  text-transform: capitalize;
+  font-size: 1.5cqw;
+  padding-bottom: 0.5cqw;
+}
+.portrait {
+  width: 21cqw;
+  height: 18cqw;
+  overflow: hidden;
+  position: relative;
+  margin-bottom: 0.35cqw;
+  background: linear-gradient(#a7ede6, #e8fff1);
+}
+.portrait .guest-art {
+  width: 150%;
+  left: -36%;
+  top: -14%;
+}
+.closeups .portrait {
+  width: 29cqw;
+  height: 13cqw;
+}
+.closeups .guest-art {
+  width: 260%;
+  left: -100%;
+  top: -202%;
+}
+.closeups .pose:last-child {
+  border-color: #207f76;
+  box-shadow: 0 0.34cqw #207f76;
+  color: #10634c;
+}
+@media (max-width: 680px) {
+  #tools button,
+  #tools select {
+    padding: 0.55em 0.45em;
+  }
+}

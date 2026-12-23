@@ -81,7 +81,7 @@ export function compareTip(a: Recipe, b: Recipe) {
         : "You used " + (to > from ? "more " : "less ") + name + ".";
   if (a.food !== b.food && !b.disaster)
     return intro + " That changed the mix enough to make " + b.food + "!";
-  if (b.artVersion === 4) {
+  if (b.artVersion != null) {
     if (b.disaster || b.discovery) return intro + " " + lesson(b);
     const effect = changeLesson(id, to > from);
     if (effect) return intro + " " + effect;

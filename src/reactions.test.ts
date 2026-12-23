@@ -132,6 +132,14 @@ describe("judge artwork", () => {
     }
   });
 
+  it("tilts Mom’s closed smile with her head only for encouragement", () => {
+    const smile = reactionArt(0, "encouragement");
+    expect(smile).toContain('class="mom-smile"');
+    expect(smile).toContain("translate(415 328) rotate(7)");
+    expect(reactionArt(0, "amusement")).not.toContain("mom-smile");
+    expect(reactionArt(0, "amazement")).not.toContain("mom-smile");
+  });
+
   it("separates both of Tucker's paws for animation", () => {
     const art = tuckerArt();
     expect(art).toContain("tucker-paw-left");

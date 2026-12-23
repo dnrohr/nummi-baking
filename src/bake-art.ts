@@ -3,6 +3,13 @@ import regular from "./art/pans-v4.webp";
 import magical from "./art/special-v4.webp";
 import cookies from "./art/cookies-v4.webp";
 import { appearance, familyIndex, panOrder, type BakeSpec } from "./appearance";
+import {
+  loadTreats,
+  paintFace,
+  treatCanvas,
+  treatFor,
+  type TreatArt,
+} from "./treats";
 
 // The sheet artwork has hand-spaced gutters. Keep source rectangles independent
 // of the positions and proportions of the finished servings.
@@ -37,7 +44,7 @@ const sheets = {
 type Sheet = keyof typeof sheets;
 const atlas = new Map<Sheet, HTMLImageElement>();
 
-export async function loadBakeArt() {
+async function loadPreviousArt() {
   await Promise.all(
     (Object.keys(sheets) as Sheet[]).map(async (k) => {
       const image = new Image();
@@ -52,11 +59,22 @@ export async function loadBakeArt() {
   );
 }
 
+export async function loadBakeArt() {
+  await Promise.all([
+    loadPreviousArt(),
+    loadTreats().catch(() =>
+      console.warn("Using previous treat illustrations"),
+    ),
+  ]);
+}
+
 interface Sprite {
   image: HTMLCanvasElement;
   src: Frame;
   mask: Path2D;
+  treat?: TreatArt;
 }
+const drawings = new Map<TreatArt, Sprite>();
 const frames = new Map<string, Sprite>();
 // Trim each cell once. Use its alpha runs to confine frosting to the food,
 // including the notch in a heart and the opening in a crescent moon.
@@ -82,7 +100,14 @@ function sprite(sheet: Sheet, id: number) {
     }
     if (id === 9) ctx.clearRect(0, 0, 17, 132);
   }
-  const pixels = ctx.getImageData(0, 0, w, h).data;
+  const frame = spriteFromCanvas(canvas);
+  if (frame) frames.set(key, frame);
+  return frame;
+}
+
+function spriteFromCanvas(canvas: HTMLCanvasElement): Sprite | undefined {
+  const { width: w, height: h } = canvas;
+  const pixels = canvas.getContext("2d")!.getImageData(0, 0, w, h).data;
   let l = w,
     t = h,
     r = 0,
@@ -113,11 +138,24 @@ function sprite(sheet: Sheet, id: number) {
     src: [l, t, r - l, b - t],
     mask: shape,
   };
-  frames.set(key, frame);
   return frame;
 }
 
 type RenderSpec = BakeSpec & { progress?: number; spread?: number };
+
+function illustratedTreat(s: RenderSpec) {
+  const treat = treatFor(s);
+  const cached = drawings.get(treat);
+  if (cached) return cached;
+  const canvas = treatCanvas(treat);
+  if (!canvas) return;
+  const art = spriteFromCanvas(canvas);
+  if (art) {
+    art.treat = treat;
+    drawings.set(treat, art);
+  }
+  return art;
+}
 function selectSprite(s: RenderSpec, cookie: number) {
   if (s.disaster)
     return sprite(
@@ -148,9 +186,10 @@ function selectSprite(s: RenderSpec, cookie: number) {
 }
 const clamp = (v: number) => Math.max(0, Math.min(1, v));
 export function illustration(s: RenderSpec) {
-  if (s.artVersion !== 4) return;
+  if (s.artVersion !== 4 && s.artVersion !== 5) return;
   const look = appearance(s);
-  const art = selectSprite(s, look.cookie);
+  const art =
+    (s.artVersion === 5 && illustratedTreat(s)) || selectSprite(s, look.cookie);
   if (!art) return;
   // Fit complete servings into the same space on the stand and each plate.
   const [, , sw, sh] = art.src;
@@ -180,6 +219,23 @@ export function illustration(s: RenderSpec) {
   if (!special) {
     width *= look.spread * (cookie ? 0.72 + 0.28 * spread : 0.87 + 0.13 * rise);
     height *= look.height * (cookie ? 1.1 - 0.1 * rise : 0.39 + 0.61 * rise);
+    if (art.treat && cookie) {
+      // Extra flour, butter, sugar, egg, then less flour, butter, sugar, classic.
+      // Accent the differences on top of the continuous proportions.
+      const silhouettes = [
+        [0.93, 1.08],
+        [1.04, 0.73],
+        [1, 0.86],
+        [0.94, 1.18],
+        [1.04, 0.62],
+        [0.9, 1],
+        [0.92, 1.04],
+        [1, 1],
+      ];
+      const [wide, tall] = silhouettes[look.cookie];
+      width *= wide;
+      height *= tall;
+    }
     if (s.stage === "burnt") height *= 0.93;
   }
   const merge = s.spread || 0;
@@ -209,13 +265,37 @@ export function illustration(s: RenderSpec) {
 }
 export type Illustration = NonNullable<ReturnType<typeof illustration>>;
 
+export function paintExpression(
+  ctx: CanvasRenderingContext2D,
+  s: RenderSpec,
+  frame: Illustration,
+  index: number,
+) {
+  const { art, time, special } = frame;
+  if (!art.treat) return;
+  const [left, top, width, height] = art.src;
+  const part = frame.pieces[index];
+  ctx.save();
+  if (!special) ctx.globalAlpha *= clamp((time - 0.27) / 0.35);
+  ctx.translate(part.x - part.w / 2, part.y);
+  ctx.scale(part.w / width, part.h / height);
+  ctx.translate(-left, -top);
+  ctx.scale(
+    art.image.width / art.treat.width,
+    art.image.height / art.treat.height,
+  );
+  paintFace(ctx, art.treat, index, s.stage === "burnt" && !s.disaster);
+  ctx.restore();
+}
+
 export function paintSprite(
   ctx: CanvasRenderingContext2D,
   s: RenderSpec,
   frame: Illustration,
   part: Illustration["pieces"][number],
 ) {
-  const { art, look, cloud, cookie, special, time } = frame;
+  const { look, cloud, special, time, art } = frame;
+  const cookie = frame.cookie && !art.treat;
   const { x, y, w, h, top } = part;
   ctx.save();
   const shadow = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
@@ -239,7 +319,8 @@ export function paintSprite(
   if (!special) {
     if (!cookie && time < 0.76) {
       ctx.save();
-      ctx.globalAlpha *= clamp((0.88 - time) / 0.53);
+      // Keep the ink and the chips visible through the uncooked dough.
+      ctx.globalAlpha *= clamp((0.88 - time) / 0.53) * (art.treat ? 0.64 : 1);
       const batter = ctx.createLinearGradient(0, y, 0, y + h);
       batter.addColorStop(0, "#fff8da");
       batter.addColorStop(0.55, "#ffe5a2");
@@ -281,7 +362,12 @@ export function paintSprite(
       ctx.strokeStyle = "rgba(124,51,20," + look.cracking * 0.68 + ")";
       for (let i = 0; i < look.cracking * 9; i++) {
         const a = x + w * 0.31 * Math.sin(i * 2.4),
-          b = y + h * (0.24 + (0.28 * ((i * 7) % 9)) / 9);
+          b =
+            y +
+            h *
+              (art.treat
+                ? 0.15 + (0.13 * ((i * 7) % 9)) / 9
+                : 0.24 + (0.28 * ((i * 7) % 9)) / 9);
         ctx.beginPath();
         ctx.moveTo(a, b);
         ctx.lineTo(a + w * 0.04, b + h * 0.05);

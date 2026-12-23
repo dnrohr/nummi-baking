@@ -100,9 +100,13 @@ export function reactionArt(
       "M360 312 Q372 297 392 303 Q416 309 445 305 Q471 300 483 319 Q480 341 462 360 Q440 382 414 378 Q386 375 372 353Z",
     );
     if (expression === "encouragement") {
-      art += `<path d="M377 322 Q414 345 459 323 Q440 352 414 354 Q394 350 377 322Z" fill="${u("lip")}"/>
-        <path d="M378 323 Q414 343 458 324" fill="none" stroke="#88342d" stroke-width="3.8" stroke-linecap="round"/>
-        <path d="M404 347 Q417 353 429 348" fill="none" stroke="#ffc2a0" stroke-width="3" stroke-linecap="round"/>`;
+      art += `<g class="mom-smile"><g transform="translate(415 328) rotate(7)" stroke-linecap="round">
+    <path d="M-42 -9 Q-37 -13 -34 -12 M35 -11 Q40 -12 43 -6" fill="none" stroke="#d3744e" stroke-width="3"/>
+    <path d="M-40 -10 C-16 9 11 12 41 -10 C23 12 -8 23 -40 -10Z" fill="#b75442" opacity=".65"/>
+    <path d="M-40 -10 C-20 7 14 13 41 -10" fill="none" stroke="#7a2a23" stroke-width="4.1"/>
+    <path d="M-41 -8 Q-40 -12 -35 -12 M35 -12 Q39 -12 41 -8" stroke="#85301e" stroke-width="3.4" fill="none"/>
+    <path d="M-9 15 Q-3 17 4 16" fill="none" stroke="#ffdbad" stroke-width="3.8"/>
+  </g></g>`;
     } else if (expression === "amusement") {
       art += `<path d="M375 317 Q417 336 461 316 Q450 351 422 357 Q397 355 375 317Z" fill="${u("lip")}"/>
         <path d="M379 319 Q418 334 458 317 Q447 345 422 350 Q398 347 379 319Z" fill="${u("mouth")}" stroke="#95372b" stroke-width="2"/>

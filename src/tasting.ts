@@ -79,7 +79,7 @@ export function tasting(
   r: Recipe,
   done: () => void,
   sound: (kind: string) => void,
-  reduced: boolean,
+  reduced: boolean | "manual",
   music: (scene: "tasting" | "scores") => void,
 ) {
   const scene = document.createElement("section");
@@ -92,7 +92,7 @@ export function tasting(
   const labels = ["Mom", "Annie", "Tucker"];
   const expressions = savedExpressions(r);
   const tip =
-    r.artVersion === 4 && r.disaster
+    r.artVersion != null && r.disaster
       ? lesson(r)
       : judge(r.mix, r.pan, r.stage, !!r.marks.length).tip;
   scene.innerHTML =
@@ -146,6 +146,7 @@ export function tasting(
     }
   }
   action.onclick = () => (complete ? done() : reveal(false));
+  if (reduced === "manual") return stop;
   const short =
     reduced || window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
   if (short) reveal(false);

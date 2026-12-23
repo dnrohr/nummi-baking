@@ -3,19 +3,50 @@ import { appearance, lesson, familyOrder, panOrder } from "./appearance";
 import { examples, sample } from "./experiments";
 import { analyze, hints, stageAt, judge, type Mix } from "./engine";
 import { finishBake } from "./discoveries";
-import { replay, type Recipe } from "./state";
+import { replay, toPan, type Recipe } from "./state";
+import { treatFor } from "./treats";
 import { compareTip } from "./compare";
 
 function doubled(mix: Mix) {
   return Object.fromEntries(Object.entries(mix).map(([k, v]) => [k, v * 2]));
 }
+it("gives all 30 treats a drawing and each serving its own expression", () => {
+  const bakes = [
+    ...familyOrder.flatMap((_, i) => examples(0, i, [])),
+    ...examples(5, 0, []),
+    ...examples(6, 0, []),
+  ];
+  const designs = new Set();
+  for (const { bake } of bakes) {
+    const art = treatFor(bake);
+    expect(art.poses.length).toBe(appearance(bake).portions);
+    expect(art.body).not.toMatch(/NaN|undefined/);
+    designs.add(JSON.stringify(art));
+  }
+  expect(designs.size).toBe(30);
+});
+
+it("uses current art on a fresh replay without moving the saved decorations", () => {
+  for (const artVersion of [undefined, 4] as const) {
+    const saved = {
+      ...sample("bread", "tin"),
+      artVersion,
+      marks: [{ brush: 1, points: [[300, 200]] }],
+    };
+    const next = toPan({ ...replay(saved), mix: saved.mix });
+    expect(next).toMatchObject({ artVersion: 5, pan: "tin", marks: [] });
+    expect(saved.artVersion).toBe(artVersion);
+    expect(saved.marks[0].points).toEqual([[300, 200]]);
+  }
+});
+
 it("gives every pan a distinct name within each family and keeps the hint ratios", () => {
   const names = new Set<string>();
   for (const food of familyOrder)
     for (const pan of panOrder) {
       const r = sample(food, pan);
       names.add(r.name);
-      expect(r.artVersion).toBe(4);
+      expect(r.artVersion).toBe(5);
       expect(r.food).toBe(food === "cake" && pan === "tin" ? "cupcakes" : food);
       expect(r.disaster).toBeNull();
       expect(judge(r.mix, r.pan, r.stage, false).total).toBe(30);

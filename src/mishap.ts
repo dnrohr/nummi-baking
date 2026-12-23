@@ -65,7 +65,7 @@ export function ovenFood(
     drawFood(ctx, {
       ...s,
       disaster: null,
-      pan: s.artVersion === 4 ? s.pan : s.food === "cookies" ? "sheet" : s.pan,
+      pan: s.artVersion != null ? s.pan : s.food === "cookies" ? "sheet" : s.pan,
       spread: s.food === "cookies" ? ease(f.t / 0.68) : 0,
     });
   }

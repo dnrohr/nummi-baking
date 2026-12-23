@@ -23,7 +23,7 @@ afterEach(() => {
   vi.clearAllMocks();
   vi.unstubAllGlobals();
 });
-it.each(["skip", "normal", "short", "system"])(
+it.each(["skip", "normal", "short", "system", "manual"])(
   "serves one decorated drawing three times and reveals the same verdict in %s mode",
   (mode) => {
     vi.useFakeTimers();
@@ -49,7 +49,7 @@ it.each(["skip", "normal", "short", "system"])(
       sound = vi.fn();
     const recipe = record(toPan({ ...fresh(), pan: "loaf", mix: { milk: 2 } }));
     const music = vi.fn();
-    const stop = tasting(root, recipe, done, sound, mode === "short", music);
+    const stop = tasting(root, recipe, done, sound, mode === "manual" ? "manual" : mode === "short", music);
     expect(root.querySelectorAll(".score-stand")).toHaveLength(3);
     expect(
       Array.from(root.querySelectorAll<HTMLElement>(".score-stand")).map(
@@ -69,6 +69,12 @@ it.each(["skip", "normal", "short", "system"])(
       new Set(ctx.drawImage.mock.calls.slice(0, 3).map((args) => args[0])).size,
     ).toBe(1);
     const button = root.querySelector("button")!;
+    if (mode === "manual") {
+      vi.advanceTimersByTime(5000);
+      expect(root.querySelector(".scored")).toBeNull();
+      expect(music).not.toHaveBeenCalled();
+      button.click();
+    }
     if (mode === "skip") button.click();
     if (mode === "normal") {
       vi.advanceTimersByTime(3199);
@@ -76,7 +82,7 @@ it.each(["skip", "normal", "short", "system"])(
       vi.advanceTimersByTime(1);
     }
     expect(music.mock.calls).toEqual(
-      mode === "short" || mode === "system" ? [["scores"]] : [["tasting"], ["scores"]],
+      mode === "short" || mode === "system" || mode === "manual" ? [["scores"]] : [["tasting"], ["scores"]],
     );
     expect(root.querySelector(".scored")).toBeTruthy();
     expect(root.querySelector(".guest-1 .bubble")?.textContent).toBe(

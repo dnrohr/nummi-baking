@@ -51,7 +51,7 @@ export function toPan(batch: Batch): Creation {
     name,
     magic,
     disaster,
-    artVersion: 4,
+    artVersion: 5,
     stage: "raw",
     pan: batch.pan,
     mix: { ...batch.mix },

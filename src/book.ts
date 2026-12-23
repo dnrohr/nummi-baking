@@ -139,7 +139,7 @@ export function bookView(
     if (r.magic) facts.append(el("span", "", "Magical"));
     if (r.seconds != null)
       facts.append(el("span", "", r.seconds.toFixed(1) + " s"));
-    if (r.artVersion === 4) left.append(el("div", "book-lesson", lesson(r)));
+    if (r.artVersion != null) left.append(el("div", "book-lesson", lesson(r)));
     left.append(facts);
 
     const right = el("section", "recipe-book-page recipe-book-right");

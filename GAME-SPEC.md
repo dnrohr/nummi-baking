@@ -1,5 +1,5 @@
 # Unicorn Baking
-**Game design specification · Version 4 · Discover What You Bake**
+**Game design specification · Version 5 · Discover What You Bake**
 
 A family baking game for touchscreens and computers. The player invents a recipe, watches what their choices do, and brings the result to three judges who know them well.
 
@@ -9,7 +9,11 @@ A child tries making cookies with three scoops of flour, two pats of butter and 
 
 A funny disaster is worth keeping. A perfect score is a treat. Neither is required to keep playing.
 
-## Version 4
+## Kawaii artwork
+
+Use warm outlines, smooth color, small highlights and expressive faces for all 20 pan and mix combinations, five magical discoveries and five disasters. Give each serving in a trio its own expression. Draw faces over the mix-ins and under the player's decorations. Mom's encouraging smile follows the tilt of her head.
+
+## Mixes and pans
 
 **The mix gives the food its texture and the pan gives it its shape.** Use the four existing recipe profiles and five pans. The cupcake tin turns cake batter into cupcakes. Keep the five scoring families, existing time windows, requests, unlocks and personal recipe names.
 
@@ -30,7 +34,7 @@ The optional **Baking Experiments** shelves are available in an empty or filled 
 
 ### Art and save compatibility
 
-New creations carry `artVersion: 4`. Reconstruct the intact serving from the mix, pan, time, result, decorations and discovery. Use the same silhouette for illustration, icing and hit testing. Keep earlier recipes on the original drawing path so their frosting stays where it was placed. Preserve imported pictures, notes, trophies, display slots and names. Bake Again uses the current renderer. No database migration is needed.
+New creations carry `artVersion: 5`. Reconstruct the intact serving from the mix, pan, time, result, decorations and discovery. Use the same silhouette for illustration, icing and hit testing. Keep version 4 recipes on their original sprite sheets and unversioned recipes on the classic drawing path so their frosting stays where it was placed. Preserve imported pictures, notes, trophies, display slots and names. Bake Again uses the current renderer. No database migration is needed.
 
 [Artwork and prompts](art/v4-prompts.md) · [Experiment shelf preview](art/v4-experiments.png)
 

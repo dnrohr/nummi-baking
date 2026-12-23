@@ -210,7 +210,7 @@ export function decorate(root: HTMLElement, creation: Creation, done: () => void
   if (!ctx) return () => scene.remove();
   const caption = scene.querySelector<HTMLElement>('.decorate-caption')!;
   caption.textContent = creation.name;
-  if (creation.artVersion===4) {
+  if (creation.artVersion != null) {
     const note=document.createElement("span");
     note.className="decorate-lesson";
     note.textContent=lesson(creation);

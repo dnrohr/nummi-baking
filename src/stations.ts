@@ -216,7 +216,7 @@ export function guide(root: HTMLElement, batch: Batch, go: Go) {
     c.height = 400;
     drawFood(c.getContext("2d")!, {
       food: key,
-      artVersion: 4,
+      artVersion: 5,
       pan:
         key === "bread"
           ? "loaf"
