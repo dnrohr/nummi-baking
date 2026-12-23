@@ -78,6 +78,38 @@ const heart = (x: number, y: number, s: number, fill: string, stroke = ink) => `
 const palette: Record<Look['color'], [string, string, string]> = {
   Blonde: ['#fff0a0','#e9a63c','#a05a21'], Copper: ['#ffd06d','#ed7820','#a33a0b'], Brown: ['#dc9961','#9a542e','#582b1c'], Cocoa: ['#b27a55','#69402d','#382117'], Black: ['#776276','#382b3b','#201a2a'], Silver: ['#fff9ed','#c5b9c8','#82778f'], Pink: ['#ffd2e6','#ec5c9f','#a62c72'], Purple: ['#e4b4ff','#a75cde','#6831a5'], Blue: ['#bde7ff','#4c9fe6','#2761aa'], Mint: ['#c9ffd0','#55c990','#25825c'], Teal: ['#a9fff2','#29b8b3','#137c8c'], Rainbow: ['#ffd775','#ef75aa','#8b61d8'],
 };
+// Lens paths are local to each eye. The inner corners clear the lashes
+// even during a blink. Jewelry keeps the sharper heart and star shapes.
+const lensShapes = {
+  Heart: {
+    outline: 'M0 -50 C-30 -82 -70 -58 -66 -20 C-63 16 -27 41 0 59 C26 41 59 14 60 -20 C62 -58 28 -82 0 -50Z',
+    bridge: 'M351 309 Q360 299 369 309 M232 303 L216 296 M488 303 L504 296',
+    shine: 'M-57 -26 Q-56 -49 -35 -54 M-27 -54 L-24 -53',
+    color: '#ff4385', edge: '#99234d',
+  },
+  Star: {
+    outline: 'M-5 -71 Q0 -78 5 -71 L25 -47 Q27 -44 31 -43 L61 -35 Q69 -33 64 -25 L49 7 Q46 12 47 17 L52 47 Q53 56 44 53 L5 42 Q0 40 -5 42 L-45 56 Q-55 59 -54 49 L-52 16 Q-52 11 -55 6 L-74 -27 Q-79 -35 -70 -37 L-33 -44 Q-28 -45 -25 -48Z',
+    bridge: 'M345 308 Q360 296 375 308 M229 304 L211 295 M491 304 L509 295',
+    shine: 'M-64 -37 L-49 -40 M-25 -47 L-10 -65',
+    color: '#ffc936', edge: '#984916',
+  },
+};
+
+function shapedGlasses(kind: keyof typeof lensShapes, icon = false) {
+  const { outline, bridge, shine, color, edge } = lensShapes[kind];
+  const offset = kind === 'Heart' ? 65 : 69;
+  const fill = kind === 'Heart' ? '#ff428c' : 'none';
+  return `<g class="baker-shaped-glasses" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="${bridge}" stroke="${edge}" stroke-width="9"/>
+    <path d="${bridge}" stroke="${color}" stroke-width="5"/>
+    ${[-1, 1].map(side => `<g transform="translate(${360 + side * offset} 312) scale(${-side} 1)">
+      <path class="baker-lens" d="${outline}" fill="${fill}" fill-opacity="${icon ? .45 : .22}" stroke="${edge}" stroke-width="${icon ? 12 : 7}"/>
+      <path d="${outline}" stroke="${color}" stroke-width="${icon ? 7 : 4.3}"/>
+      <path d="${shine}" stroke="#fff9e5" stroke-width="3.3"/>
+    </g>`).join('')}
+  </g>`;
+}
+
 let serial = 0;
 
 const faceCenters = [[361, 0], [928, 0], [393, 639], [928, 639]] as const;
@@ -127,9 +159,11 @@ export function avatar(input: Look): SVGSVGElement {
     </g>`;
   const gold = url('gold'), pink = url('pink');
   const hat = headband(id,l.hair,l.hat);
-  const frameColor = l.eyes === 'Heart' ? '#d63878' : l.eyes === 'Star' ? '#d48b25' : l.eyes === 'Round' ? '#a65bc8' : gold;
-  const shape = (x: number, stroke: string) => l.eyes === 'Heart' ? heart(x, 312, 52, 'none', stroke) : l.eyes === 'Star' ? star(x, 312, 59, 'none', stroke) : `<circle cx="${x}" cy="312" r="56" fill="none" stroke="${stroke}"/>`;
-  const frame = l.eyes === 'None' ? '' : l.eyes === 'Rainbow Spiral' ? rewardGlasses(id) : `<g stroke="#79411e" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M352 308 Q360 299 368 308 M240 303 L219 295 M480 303 L501 295"/></g><g stroke="${frameColor}" stroke-width="5.4" fill="none" stroke-linecap="round" stroke-linejoin="round">${[297,423].map(x => shape(x, '#79411e')).join('')}<path d="M352 308 Q360 299 368 308 M240 303 L219 295 M480 303 L501 295"/></g><g stroke="${frameColor}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">${[297,423].map(x => shape(x, frameColor)).join('')}</g>${l.eyes === 'Gold' || l.eyes === 'Round' ? `<g fill="none" stroke="#fff0b6" stroke-width="2.5" stroke-linecap="round"><path d="M248 304 Q256 263 297 260 M374 304 Q383 263 423 260"/></g>` : ''}`;
+  const frameColor = l.eyes === 'Round' ? '#a65bc8' : gold;
+  const shape = (x: number, stroke: string) => `<circle cx="${x}" cy="312" r="56" fill="none" stroke="${stroke}"/>`;
+  const frame = l.eyes === 'None' ? '' : l.eyes === 'Rainbow Spiral' ? rewardGlasses(id) :
+    l.eyes === 'Heart' || l.eyes === 'Star' ? shapedGlasses(l.eyes) :
+    `<g stroke="#79411e" stroke-width="9" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M352 308 Q360 299 368 308 M240 303 L219 295 M480 303 L501 295"/></g><g stroke="${frameColor}" stroke-width="5.4" fill="none" stroke-linecap="round" stroke-linejoin="round">${[297,423].map(x => shape(x, '#79411e')).join('')}<path d="M352 308 Q360 299 368 308 M240 303 L219 295 M480 303 L501 295"/></g><g stroke="${frameColor}" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round">${[297,423].map(x => shape(x, frameColor)).join('')}</g><g fill="none" stroke="#fff0b6" stroke-width="2.5" stroke-linecap="round"><path d="M248 304 Q256 263 297 260 M374 304 Q383 263 423 260"/></g>`;
   const earring = (x: number) => `<g stroke="#9a5124" stroke-width="3"><circle cx="${x}" cy="391" r="5" fill="${gold}"/><path d="M${x} 396 V409" fill="none"/>${l.ears === 'Heart' ? heart(x, 416, 13, pink) : star(x, 416, 15, gold)}</g>`;
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   svg.setAttribute('viewBox', '0 0 360 610'); svg.setAttribute('class', 'baker-avatar');
@@ -188,14 +222,16 @@ function optionArt(key: keyof Look, value: string): string {
   let art = '';
   const pink = '#ef61ae', yellow = '#ffc94f';
   if ((key === 'hat' || key==='wrist') && value!=='None')return accessoryIcon('item-'+(++serial),key,value);
-  if (key === 'eyes' && value !== 'None') {
-    art = `<path d="M25 29 Q30 24 35 29 M4 26 L10 29 M50 29 L56 26" fill="none" stroke="#a55e24" stroke-width="3"/>${[17,43].map(x => value === 'Heart' ? heart(x, 30, 10, '#ff97b9', '#a93764') : value === 'Star' ? star(x, 30, 12, yellow, '#a55e24') : `<circle cx="${x}" cy="30" r="10" fill="${value === 'Gold' ? '#fff0bd' : '#bb9af4'}" stroke="#a55e24" stroke-width="3"/>`).join('')}`;
+  if (key === 'eyes' && (value === 'Heart' || value === 'Star')) {
+    art = `<g transform="translate(-40.2 -30.84) scale(.195)">${shapedGlasses(value, true)}</g>`;
+  } else if (key === 'eyes' && value !== 'None') {
+    art = `<path d="M25 29 Q30 24 35 29 M4 26 L10 29 M50 29 L56 26" fill="none" stroke="#a55e24" stroke-width="3"/>${[17,43].map(x => `<circle cx="${x}" cy="30" r="10" fill="${value === 'Gold' ? '#fff0bd' : '#bb9af4'}" stroke="#a55e24" stroke-width="3"/>`).join('')}`;
   } else if (key === 'neck' && value !== 'None') {
     art = `<path d="M9 13 Q14 43 30 45 Q46 43 51 13" fill="none" stroke="#cc862c" stroke-width="3"/>${Array.from({length: 9}, (_,i) => { const x = 11 + i * 4.8, y = 15 + 27 * Math.sin(i * Math.PI / 8); return `<circle cx="${x}" cy="${y}" r="2.8" fill="${yellow}"/>`; }).join('')}${value === 'Heart' ? heart(30, 45, 7, pink) : star(30, 45, 8, yellow)}`;
   } else if (key === 'ears' && value !== 'None') {
     art = [17,43].map(x => `<circle cx="${x}" cy="13" r="4" fill="${yellow}"/><path d="M${x} 17 V24" stroke="#a55e24"/>${value === 'Heart' ? heart(x, 31, 8, pink) : star(x, 31, 9, yellow)}`).join('');
   } else if (key === 'shoes') {
-    const c = value === 'Purple' ? '#a456e0' : value === 'Pink' ? pink : yellow;
+    const c = value === 'Purple' ? '#a456e0' : value === 'Pink' ? '#ff3080' : '#ffb400';
     art = `<path d="M14 19 Q20 15 28 21 L34 31 Q49 31 52 40 Q51 46 34 47 L12 45 Q8 39 12 31Z" fill="${c}"/><path d="M10 39 Q30 45 52 39 L52 45 Q44 51 13 48Z" fill="#fff3d8"/><path d="M19 23 L27 25 M17 29 L29 31 M17 35 L29 36" fill="none" stroke="#fff1d8"/>${star(39, 34, 5, yellow)}`;
   }
   if (value === 'None') art = `<circle cx="30" cy="30" r="12" fill="none" stroke="#a7777a" stroke-width="2.5"/><path d="M22 38 L38 22" stroke="#a7777a" stroke-width="2.5"/>`;
@@ -236,7 +272,8 @@ export function wardrobe(root: HTMLElement, initial: Look, onDone: (l: Look) => 
     const columns = Math.min(key === 'hat' ? 5 : key === 'eyes' ? 6 : 4, values.length);
     return `<section class="wardrobe-group wardrobe-group-${key}"><h3>${groupLabels[key]}</h3><div class="wardrobe-options" style="--columns:${columns}">${values.map((v, i) => {
     const val = key === 'd' ? String(i) : v;
-    const label = v;
+    // Keep the original saved reward ID for existing outfits.
+    const label = v === 'Rainbow Spiral' ? 'Rainbow' : v;
     const reward = rewardEntries.find(([, r]) => r.key === key && r.value === v);
     const colorStyle = key === 'color' ? ` style="--swatch:${v === 'Rainbow' ? 'linear-gradient(135deg,#ff7599,#ffd360,#63d59b,#69baff,#ae68e5)' : `linear-gradient(135deg,${palette[v as Look['color']].join(',')})`}"` : '';
     return `<button type="button" class="wardrobe-option${key === 'color' ? ' wardrobe-swatch' : ''}${reward ? ' is-reward' : ''}" data-key="${key}" data-value="${val}"${reward ? ` data-reward="${reward[0]}"` : ''} aria-label="${groupLabels[key]}: ${label}" title="${label}"${colorStyle}>${key === 'color' ? '<span class="swatch-shine"></span>' : optionArt(key, val)}<span class="option-caption">${label}</span></button>`;

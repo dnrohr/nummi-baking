@@ -29,6 +29,8 @@ const wrists = [
 
 const gloss: Record<string, string[]> = {
   berry: ['#fff6fb', '#ff9bcf', '#f44f9e', '#bd1161', '#871149'],
+  'candy-pink': ['#fff7f9', '#ffb4c5', '#ff517c', '#ed165f', '#9f164d'],
+  'royal-purple': ['#ede8ff', '#b09bff', '#7042ee', '#4c20bd', '#2b1178'],
   orchid: ['#fff2ff', '#ecb2ff', '#ba6bf9', '#8230c5', '#4d1b8a'],
   sun: ['#fffde1', '#fff58a', '#ffcb27', '#fa8c09', '#ba5408'],
   pearl: ['#fff', '#fffaee', '#ffebce', '#df975b', '#bf7640'],
@@ -117,29 +119,38 @@ export function headband(id: string, hair: Look['hair'], hat: Look['hat']) {
  <g transform="translate(360 ${y})">${ornament(id, hat)}</g></g>`;
 }
 
-function beads(id: string, color: Look['wrist'], preview = false) {
-  const pearl = paint(id, color === 'Pink' ? 'berry' : 'orchid');
-  return `${Array.from({ length: 7 }, (_, i) => {
+function beads(id: string, color: Look['wrist'], icon = false) {
+  const pink = color === 'Pink', reward = color === 'Mischievous Star';
+  const pearl = paint(id, reward ? 'orchid' : pink ? 'candy-pink' : 'royal-purple');
+  const edge = reward ? '#772048' : pink ? '#b61750' : '#33136b';
+  const string = Array.from({ length: 7 }, (_, i) => {
     const side = Math.abs(i - 3) / 3,
       x = (i - 3) * 4.13,
       y = 3 - 4 * side ** 2,
-      r = 2.85 - side * 0.55;
-    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${pearl}" stroke="#772048" stroke-width=".72"/><circle cx="${x - 0.75}" cy="${y - 1}" r=".72" fill="#fff"/>`;
-  }).join('')}
- ${preview ? '' : `<circle cx="0" cy="3.6" r="3.85" fill="${paint(id, 'sun')}" stroke="#a84715" stroke-width=".8"/><path d="M-1 2Q0 1 1 2" stroke="#fffbdc" stroke-width=".9" fill="none"/>`}`;
+      r = (reward ? 2.85 : 3.22) - side * 0.55;
+    return `<circle cx="${x}" cy="${y}" r="${r}" fill="${pearl}" stroke="${edge}" stroke-width=".72"/><circle cx="${x - 0.75}" cy="${y - 1}" r=".72" fill="#fff"/>`;
+  }).join('');
+  if (reward) return string + rewardBracelet(id);
+  const charm = pink
+    ? `<path d="M0 5 C-11 -2 -3 -8 0 -3.5 C3 -8 11 -2 0 5Z" fill="${pearl}"/>
+       <path d="M-3.7 -2 Q-3 -3.8 -1.7 -3" fill="none" stroke="white" stroke-width=".95"/>`
+    : `<path d="M0 -6 L5.3 0 L0 6 L-5.3 0Z" fill="#7242e9"/>
+       <path d="M0 -4.8 L-4.1 0 H0Z" fill="#eee6ff" stroke="none"/>
+       <path d="M0 4.8 L4.1 0 H0Z" fill="#371388" stroke="none"/>`;
+  return string + `<g class="bracelet-charm" transform="translate(0 4) rotate(${icon ? 0 : 49})" stroke="#ffc350" stroke-width="1.1" stroke-linejoin="round" stroke-linecap="round">${charm}</g>`;
 }
 
 export function bracelet(id: string, d: Look['d'], color: Look['wrist']) {
   if (color === 'None') return '';
   const [x, y, a] = wrists[d];
-  return `<g class="baker-bracelet" transform="translate(${x} ${y}) rotate(${a})"><path d="M-12 0 Q0 10 12 0" stroke="#9e412f" stroke-width="5" opacity=".35" fill="none"/>${color === 'Mischievous Star' ? beads(id, 'Purple', true) + rewardBracelet(id) : beads(id, color)}</g>`;
+  return `<g class="baker-bracelet" transform="translate(${x} ${y}) rotate(${a})"><path d="M-12 0 Q0 10 12 0" stroke="#9e412f" stroke-width="5" opacity=".35" fill="none"/>${beads(id, color)}</g>`;
 }
 
 export function accessoryIcon(id: string, key: 'hat' | 'wrist', value: string) {
   if (['Paw Print', 'Chef Hat', 'Cupcake', 'Crown', 'Mischievous Star'].includes(value)) return rewardIcon(id, key, value);
   const wrist = key === 'wrist';
   const art = wrist
-    ? `<g transform="translate(30 35) scale(1.9)"><path d="M-12 0 C-16 -13 16 -13 12 0" stroke="${value === 'Pink' ? '#ce438e' : '#8d3ec9'}" stroke-width="4" fill="none"/>${beads(id, value as Look['wrist'], true)}</g>`
+    ? `<g transform="translate(30 35) scale(1.9)"><path d="M-12 0 C-16 -13 16 -13 12 0" stroke="${value === 'Pink' ? '#ff3464' : '#5930d5'}" stroke-width="4" fill="none"/>${beads(id, value as Look['wrist'], true)}</g>`
     : headband(id, 'Waves', value as Look['hat']);
   return `<svg aria-hidden="true" focusable="false" viewBox="${wrist ? '0 0 60 60' : '140 -34 410 296'}"><defs>${finishes(id)}</defs>${art}</svg>`;
 }

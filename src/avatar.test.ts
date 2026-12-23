@@ -58,6 +58,19 @@ describe('baker illustration', () => {
     }
     expect(filters.size).toBe(eyeColors.length - 1);
   });
+  it('keeps the heart lenses translucent, stars clear and rainbow rims free of swirls', () => {
+    for (const eyes of ['Heart','Star'] as const) {
+      const lenses = avatar({...defaultLook, eyes}).querySelectorAll('.baker-lens');
+      expect(lenses).toHaveLength(2);
+      for (const lens of lenses) {
+        expect(lens.getAttribute('fill')).toBe(eyes === 'Heart' ? '#ff428c' : 'none');
+        expect(Number(lens.getAttribute('fill-opacity'))).toBeLessThan(.3);
+      }
+    }
+    const reward = avatar({...defaultLook, eyes:'Rainbow Spiral'}).querySelector('.baker-rainbow-glasses')!;
+    expect(reward.querySelectorAll('circle')).toHaveLength(4);
+    expect(reward.querySelector('polyline')).toBeNull();
+  });
   it('restricts both alternative sneaker colors to the fabric on all four dresses', () => {
     for(const d of [0,1,2,3] as const) for(const shoes of ['Purple','Gold','Pink'] as const){
       const svg=avatar({...defaultLook,d,shoes});
@@ -87,7 +100,8 @@ describe('baker illustration', () => {
         if (wrist === 'None') expect(band).toBeNull();
         else {
           placements.add(band!.getAttribute('transform'));
-          const finish = wrist === 'Pink' ? 'berry' : 'orchid';
+          const finish = wrist === 'Pink' ? 'candy-pink' : wrist === 'Purple' ? 'royal-purple' : 'orchid';
+          expect(!!band!.querySelector('.bracelet-charm')).toBe(wrist !== 'Mischievous Star');
           expect(band!.querySelectorAll(`circle[fill*="-${finish}"]`)).toHaveLength(7);
         }
       }

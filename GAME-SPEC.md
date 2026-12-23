@@ -102,7 +102,7 @@ The saved player record adds `completedChallenges`, `activeChallenge` and `displ
 | Master Baker | Bake all five families | Chef’s hat |
 | Golden Touch | Earn 30/30 | Pixie Dust |
 | Magic Maker | Discover one secret | Sparkling moon necklace |
-| Mad Scientist | Make all five disasters | Rainbow spiral glasses |
+| Mad Scientist | Make all five disasters | Rainbow glasses |
 | Recipe Collector | Save 15 bakes | Cupcake headband |
 | Unicorn Legend | Discover all five secrets | Golden unicorn crown |
 

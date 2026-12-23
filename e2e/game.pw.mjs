@@ -53,6 +53,30 @@ test("wardrobe and sound settings survive an offline restart", async ({
   await tap(p, "Hairstyle: Braids");
   await tap(p, "Eye color: Blue");
   await expect(btn(p, "Glasses: Gold")).toHaveAttribute("aria-pressed", "true");
+  for (const style of ["Star", "Heart"]) {
+    await tap(p, "Glasses: " + style);
+    const clear = await p.locator(".wardrobe-preview .baker-avatar").evaluate((svg) => {
+      const eyes = svg.querySelectorAll('clipPath[id$="-irises"] ellipse');
+      const lenses = svg.querySelectorAll(".baker-lens");
+      if (eyes.length !== 2 || lenses.length !== 2) return false;
+      return [...eyes].every((eye, index) => {
+        const lens = lenses[index];
+        const inverse = lens.parentElement.transform.baseVal.getItem(0).matrix.inverse();
+        const local = lens.parentElement.transform.baseVal.getItem(1).matrix.inverse().multiply(inverse);
+        // Sample a ring outside the iris, including room for the frame stroke.
+        for (let i = 0; i < 64; i++) {
+          const angle = Math.PI * i / 32;
+          const point = new DOMPoint(
+            eye.cx.baseVal.value + (eye.rx.baseVal.value + 3) * Math.cos(angle),
+            eye.cy.baseVal.value + (eye.ry.baseVal.value + 3) * Math.sin(angle),
+          ).matrixTransform(local);
+          if (!lens.isPointInFill(point) || lens.isPointInStroke(point)) return false;
+        }
+        return true;
+      });
+    });
+    expect(clear).toBe(true);
+  }
   await tap(p, "Headwear: Flowers");
   await tap(p, "Hair color: Teal");
   await tap(p, "Bracelet: Pink");
@@ -75,6 +99,7 @@ test("wardrobe and sound settings survive an offline restart", async ({
   );
   await expect(p.locator(".chef .baker-headband")).toBeVisible();
   await expect(p.locator(".chef .baker-bracelet")).toBeVisible();
+  await expect(p.locator(".chef .baker-lens")).toHaveCount(2);
   await tap(p, "Dress Up");
   await expect(btn(p, "Eye color: Blue")).toHaveAttribute("aria-pressed", "true");
   await tap(p, "Eye color: Pink");

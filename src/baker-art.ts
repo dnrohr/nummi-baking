@@ -22,8 +22,8 @@ export function shoeFilter(id: string, color: Look["shoes"]) {
   if (color === "Purple") return "";
   const ramp =
     color === "Gold"
-      ? ["0 .47 .97 1 1", "0 .23 .59 .83 1", "0 .02 .04 .28 1"]
-      : ["0 .55 .94 1 1", "0 .02 .15 .52 1", "0 .19 .46 .72 1"];
+      ? ["0 .76 1 1 1", "0 .38 .72 .89 1", "0 0 .015 .19 1"]
+      : ["0 .82 1 1 1", "0 .015 .075 .36 1", "0 .33 .55 .73 1"];
   // Blue minus green isolates purple fabric. Leave the stars, white laces,
   // neutral highlights and dark ink untouched, including at antialiased edges.
   return `<filter id="${id}-fabric" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">

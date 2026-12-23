@@ -45,15 +45,11 @@ export function rewardHead(id: string, value: string): string {
 }
 
 export function rewardGlasses(id: string) {
-  const spiral = (cx: number) => {
-    const points = Array.from({length: 100}, (_, i) => {
-      const a = i / 99 * Math.PI * 4.1, r = 2 + i / 99 * 37;
-      return `${cx+Math.cos(a)*r},${312+Math.sin(a)*r}`;
-    }).join(' ');
+  const rim = (cx: number) => {
     return `<circle cx="${cx}" cy="312" r="56" fill="${fill(id,'rainbow-enamel')}" fill-opacity=".12" stroke="#713e35" stroke-width="9"/><circle cx="${cx}" cy="312" r="56" fill="none" stroke="${fill(id,'rainbow-enamel')}" stroke-width="6"/>
-    <polyline points="${points}" fill="none" stroke="${fill(id,'rainbow-enamel')}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" opacity=".72"/><path d="M${cx-44} 299 Q${cx-36} 268 ${cx-10} 265" stroke="#fff6d5" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    <path d="M${cx-44} 299 Q${cx-36} 268 ${cx-10} 265" stroke="#fff6d5" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   };
-  return `<g class="baker-rainbow-glasses">${spiral(297)}${spiral(423)}<path d="M352 308 Q360 298 368 308 M239 303 L219 295 M481 303 L501 295" stroke="${fill(id,'rainbow-enamel')}" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
+  return `<g class="baker-rainbow-glasses">${rim(297)}${rim(423)}<path d="M352 308 Q360 298 368 308 M239 303 L219 295 M481 303 L501 295" stroke="${fill(id,'rainbow-enamel')}" stroke-width="6" fill="none" stroke-linecap="round"/></g>`;
 }
 
 export function rewardMoon(id: string, x: number, y: number, scale: number) {

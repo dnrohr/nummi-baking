@@ -67,7 +67,7 @@ export function trophies(recipes: readonly Recipe[]) {
       "scientist",
       "Mad Scientist",
       "Make all five different disasters.",
-      "Rainbow spiral glasses",
+      "Rainbow glasses",
       disasters,
       5,
     ],
